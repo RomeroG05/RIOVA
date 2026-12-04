@@ -22,7 +22,6 @@ import 'widgets/map_filters.dart';
 import 'widgets/place_card.dart';
 import 'widgets/place_marker.dart';
 import 'widgets/semaforo_panel.dart';
-import '../../data/services/location_service.dart';
 import '../../viewmodels/content_view_model.dart';
 import '../../viewmodels/map_view_model.dart';
 import '../../data/models/river_reading.dart';
@@ -332,8 +331,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     right: _semaforoOpen ? 12 : null,
                     child: SemaforoPanel(
                       expanded: _semaforoOpen,
-                      onToggle: () =>
-                          _vm.setSemaforoOpen(!_semaforoOpen),
+                      onToggle: () => _vm.setSemaforoOpen(!_semaforoOpen),
                     ),
                   ),
                   if (!_semaforoOpen)

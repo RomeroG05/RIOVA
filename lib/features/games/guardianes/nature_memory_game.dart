@@ -95,7 +95,9 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Expanded(child: Text('Intentos: ${s.moves}', style: t.titleSmall)),
+                Expanded(
+                  child: Text('Intentos: ${s.moves}', style: t.titleSmall),
+                ),
                 Flexible(
                   child: Text(
                     'Toca dos cartas',

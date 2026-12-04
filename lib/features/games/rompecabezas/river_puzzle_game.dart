@@ -139,7 +139,14 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
                       children: [
                         for (var id = 0; id < _n * _n; id++)
                           if (id != puzzle.blank || solved)
-                            _tilePositioned(puzzle, photo, solved, id, tile, size),
+                            _tilePositioned(
+                              puzzle,
+                              photo,
+                              solved,
+                              id,
+                              tile,
+                              size,
+                            ),
                         // Pista: la foto completa encima mientras se mantiene presionado.
                         IgnorePointer(
                           child: AnimatedOpacity(

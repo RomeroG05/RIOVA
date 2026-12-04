@@ -17,7 +17,6 @@ import 'recicla/recycle_game.dart';
 import 'rescata/rescue_river_game.dart';
 import 'rompecabezas/river_puzzle_game.dart';
 import '../../viewmodels/content_view_model.dart';
-import '../../viewmodels/rules/progress_rules.dart';
 
 /// Resuelve `/juego/:id` al minijuego correspondiente. Si el juego todavía
 /// está bloqueado, explica cómo desbloquearlo.
@@ -37,8 +36,10 @@ class GameHost extends ConsumerWidget {
         body: const Center(child: Text('Este juego no existe.')),
       );
     }
-    final progress = ref.watch(explorerStateProvider.select((s) => s.progress));
-    if (!content.gameUnlocked(game, progress)) return _LockedGame(game: game);
+    final unlocked = ref.watch(
+      explorerStateProvider.select((s) => s.isGameUnlocked(game)),
+    );
+    if (!unlocked) return _LockedGame(game: game);
     return switch (id) {
       GameId.rescata => const RescueRiverGame(),
       GameId.quiz => const LojaQuizGame(),

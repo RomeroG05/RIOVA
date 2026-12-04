@@ -31,13 +31,10 @@ class ContentRemote {
     void emit() {
       if (latest.length < ContentCol.all.length) return;
       controller.add(
-        ContentSnapshot(
-          {
-            for (final MapEntry(key: col, value: snap) in latest.entries)
-              col: {for (final d in snap.docs) d.id: plainData(d.data())},
-          },
-          fromCache: latest.values.any((s) => s.metadata.isFromCache),
-        ),
+        ContentSnapshot({
+          for (final MapEntry(key: col, value: snap) in latest.entries)
+            col: {for (final d in snap.docs) d.id: plainData(d.data())},
+        }, fromCache: latest.values.any((s) => s.metadata.isFromCache)),
       );
     }
 
@@ -45,16 +42,10 @@ class ContentRemote {
       onListen: () {
         for (final col in ContentCol.all) {
           subs.add(
-            _db
-                .collection(col)
-                .snapshots()
-                .listen(
-                  (snap) {
-                    latest[col] = snap;
-                    emit();
-                  },
-                  onError: controller.addError,
-                ),
+            _db.collection(col).snapshots().listen((snap) {
+              latest[col] = snap;
+              emit();
+            }, onError: controller.addError),
           );
         }
       },

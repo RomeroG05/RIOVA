@@ -41,7 +41,9 @@ class StartupScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    failed ? '¡Ups! No llegó la aventura' : 'Preparando la aventura…',
+                    failed
+                        ? '¡Ups! No llegó la aventura'
+                        : 'Preparando la aventura…',
                     style: t.headlineSmall,
                     textAlign: TextAlign.center,
                   ),

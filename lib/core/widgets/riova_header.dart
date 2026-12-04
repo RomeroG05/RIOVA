@@ -36,7 +36,10 @@ class _GotitasBadgeState extends ConsumerState<GotitasBadge>
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(explorerStateProvider.select((s) => s.progress.wallet), (prev, next) {
+    ref.listen(explorerStateProvider.select((s) => s.progress.wallet), (
+      prev,
+      next,
+    ) {
       if (prev != null && next > prev && !AppMotion.reduced(context)) {
         _pulse.forward(from: 0);
       }
@@ -98,7 +101,9 @@ class ProfileButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final avatar = ref.watch(explorerStateProvider.select((s) => s.profile?.avatar));
+    final avatar = ref.watch(
+      explorerStateProvider.select((s) => s.profile?.avatar),
+    );
     final hat = ref.watch(
       explorerStateProvider.select((s) => s.progress.equippedHat),
     );

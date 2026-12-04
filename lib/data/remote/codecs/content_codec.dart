@@ -705,9 +705,7 @@ abstract final class ContentCodec {
   static List<T> _parseAll<T>(
     Docs docs,
     T? Function(String id, Map<String, Object?> d) parse,
-  ) => [
-    for (final MapEntry(:key, :value) in docs.entries) ?parse(key, value),
-  ];
+  ) => [for (final MapEntry(:key, :value) in docs.entries) ?parse(key, value)];
 
   static List<T> _parseOrdered<T>(
     Docs docs,

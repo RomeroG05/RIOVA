@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
-import '../../viewmodels/rules/day_key.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
@@ -22,7 +21,6 @@ import '../../core/widgets/profile_banner.dart';
 import '../../core/presentation/content_style.dart';
 import '../../viewmodels/content_view_model.dart';
 import '../../data/models/medal.dart';
-import '../../viewmodels/rules/progress_rules.dart';
 
 /// Pantalla "Mi perfil".
 class ProfileScreen extends ConsumerWidget {
@@ -125,8 +123,8 @@ class ProfileScreen extends ConsumerWidget {
                 for (final m in medals.where((m) => m.byLevel == byLevel))
                   _MedalTile(
                     medal: m,
-                    progress: content.medalProgress(m, s.progress),
-                    unlocked: content.medalUnlocked(m, s.progress),
+                    progress: s.medalProgress(m),
+                    unlocked: s.medalUnlocked(m),
                   ),
               ],
             ),
@@ -465,11 +463,9 @@ class _StreakCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final monday = startOfWeek(today);
     final streak = state.streak;
-    final missionDone = state.progress.missionCompleted == dayKey(today);
+    final missionDone = state.missionDoneToday;
+    final week = state.week;
     const labels = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
     return AppCard(
@@ -509,25 +505,13 @@ class _StreakCard extends ConsumerWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              for (var i = 0; i < 7; i++) ...[
+              for (final (i, day) in week.indexed) ...[
                 Expanded(
                   child: _DayPill(
-                    label: monday.add(Duration(days: i)) == today
-                        ? 'HOY'
-                        : labels[i],
-                    active: state.progress.activeDays.contains(
-                      dayKey(
-                        DateTime(monday.year, monday.month, monday.day + i),
-                      ),
-                    ),
-                    today:
-                        DateTime(monday.year, monday.month, monday.day + i) ==
-                        today,
-                    future: DateTime(
-                      monday.year,
-                      monday.month,
-                      monday.day + i,
-                    ).isAfter(today),
+                    label: day.isToday ? 'HOY' : labels[i],
+                    active: day.active,
+                    today: day.isToday,
+                    future: day.isFuture,
                   ),
                 ),
                 if (i < 6) const SizedBox(width: 5),
@@ -560,7 +544,8 @@ class _StreakCard extends ConsumerWidget {
                 ),
                 if (missionDone)
                   Pill(
-                    label: '+${ref.watch(catalogProvider).economy.missionBonus} GOTITAS',
+                    label:
+                        '+${ref.watch(catalogProvider).economy.missionBonus} GOTITAS',
                     color: AppColors.mint,
                     foreground: AppColors.greenDeep,
                     dense: true,

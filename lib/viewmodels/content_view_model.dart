@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/app_content.dart';
 import 'providers.dart';
+export '../data/remote/codecs/content_codec.dart' show ContentException;
 
 /// Contenido de la app desde Firestore, en tiempo real: si el equipo edita un
 /// sector en la consola, las pantallas se redibujan con el texto nuevo.

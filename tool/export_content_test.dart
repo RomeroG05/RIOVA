@@ -22,6 +22,7 @@ import 'content/quiz_content.dart';
 import 'content/sectors_content.dart';
 import 'content/sensors_content.dart';
 import 'content/texts_content.dart';
+
 import 'package:riova/data/models/game_decks.dart';
 
 /// Documentos de cada colección: colección → id → datos.
@@ -132,9 +133,7 @@ void main() {
     expect(content.decks.clues, hasLength(detectiveClues.length));
     expect(content.decks.nature, hasLength(natureCards.length));
     expect(content.decks.wordSets, hasLength(wordSets.length));
-    expect(content.sensors.keys.toSet(), {
-      for (final p in bundledPlaces) p.id,
-    });
+    expect(content.sensors.keys.toSet(), {for (final p in bundledPlaces) p.id});
 
     File('firebase/seed.json')
       ..createSync(recursive: true)

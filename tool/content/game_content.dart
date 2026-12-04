@@ -160,8 +160,7 @@ final medals = <Medal>[
     title: 'Corazón de Loja',
     howTo:
         'Escanea los ${_count((pl) => pl.zone == Zone.centro)} tótems del Centro.',
-    secret:
-        'El 10 de marzo de 2025 una lluvia récord desbordó el Malacatos en el centro.',
+    secret: 'El 10 de marzo de 2025 una lluvia récord desbordó el Malacatos en el centro.',
     rule: const MedalRule(kind: MedalKind.zone, zone: Zone.centro),
   ),
   Medal(
@@ -176,8 +175,7 @@ final medals = <Medal>[
     id: 'guardian_malacatos',
     title: 'Guardián Malacatos',
     howTo: 'Escanea todos los tótems del río Malacatos.',
-    secret:
-        'El Malacatos cruza Loja por el oeste y se une al Zamora Huayco en la Puerta de la Ciudad.',
+    secret: 'El Malacatos cruza Loja por el oeste y se une al Zamora Huayco en la Puerta de la Ciudad.',
     rule: MedalRule(kind: MedalKind.river, river: River.malacatos),
   ),
   const Medal(
@@ -192,8 +190,7 @@ final medals = <Medal>[
     id: 'confluencia',
     title: 'Donde los Ríos se Abrazan',
     howTo: 'Escanea el tótem de la Puerta de la Ciudad.',
-    secret:
-        'Junto a la Puerta de la Ciudad, el Malacatos y el Zamora Huayco forman el río Zamora.',
+    secret: 'Junto a la Puerta de la Ciudad, el Malacatos y el Zamora Huayco forman el río Zamora.',
     rule: MedalRule(kind: MedalKind.place, placeId: 'puerta'),
   ),
   Medal(
@@ -300,8 +297,7 @@ final dailyMissions = <DailyMission>[
   ),
   DailyMission(
     title: 'Orilla limpia',
-    description:
-        'Clasifica los residuos en el tacho correcto antes de que lleguen al río.',
+    description: 'Clasifica los residuos en el tacho correcto antes de que lleguen al río.',
     game: GameId.recicla,
     reward: economy.missionBonus,
     emoji: '♻️',

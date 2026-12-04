@@ -36,6 +36,34 @@ class ExplorerState {
   int get unlockedMedals => content.unlockedMedalCount(progress);
   int get scanned => content.scannedCount(progress);
 
+  bool isGameUnlocked(GameInfo game) => content.gameUnlocked(game, progress);
+  int get unlockedGameCount => content.unlockedGames(progress).length;
+
+  /// Avance hacia una medalla: (actual, meta).
+  (int, int) medalProgress(Medal m) => content.medalProgress(m, progress);
+  bool medalUnlocked(Medal m) => content.medalUnlocked(m, progress);
+
+  /// Si ya se cumplió la misión de hoy.
+  bool get missionDoneToday =>
+      progress.missionCompleted == dayKey(DateTime.now());
+
+  /// Los 7 días de esta semana (lunes a domingo) para el calendario de racha.
+  List<WeekDay> get week {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final monday = startOfWeek(today);
+    return [
+      for (var i = 0; i < 7; i++)
+        WeekDay(
+          DateTime(monday.year, monday.month, monday.day + i),
+          today: today,
+          active: progress.activeDays.contains(
+            dayKey(DateTime(monday.year, monday.month, monday.day + i)),
+          ),
+        ),
+    ];
+  }
+
   ExplorerState copyWith({
     ExplorerProfile? profile,
     ExplorerProgress? progress,
@@ -45,6 +73,19 @@ class ExplorerState {
     progress: progress ?? this.progress,
     content: content ?? this.content,
   );
+}
+
+/// Un día del calendario semanal de racha.
+@immutable
+class WeekDay {
+  WeekDay(this.date, {required DateTime today, required this.active})
+    : isToday = date == today,
+      isFuture = date.isAfter(today);
+
+  final DateTime date;
+  final bool active;
+  final bool isToday;
+  final bool isFuture;
 }
 
 /// Resultado de una acción que otorga gotitas. La vista lo usa para mostrar
@@ -130,9 +171,7 @@ class ExplorerViewModel extends AsyncNotifier<ExplorerState> {
   }
 
   void _persist(ExplorerState s) => _fireAndForget(
-    ref
-        .read(explorerRepositoryProvider)
-        .save(s.profile, s.progress, s.level),
+    ref.read(explorerRepositoryProvider).save(s.profile, s.progress, s.level),
   );
 
   void _fireAndForget(Future<void> write) => unawaited(
@@ -372,9 +411,10 @@ class ExplorerViewModel extends AsyncNotifier<ExplorerState> {
   }
 }
 
-final explorerProvider = AsyncNotifierProvider<ExplorerViewModel, ExplorerState>(
-  ExplorerViewModel.new,
-);
+final explorerProvider =
+    AsyncNotifierProvider<ExplorerViewModel, ExplorerState>(
+      ExplorerViewModel.new,
+    );
 
 /// El explorador ya cargado. Solo para pantallas detrás de la puerta de carga
 /// de `app.dart`.

@@ -55,7 +55,9 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
       );
     }
     final visited = ref.watch(
-      explorerStateProvider.select((s) => s.progress.visited.contains(place.id)),
+      explorerStateProvider.select(
+        (s) => s.progress.visited.contains(place.id),
+      ),
     );
 
     final sections = <Widget>[
@@ -164,7 +166,8 @@ class _Hero extends ConsumerWidget {
               left: 14,
               top: 14,
               child: Pill(
-                label: 'Sector ${place.code} • Parada ${ref.watch(catalogProvider).stopNumber(place)}',
+                label:
+                    'Sector ${place.code} • Parada ${ref.watch(catalogProvider).stopNumber(place)}',
                 icon: Icons.flag_outlined,
                 color: AppColors.teal,
                 foreground: Colors.white,

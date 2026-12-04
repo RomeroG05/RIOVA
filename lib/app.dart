@@ -5,7 +5,6 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'data/models/app_settings.dart';
-import 'data/remote/codecs/content_codec.dart';
 import 'features/startup/startup_screen.dart';
 import 'viewmodels/content_view_model.dart';
 import 'viewmodels/explorer_view_model.dart';

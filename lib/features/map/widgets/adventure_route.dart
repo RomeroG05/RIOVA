@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:latlong2/latlong.dart' show LatLng;
 
 import 'package:material_ui/material_ui.dart';
@@ -55,7 +56,8 @@ class _AdventureRouteState extends State<AdventureRoute> {
   double _y(int i) => _height - 280 - i * _spacing;
 
   /// Al norte de la confluencia solo queda el río Zamora: va al centro.
-  bool _afterConfluence(Place p) => p.position.latitude > widget.confluence.latitude;
+  bool _afterConfluence(Place p) =>
+      p.position.latitude > widget.confluence.latitude;
 
   double _x(Place p, int i, double w) {
     if (_afterConfluence(p)) {

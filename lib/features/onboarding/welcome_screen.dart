@@ -14,7 +14,6 @@ import '../../core/widgets/pressable.dart';
 import '../../viewmodels/explorer_view_model.dart';
 import '../../viewmodels/content_view_model.dart';
 
-
 /// Pantalla "Carga y bienvenida".
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -60,7 +59,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final name = ref.watch(explorerStateProvider.select((s) => s.profile?.name));
+    final name = ref.watch(
+      explorerStateProvider.select((s) => s.profile?.name),
+    );
     final facts = ref.watch(catalogProvider).welcomeFacts;
     return Scaffold(
       body: DecoratedBox(

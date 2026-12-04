@@ -92,8 +92,9 @@ class MemoryViewModel extends Notifier<MemoryState> {
   void start() {
     _stopTimers();
     final rand = ref.read(gameRandomProvider);
-    final chosen = ([...ref.read(catalogProvider).decks.nature]..shuffle(rand))
-        .take(pairs);
+    final chosen = ([
+      ...ref.read(catalogProvider).decks.nature,
+    ]..shuffle(rand)).take(pairs);
     state = MemoryState(
       started: true,
       cards: [

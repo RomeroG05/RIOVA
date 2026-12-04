@@ -9,6 +9,9 @@ import '../data/models/place.dart';
 import '../data/services/location_service.dart';
 import 'content_view_model.dart';
 
+export '../data/services/location_service.dart'
+    show LocationException, LocationFailure;
+
 final locationServiceProvider = Provider<LocationService>(
   (ref) => const GeolocatorLocationService(),
 );
@@ -72,8 +75,7 @@ class MapViewModel extends Notifier<MapState> {
   /// Sectores que pasan los filtros de río y zona.
   List<Place> get visible => visibleIn(_content, state);
 
-  static List<Place> visibleIn(AppContent content, MapState s) => content
-      .places
+  static List<Place> visibleIn(AppContent content, MapState s) => content.places
       .where(
         (p) =>
             (s.river == null || p.river == s.river) &&

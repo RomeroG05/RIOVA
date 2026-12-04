@@ -37,10 +37,7 @@ enum ProblemKind {
     'Basura y escombros',
     'Lleva tu basura a casa si no hay basurero cerca.',
   ),
-  inundacion(
-    'Inundaciones',
-    'Aléjate de la orilla cuando llueve fuerte.',
-  ),
+  inundacion('Inundaciones', 'Aléjate de la orilla cuando llueve fuerte.'),
   erosion(
     'Erosión',
     'Cuida los árboles de la orilla: sus raíces sujetan la tierra.',
@@ -49,10 +46,7 @@ enum ProblemKind {
     'Espacios abandonados',
     'Usa y cuida los parques: un lugar querido se mantiene vivo.',
   ),
-  inseguridad(
-    'Inseguridad',
-    'Pasea por el río de día y siempre acompañado.',
-  ),
+  inseguridad('Inseguridad', 'Pasea por el río de día y siempre acompañado.'),
   olores(
     'Malos olores',
     'Avisa a un adulto si ves tuberías vertiendo agua sucia al río.',

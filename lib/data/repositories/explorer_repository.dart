@@ -114,12 +114,8 @@ class FirestoreExplorerRepository implements ExplorerRepository {
     GameId id, {
     required bool won,
     required int score,
-  }) async => _users.addGame(
-    await _uid(),
-    game: id.name,
-    won: won,
-    score: score,
-  );
+  }) async =>
+      _users.addGame(await _uid(), game: id.name, won: won, score: score);
 
   @override
   Future<void> reset() async {

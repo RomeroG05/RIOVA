@@ -61,10 +61,7 @@ extension ProgressRules on AppContent {
         _countWhere((pl) => pl.river == rule.river),
       ),
       MedalKind.place => (p.visited.contains(rule.placeId) ? 1 : 0, 1),
-      MedalKind.level => (
-        math.min(levelOf(p), rule.target!),
-        rule.target!,
-      ),
+      MedalKind.level => (math.min(levelOf(p), rule.target!), rule.target!),
     };
   }
 
@@ -100,9 +97,8 @@ extension ProgressRules on AppContent {
   /// Acepta `riova://totem/04`, `RIOVA-T04`, `T04`, `T4` o `04`.
   Place? placeFromCode(String raw) {
     final text = raw.trim().toUpperCase();
-    final match = RegExp(
-      r'(?:RIOVA://TOTEM/|RIOVA-?)?T?0*(\d{1,2})$',
-    ).firstMatch(text);
+    final match = RegExp(r'(?:RIOVA://TOTEM/|RIOVA-?)?T?0*(\d{1,2})$')
+        .firstMatch(text);
     if (match == null) return null;
     return placeByTotem(int.parse(match.group(1)!));
   }

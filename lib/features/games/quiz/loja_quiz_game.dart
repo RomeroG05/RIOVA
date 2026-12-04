@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -152,8 +151,10 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
                 child: AnimatedBuilder(
                   animation: _clock,
                   builder: (context, _) {
-                    final left = (QuizViewModel.perQuestion.inSeconds * (1 - _clock.value))
-                        .ceil();
+                    final left =
+                        (QuizViewModel.perQuestion.inSeconds *
+                                (1 - _clock.value))
+                            .ceil();
                     return Stack(
                       alignment: Alignment.center,
                       children: [
@@ -224,7 +225,9 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
                               ? false
                               : null,
                           dimmed:
-                              s.picked != null && i != q.answer && i != s.picked,
+                              s.picked != null &&
+                              i != q.answer &&
+                              i != s.picked,
                           onTap: () => _vm.choose(i),
                         ),
                     ],

@@ -186,7 +186,10 @@ class _WordSearchGameState extends ConsumerState<WordSearchGame> {
                                 cell: cell,
                                 found: [
                                   for (final f in s.found)
-                                    (f.cells, _colors[f.order % _colors.length]),
+                                    (
+                                      f.cells,
+                                      _colors[f.order % _colors.length],
+                                    ),
                                 ],
                                 selection: s.selection,
                               ),

@@ -45,7 +45,8 @@ class QrCodesScreen extends ConsumerWidget {
                 mainAxisExtent: 220,
               ),
               itemCount: ref.watch(catalogProvider).places.length,
-              itemBuilder: (context, i) => _QrTile(place: ref.watch(catalogProvider).places[i]),
+              itemBuilder: (context, i) =>
+                  _QrTile(place: ref.watch(catalogProvider).places[i]),
             ),
           ),
         ],

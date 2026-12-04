@@ -2,9 +2,6 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:riova/data/models/app_content.dart';
 
-
-
-
 /// Centro del valle de Loja (parque central) para encuadrar el mapa.
 const lojaCenter = LatLng(-3.9960, -79.2040);
 
@@ -241,7 +238,10 @@ const riverMap = RiverMap(
 // ───────────── Contenido compartido de las fichas ─────────────
 
 const guardianActions = <GuardianAction>[
-  GuardianAction('🗑️', 'Deposita la basura siempre en su lugar (cero plásticos).'),
+  GuardianAction(
+    '🗑️',
+    'Deposita la basura siempre en su lugar (cero plásticos).',
+  ),
   GuardianAction('🌱', 'Cuida las plantas y los sauces ribereños.'),
   GuardianAction('🐾', 'Respeta a las aves y animales silvestres.'),
   GuardianAction('⚠️', 'Aléjate de las orillas durante lluvias torrenciales.'),

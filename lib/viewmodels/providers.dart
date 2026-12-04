@@ -21,9 +21,8 @@ import '../data/services/tts_service.dart';
 // los tests los sustituyen con `overrideWithValue` por versiones en memoria.
 
 final contentRepositoryProvider = Provider<ContentRepository>(
-  (ref) => FirestoreContentRepository(
-    ContentRemote(FirebaseFirestore.instance),
-  ),
+  (ref) =>
+      FirestoreContentRepository(ContentRemote(FirebaseFirestore.instance)),
 );
 
 final explorerRepositoryProvider = Provider<ExplorerRepository>(
