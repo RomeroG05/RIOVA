@@ -21,7 +21,7 @@ Taller de Proyectos Urbano Arquitectónicos II, Loja, enero 2026.
 - **Progresión**: gotitas (XP), 8 niveles, 14 medallas (solo por nivel o por escanear QR), racha diaria y
   misión del día.
 - **Tienda de sombreros** para el avatar (10 sombreros), pagados con gotitas disponibles sin bajar de nivel.
-- **Semáforo fluvial** con lecturas de una API de sensores (hoy un simulador en Docker; lista para la API de la universidad).
+- **Semáforo fluvial** con lecturas de una API de sensores (hoy un simulador en Cloud Run; lista para la API de la universidad).
 - **Firebase**: contenido editable desde la consola, avance de cada explorador (sesión anónima) y contadores.
 
 ## Tecnologías
@@ -63,7 +63,7 @@ lib/
 assets/              fuentes, fotos de los sectores, ícono
 firestore.rules      reglas de seguridad de Firestore
 tool/                exportar y subir el contenido a Firestore, generar el ícono
-sensor-sim/          simulador de sensores (Docker)
+sensor-sim/          simulador de sensores (contenedor de Cloud Run)
 test/                pruebas (lógica, juegos, pantallas angostas, tienda)
 ```
 
@@ -81,20 +81,14 @@ test/                pruebas (lógica, juegos, pantallas angostas, tienda)
   (la clave es de una cuenta de servicio del proyecto; ver el script).
 - Publicar las reglas: `firebase deploy --only firestore:rules --project appriova`.
 
-## Sensores (simulador en Docker)
+## Sensores (simulador)
 
-La app lee los sensores de una API HTTP. Mientras llega la de la universidad, se usa el simulador de
-`sensor-sim/` (`GET /readings`, puerto 8080):
+La app lee los sensores de una API HTTP (`GET /readings`). Mientras llega la de la universidad, se usa el
+simulador de `sensor-sim/`, desplegado en Cloud Run (proyecto `appriova`, región `us-east1`):
 
-```bash
-docker compose up -d --build                    # levanta el simulador
-curl http://localhost:8080/readings             # prueba
-
-flutter run                                     # emulador: usa http://10.0.2.2:8080
-adb reverse tcp:8080 tcp:8080                   # teléfono por USB
-flutter run --dart-define=SENSOR_API_URL=http://localhost:8080
-flutter run --dart-define=SENSOR_API_URL=http://<IP-LAN-de-la-PC>:8080   # teléfono por Wi-Fi
-```
+- https://riova-sensor-sim-325607436898.us-east1.run.app/readings — es la URL por defecto de la app.
+- Volver a desplegarlo tras cambiar `sensor-sim/` (desde Cloud Shell, con el repo clonado):
+  `gcloud run deploy riova-sensor-sim --source sensor-sim --region us-east1 --allow-unauthenticated --max-instances 1`
 
 Cuando llegue la API de la universidad, solo se cambia `SensorApi.fetchReadings()` en
 `lib/data/remote/sensor_api.dart` (y la URL con `--dart-define=SENSOR_API_URL=...`).

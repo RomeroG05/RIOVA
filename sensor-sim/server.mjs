@@ -1,6 +1,7 @@
 // Simulador de la red de sensores de RÍOVA (semáforo fluvial).
 //
 // Reemplaza a los sensores reales mientras la universidad entrega su API.
+// Corre en Cloud Run (ver README → "Sensores").
 // Cada sector parte de su línea base (baselines.json) y cada TICK_MS sus
 // valores dan un paseo aleatorio acotado alrededor de ella: la misma lógica
 // que antes corría dentro de la app.
