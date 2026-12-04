@@ -7,14 +7,12 @@ import '../../core/mascot/rio_mascot.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
-import '../../core/utils/day_key.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/game_content.dart';
-import '../../state/explorer_controller.dart';
+import '../../viewmodels/explorer_view_model.dart';
 
 /// Pantalla "Inicio": panel principal.
 class HomeScreen extends ConsumerWidget {
@@ -23,7 +21,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final state = ref.watch(explorerProvider);
+    final state = ref.watch(explorerStateProvider);
     final level = state.level;
     final name = state.profile?.name ?? 'Explorador';
 
@@ -318,11 +316,10 @@ class _MissionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final progress = ref.watch(explorerProvider.select((s) => s.progress));
-    final today = dayKey(DateTime.now());
-    final mission = missionFor(DateTime.now(), progress);
-    final accepted = progress.missionAccepted == today;
-    final done = progress.missionCompleted == today;
+    final status = ref.watch(todayMissionProvider);
+    final mission = status.mission;
+    final accepted = status.accepted;
+    final done = status.done;
 
     final (label, tone, icon) = done
         ? ('¡Misión completada!', ChunkyTone.green, Icons.verified_rounded)
@@ -403,7 +400,7 @@ class _MissionCard extends ConsumerWidget {
                           ..showSnackBar(
                             SnackBar(
                               content: Text(
-                                '¡Reto aceptado! Completa “${gameById(mission.game).title}” hoy.',
+                                '¡Reto aceptado! Completa “${status.gameTitle}” hoy.',
                               ),
                             ),
                           );

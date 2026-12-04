@@ -13,10 +13,10 @@ import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/reward_dialog.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/places_content.dart';
 import '../../data/models/place.dart';
-import '../../state/explorer_controller.dart';
-import '../../data/content/economy.dart';
+import '../../viewmodels/explorer_view_model.dart';
+import '../../viewmodels/content_view_model.dart';
+import '../../viewmodels/rules/progress_rules.dart';
 
 /// Pantalla "Escanear QR" (Registrar Parada Fluvial).
 class ScanQrScreen extends ConsumerStatefulWidget {
@@ -39,7 +39,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
 
   Place? get _expected => widget.expectedPlaceId == null
       ? null
-      : placeById(widget.expectedPlaceId!);
+      : ref.read(catalogProvider).placeById(widget.expectedPlaceId!);
 
   @override
   void dispose() {
@@ -51,7 +51,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
     for (final b in capture.barcodes) {
       final raw = b.rawValue;
       if (raw == null) continue;
-      final place = placeFromCode(raw);
+      final place = ref.read(catalogProvider).placeFromCode(raw);
       if (place != null) {
         if (place.id != _detected?.id) {
           HapticFeedback.mediumImpact();
@@ -275,7 +275,7 @@ class _StopCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final visited = ref.watch(
-      explorerProvider.select((s) => s.progress.visited.contains(place.id)),
+      explorerStateProvider.select((s) => s.progress.visited.contains(place.id)),
     );
     return AppCard(
       child: Row(
@@ -344,7 +344,7 @@ class _StopCard extends ConsumerWidget {
                                   text: 'Recompensa: ',
                                   children: [
                                     TextSpan(
-                                      text: '+${Economy.visit} Gotitas XP',
+                                      text: '+${ref.watch(catalogProvider).economy.visit} Gotitas XP',
                                       style: TextStyle(color: AppColors.blue),
                                     ),
                                     TextSpan(text: ' y sello oficial'),
@@ -573,14 +573,14 @@ class _CameraError extends StatelessWidget {
   }
 }
 
-class _ManualCodeSheet extends StatefulWidget {
+class _ManualCodeSheet extends ConsumerStatefulWidget {
   const _ManualCodeSheet();
 
   @override
-  State<_ManualCodeSheet> createState() => _ManualCodeSheetState();
+  ConsumerState<_ManualCodeSheet> createState() => _ManualCodeSheetState();
 }
 
-class _ManualCodeSheetState extends State<_ManualCodeSheet> {
+class _ManualCodeSheetState extends ConsumerState<_ManualCodeSheet> {
   final _controller = TextEditingController();
   String? _error;
 
@@ -591,7 +591,7 @@ class _ManualCodeSheetState extends State<_ManualCodeSheet> {
   }
 
   void _submit() {
-    final place = placeFromCode(_controller.text);
+    final place = ref.read(catalogProvider).placeFromCode(_controller.text);
     if (place == null) {
       HapticFeedback.heavyImpact();
       setState(() => _error = 'Código no válido. Ejemplo: T04');

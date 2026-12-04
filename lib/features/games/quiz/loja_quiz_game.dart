@@ -11,10 +11,11 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../../../data/models/place.dart';
 import '../common/game_scaffold.dart';
 import '../../../core/widgets/two_column_grid.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 /// Minijuego "¿Cuánto sabes de Loja?".
 class LojaQuizGame extends ConsumerStatefulWidget {
@@ -30,7 +31,7 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
   static const _toWin = 5;
   static const _perQuestion = Duration(seconds: 20);
 
-  final game = gameById(GameId.quiz);
+  late final game = ref.read(catalogProvider).gameById(GameId.quiz)!;
   final _rand = math.Random();
   late final AnimationController _clock =
       AnimationController(vsync: this, duration: _perQuestion)
@@ -57,7 +58,7 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
   void _start() {
     setState(() {
       _started = true;
-      _questions = ([...lojaQuizBank]..shuffle(_rand)).take(_count).toList();
+      _questions = ([...ref.read(catalogProvider).quizBank]..shuffle(_rand)).take(_count).toList();
       _index = 0;
       _score = 0;
       _picked = null;

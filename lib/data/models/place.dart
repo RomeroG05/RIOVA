@@ -1,116 +1,86 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:meta/meta.dart';
 
-import '../../core/illustrations/scene_painter.dart';
-import '../../core/theme/app_colors.dart';
+import 'scene_spec.dart';
 
+/// Ríos de Loja. Los colores e íconos los decide la vista
+/// (`core/presentation/content_style.dart`).
 enum River {
-  malacatos('Río Malacatos', 'Malacatos', 'Oeste', AppColors.malacatos),
-  zamora('Río Zamora', 'Zamora', 'Este', AppColors.zamora);
+  malacatos('Río Malacatos', 'Malacatos', 'Oeste'),
+  zamora('Río Zamora', 'Zamora', 'Este');
 
-  const River(this.label, this.shortLabel, this.side, this.color);
+  const River(this.label, this.shortLabel, this.side);
   final String label;
   final String shortLabel;
   final String side;
-  final Color color;
 }
 
 enum Zone {
-  sur('Zona Sur', 'Inicio', 'Cabecera y Nacientes', Icons.flag_rounded),
-  centro('Centro', 'Corazón', 'Casco Urbano', Icons.location_city_rounded),
-  norte(
-    'Zona Norte',
-    'Ruta Natural',
-    'Parque Jipiro & Sauces',
-    Icons.park_rounded,
-  );
+  sur('Zona Sur', 'Inicio', 'Cabecera y Nacientes'),
+  centro('Centro', 'Corazón', 'Casco Urbano'),
+  norte('Zona Norte', 'Ruta Natural', 'Parque Jipiro & Sauces');
 
-  const Zone(this.label, this.nickname, this.longLabel, this.icon);
+  const Zone(this.label, this.nickname, this.longLabel);
   final String label;
   final String nickname;
   final String longLabel;
-  final IconData icon;
 }
 
-/// Tipo de problema del río: define título, ícono, color y consejo.
+/// Tipo de problema del río: define título y consejo (el ícono y el color
+/// los pone la vista).
 enum ProblemKind {
   contaminacion(
     'Contaminación',
-    Icons.water_drop_outlined,
     'Usa los basureros y nunca tires nada al río.',
   ),
   basura(
     'Basura y escombros',
-    Icons.delete_outline_rounded,
     'Lleva tu basura a casa si no hay basurero cerca.',
   ),
   inundacion(
     'Inundaciones',
-    Icons.thunderstorm_outlined,
     'Aléjate de la orilla cuando llueve fuerte.',
   ),
   erosion(
     'Erosión',
-    Icons.landslide_outlined,
     'Cuida los árboles de la orilla: sus raíces sujetan la tierra.',
   ),
   abandono(
     'Espacios abandonados',
-    Icons.park_outlined,
     'Usa y cuida los parques: un lugar querido se mantiene vivo.',
   ),
   inseguridad(
     'Inseguridad',
-    Icons.nightlight_outlined,
     'Pasea por el río de día y siempre acompañado.',
   ),
   olores(
     'Malos olores',
-    Icons.air_rounded,
     'Avisa a un adulto si ves tuberías vertiendo agua sucia al río.',
   ),
   muros(
     'Río encerrado',
-    Icons.fence_rounded,
     'Los ríos necesitan espacio y orillas verdes, no solo muros.',
   );
 
-  const ProblemKind(this.title, this.icon, this.help);
+  const ProblemKind(this.title, this.help);
   final String title;
-  final IconData icon;
-
-  Color get color => switch (this) {
-    contaminacion => AppColors.red,
-    basura => AppColors.red,
-    inundacion => AppColors.blue,
-    erosion => AppColors.amberInk,
-    abandono => AppColors.greenDeep,
-    inseguridad => AppColors.inkSoft,
-    olores => AppColors.orange,
-    muros => AppColors.blue,
-  };
   final String help;
 }
 
 @immutable
 class RiverProblem {
   const RiverProblem({
-    this.kind = ProblemKind.contaminacion,
-    required this.title,
+    required this.kind,
     required this.summary,
     required this.detail,
-    required this.help,
-    required this.icon,
-    required this.color,
   });
 
   final ProblemKind kind;
-  final String title;
   final String summary;
   final String detail;
-  final String help;
-  final IconData icon;
-  final Color color;
+
+  String get title => kind.title;
+  String get help => kind.help;
 }
 
 @immutable
@@ -153,7 +123,8 @@ class QuizQuestion {
 }
 
 /// Foto real del sector (tomada del periódico del Taller de Proyectos
-/// Urbano Arquitectónicos II, enero 2026).
+/// Urbano Arquitectónicos II, enero 2026). El archivo va en los assets de la
+/// app; Firestore guarda su ruta y el pie de foto.
 @immutable
 class PlacePhoto {
   const PlacePhoto(this.asset, this.caption, {this.drawing = false});

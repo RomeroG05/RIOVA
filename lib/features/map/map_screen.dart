@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -14,16 +13,19 @@ import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/places_content.dart';
+import '../../data/models/app_content.dart';
 import '../../data/models/place.dart';
-import '../../state/explorer_controller.dart';
-import '../../state/sensor_network.dart';
+import '../../viewmodels/explorer_view_model.dart';
+import '../../viewmodels/sensor_view_model.dart';
 import 'widgets/adventure_route.dart';
 import 'widgets/map_filters.dart';
 import 'widgets/place_card.dart';
 import 'widgets/place_marker.dart';
 import 'widgets/semaforo_panel.dart';
-import '../../state/content_revision.dart';
+import '../../data/services/location_service.dart';
+import '../../viewmodels/content_view_model.dart';
+import '../../viewmodels/map_view_model.dart';
+import '../../data/models/river_reading.dart';
 
 /// Pantalla "Mapa de aventura": mapa real (teselas de OpenStreetMap) con los
 /// ríos Malacatos y Zamora, sectores, semáforo fluvial y ubicación real.
@@ -63,40 +65,45 @@ class _MapScreenState extends ConsumerState<MapScreen>
   bool _userMoved = false;
   Size? _framedFor;
 
-  static final _startFit = CameraFit.coordinates(
-    coordinates: [for (final p in placesInZone(Zone.sur)) p.position],
+  CameraFit get _startFit => CameraFit.coordinates(
+    coordinates: [for (final p in _content.placesInZone(Zone.sur)) p.position],
     padding: const EdgeInsets.fromLTRB(56, 110, 72, 56),
     maxZoom: 15.5,
   );
-  bool _routeView = false;
-  bool _semaforoOpen = false;
-  River? _river;
-  Zone? _zone;
-  String? _selectedId;
 
-  LatLng? _me;
-  bool _locating = false;
+  // El estado del mapa (filtros, selección, ubicación) vive en
+  // [MapViewModel]; aquí solo queda la cámara, que es de la vista.
+  AppContent get _content => ref.read(catalogProvider);
+  MapViewModel get _vm => ref.read(mapViewModelProvider.notifier);
+  MapState get _s => ref.read(mapViewModelProvider);
+  bool get _routeView => _s.routeView;
+  bool get _semaforoOpen => _s.semaforoOpen;
+  River? get _river => _s.river;
+  Zone? get _zone => _s.zone;
+  String? get _selectedId => _s.selectedId;
+  LatLng? get _me => _s.me;
+  bool get _locating => _s.locating;
   bool _centerOnMeWhenReady = false;
-  StreamSubscription<Position>? _positionSub;
 
   @override
   void initState() {
     super.initState();
-    _selectedId = widget.focusPlaceId;
+    final focus = widget.focusPlaceId;
+    if (focus != null) Future.microtask(() => _vm.select(focus));
   }
 
   @override
   void didUpdateWidget(MapScreen old) {
     super.didUpdateWidget(old);
-    if (widget.focusPlaceId != null &&
-        widget.focusPlaceId != old.focusPlaceId) {
-      _select(placeById(widget.focusPlaceId!));
+    final focus = widget.focusPlaceId;
+    if (focus != null && focus != old.focusPlaceId) {
+      final place = _content.placeById(focus);
+      if (place != null) _select(place);
     }
   }
 
   @override
   void dispose() {
-    _positionSub?.cancel();
     _camera.dispose();
     _map.dispose();
     super.dispose();
@@ -147,42 +154,22 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
-  // ───────────── Acciones ─────────────
+  // ───────────── Acciones (delegadas al ViewModel) ─────────────
 
-  List<Place> get _visible => places
-      .where(
-        (p) =>
-            (_river == null || p.river == _river) &&
-            (_zone == null || p.zone == _zone),
-      )
-      .toList();
+  List<Place> get _visible => _vm.visible;
 
   void _select(Place p) {
-    setState(() => _selectedId = p.id);
+    _vm.select(p.id);
     if (!_routeView) _focus(p);
   }
 
   void _setZone(Zone? z) {
-    setState(() {
-      _zone = z;
-      if (_selectedId != null &&
-          z != null &&
-          placeById(_selectedId!).zone != z) {
-        _selectedId = null;
-      }
-    });
+    _vm.setZone(z);
     if (!_routeView) _fit(_visible.map((p) => p.position).toList());
   }
 
   void _setRiver(River? r) {
-    setState(() {
-      _river = r;
-      if (_selectedId != null &&
-          r != null &&
-          placeById(_selectedId!).river != r) {
-        _selectedId = null;
-      }
-    });
+    _vm.setRiver(r);
     if (!_routeView) _fit(_visible.map((p) => p.position).toList());
   }
 
@@ -193,55 +180,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   Future<void> _locate() async {
-    if (_locating) return;
-    setState(() => _locating = true);
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        _snack('Activa la ubicación del teléfono para verte en el mapa.');
-        return;
-      }
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.denied ||
-          perm == LocationPermission.deniedForever) {
-        _snack('Sin permiso de ubicación. Puedes activarlo en Ajustes.');
-        return;
-      }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
-        ),
-      );
-      if (!mounted) return;
-      final me = LatLng(pos.latitude, pos.longitude);
-      setState(() => _me = me);
+      final me = await _vm.locate();
+      if (me == null || !mounted) return;
       if (_routeView || !_ready) {
         // El mapa aún no existe: se centrará en onMapReady.
-        setState(() {
-          _routeView = false;
-          _centerOnMeWhenReady = true;
-        });
+        _vm.setRouteView(false);
+        _centerOnMeWhenReady = true;
       } else {
         _animateTo(me, 16);
       }
-      _positionSub ??=
-          Geolocator.getPositionStream(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              distanceFilter: 8,
-            ),
-          ).listen((p) {
-            if (mounted) setState(() => _me = LatLng(p.latitude, p.longitude));
-          });
-    } on TimeoutException {
-      _snack('No pudimos encontrar tu ubicación. Intenta al aire libre.');
-    } catch (_) {
-      _snack('No pudimos obtener tu ubicación.');
-    } finally {
-      if (mounted) setState(() => _locating = false);
+    } on LocationException catch (e) {
+      _snack(switch (e.reason) {
+        LocationFailure.serviceOff =>
+          'Activa la ubicación del teléfono para verte en el mapa.',
+        LocationFailure.denied =>
+          'Sin permiso de ubicación. Puedes activarlo en Ajustes.',
+        LocationFailure.timeout =>
+          'No pudimos encontrar tu ubicación. Intenta al aire libre.',
+        LocationFailure.failed => 'No pudimos obtener tu ubicación.',
+      });
     }
   }
 
@@ -250,17 +208,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    ref.watch(contentRevisionProvider); // textos editados en Firestore
-    final explorer = ref.watch(explorerProvider);
+    final content = ref.watch(catalogProvider);
+    ref.watch(mapViewModelProvider); // filtros, selección y ubicación
+    final explorer = ref.watch(explorerStateProvider);
     final readings = ref.watch(sensorNetworkProvider);
     final visited = explorer.progress.visited.length;
-    final selected = _selectedId == null ? null : placeById(_selectedId!);
+    final selected = _selectedId == null
+        ? null
+        : content.placeById(_selectedId!);
 
     // Todos los sectores están abiertos; escanear su tótem lo marca visitado.
     PlaceState stateOf(Place p) => explorer.progress.visited.contains(p.id)
         ? PlaceState.visited
         : PlaceState.available;
-    RiverStatus statusOf(Place p) => readings[p.id]!.status;
+    RiverStatus? statusOf(Place p) => readings[p.id]?.status;
 
     return SafeArea(
       bottom: false,
@@ -304,7 +265,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         ),
                       ),
                       Pill(
-                        label: '$visited/${places.length} Sectores',
+                        label: '$visited/${content.places.length} Sectores',
                         icon: Icons.verified_outlined,
                         dense: true,
                       ),
@@ -315,12 +276,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     alignment: Alignment.center,
                     children: [
                       ProgressBar(
-                        value: visited / places.length,
+                        value: visited / content.places.length,
                         height: 16,
                         colors: [AppColors.cyan, AppColors.blue],
                       ),
                       Text(
-                        '${(visited / places.length * 100).round()}% EXPLORADO',
+                        '${(visited / content.places.length * 100).round()}% EXPLORADO',
                         style: t.labelSmall?.copyWith(
                           color: AppColors.ink,
                           fontSize: 10,
@@ -352,6 +313,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       child: _routeView
                           ? AdventureRoute(
                               key: const ValueKey('route'),
+                              places: content.places,
+                              confluence: content.riverMap.confluence,
                               stateOf: stateOf,
                               statusOf: statusOf,
                               selectedId: _selectedId,
@@ -370,7 +333,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     child: SemaforoPanel(
                       expanded: _semaforoOpen,
                       onToggle: () =>
-                          setState(() => _semaforoOpen = !_semaforoOpen),
+                          _vm.setSemaforoOpen(!_semaforoOpen),
                     ),
                   ),
                   if (!_semaforoOpen)
@@ -379,11 +342,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       top: 12,
                       child: ViewToggle(
                         routeView: _routeView,
-                        onChanged: (v) => setState(() {
-                          _routeView = v;
+                        onChanged: (v) {
                           // El mapa se reconstruye al volver; espera a onMapReady.
                           if (v) _ready = false;
-                        }),
+                          _vm.setRouteView(v);
+                        },
                       ),
                     ),
                   if (!_routeView && !_semaforoOpen)
@@ -451,7 +414,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                               place: selected,
                               state: stateOf(selected),
                               me: _me,
-                              onClose: () => setState(() => _selectedId = null),
+                              onClose: () => _vm.select(null),
                               onLearnMore: () =>
                                   context.go(Routes.place(selected.id)),
                               onRegister: () => context.push(
@@ -471,7 +434,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Widget _buildMap(
     PlaceState Function(Place) stateOf,
-    RiverStatus Function(Place) statusOf,
+    RiverStatus? Function(Place) statusOf,
   ) {
     final size = _compact ? _compactNodeSize : _nodeSize;
     final nodeHeight = _compact ? size + 4 : PlaceNode.heightFor(size);
@@ -513,7 +476,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
         onTap: (_, _) {
-          if (_selectedId != null) setState(() => _selectedId = null);
+          if (_selectedId != null) _vm.select(null);
         },
         onMapReady: () {
           _ready = true;
@@ -522,7 +485,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
             _centerOnMeWhenReady = false;
             _animateTo(_me!, 16);
           } else if (focus != null) {
-            _focus(placeById(focus));
+            final place = _content.placeById(focus);
+            if (place != null) _focus(place);
           }
         },
       ),
@@ -540,16 +504,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
         ),
         PolylineLayer(
           polylines: [
-            river(zamoraPath, AppColors.zamora, dimZam),
-            river(malacatosPath, AppColors.malacatos, dimMala),
+            river(_content.riverMap.zamora, AppColors.zamora, dimZam),
+            river(_content.riverMap.malacatos, AppColors.malacatos, dimMala),
             Polyline(
-              points: zamoraPath,
+              points: _content.riverMap.zamora,
               color: Colors.white.withValues(alpha: dimZam ? 0.2 : 0.85),
               strokeWidth: 2,
               pattern: StrokePattern.dashed(segments: const [10, 12]),
             ),
             Polyline(
-              points: malacatosPath,
+              points: _content.riverMap.malacatos,
               color: Colors.white.withValues(alpha: dimMala ? 0.2 : 0.85),
               strokeWidth: 2,
               pattern: StrokePattern.dashed(segments: const [10, 12]),

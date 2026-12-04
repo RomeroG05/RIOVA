@@ -7,10 +7,11 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../data/models/place.dart';
-import '../../../state/sensor_network.dart';
-import '../../../state/tts_service.dart';
+import '../../../viewmodels/sensor_view_model.dart';
+import '../../../viewmodels/tts_view_model.dart';
 import '../../../core/widgets/two_column_grid.dart';
 import '../../../core/widgets/motion_widgets.dart';
+import '../../../data/models/river_reading.dart';
 
 /// Botón "Escuchar" que lee un texto con la voz del sistema.
 class ListenButton extends ConsumerWidget {
@@ -37,14 +38,13 @@ class ListenButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tts = ref.watch(ttsProvider);
-    return ValueListenableBuilder<String?>(
-      valueListenable: tts.speaking,
-      builder: (context, speaking, _) {
+    final speaking = ref.watch(ttsProvider);
+    return Builder(
+      builder: (context) {
         final active = speaking == id;
         return Pressable(
           semanticLabel: active ? 'Detener lectura' : label,
-          onTap: () => tts.toggle(id, text),
+          onTap: () => ref.read(ttsProvider.notifier).toggle(id, text),
           child: AnimatedContainer(
             duration: AppMotion.of(context, AppMotion.fast),
             height: 40,
@@ -94,6 +94,7 @@ class LiveConditions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final r = ref.watch(placeReadingProvider(place.id));
+    if (r == null) return const SizedBox.shrink();
     final clean = r.status == RiverStatus.clean;
     final message = clean
         ? '¡Las aguas en ${place.shortName} están saludables y cristalinas hoy!'

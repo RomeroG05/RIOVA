@@ -1,13 +1,14 @@
 import 'dart:math' as math;
+import 'package:latlong2/latlong.dart' show LatLng;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
-import '../../../data/content/places_content.dart';
 import '../../../data/models/place.dart';
-import '../../../state/sensor_network.dart';
 import 'place_marker.dart';
+import '../../../data/models/river_reading.dart';
+import '../../../core/presentation/content_style.dart';
 
 /// Vista ilustrada del recorrido (como el prototipo): los dos ríos suben
 /// por la pantalla, se unen en la confluencia y los sectores aparecen como
@@ -22,10 +23,16 @@ class AdventureRoute extends StatefulWidget {
     required this.river,
     required this.zone,
     required this.bottomInset,
+    required this.places,
+    required this.confluence,
   });
 
+  /// Sectores (del contenido en Firestore) y punto de confluencia.
+  final List<Place> places;
+  final LatLng confluence;
+
   final PlaceState Function(Place) stateOf;
-  final RiverStatus Function(Place) statusOf;
+  final RiverStatus? Function(Place) statusOf;
   final String? selectedId;
   final ValueChanged<Place> onSelect;
   final River? river;
@@ -40,7 +47,7 @@ class _AdventureRouteState extends State<AdventureRoute> {
   static const _spacing = 170.0;
   static const _nodeSize = 60.0;
   final _scroll = ScrollController();
-  late final List<Place> _ordered = [...places]
+  late final List<Place> _ordered = [...widget.places]
     ..sort((a, b) => a.position.latitude.compareTo(b.position.latitude));
 
   double get _height => _ordered.length * _spacing + 420;
@@ -48,7 +55,7 @@ class _AdventureRouteState extends State<AdventureRoute> {
   double _y(int i) => _height - 280 - i * _spacing;
 
   /// Al norte de la confluencia solo queda el río Zamora: va al centro.
-  bool _afterConfluence(Place p) => p.position.latitude > confluence.latitude;
+  bool _afterConfluence(Place p) => p.position.latitude > widget.confluence.latitude;
 
   double _x(Place p, int i, double w) {
     if (_afterConfluence(p)) {

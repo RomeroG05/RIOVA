@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../state/explorer_controller.dart';
+import '../../viewmodels/explorer_view_model.dart';
 import '../mascot/rio_mascot.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
@@ -36,13 +36,13 @@ class _GotitasBadgeState extends ConsumerState<GotitasBadge>
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(explorerProvider.select((s) => s.progress.wallet), (prev, next) {
+    ref.listen(explorerStateProvider.select((s) => s.progress.wallet), (prev, next) {
       if (prev != null && next > prev && !AppMotion.reduced(context)) {
         _pulse.forward(from: 0);
       }
     });
     final gotitas = ref.watch(
-      explorerProvider.select((s) => s.progress.wallet),
+      explorerStateProvider.select((s) => s.progress.wallet),
     );
     final t = Theme.of(context).textTheme;
     return Semantics(
@@ -98,9 +98,9 @@ class ProfileButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final avatar = ref.watch(explorerProvider.select((s) => s.profile?.avatar));
+    final avatar = ref.watch(explorerStateProvider.select((s) => s.profile?.avatar));
     final hat = ref.watch(
-      explorerProvider.select((s) => s.progress.equippedHat),
+      explorerStateProvider.select((s) => s.progress.equippedHat),
     );
     return Pressable(
       semanticLabel: 'Ir a mi perfil',

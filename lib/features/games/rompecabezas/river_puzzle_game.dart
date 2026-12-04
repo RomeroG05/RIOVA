@@ -12,10 +12,10 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../data/content/game_content.dart';
-import '../../../data/content/places_content.dart';
+import '../../../data/models/game.dart';
 import '../../../data/models/place.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 /// Tablero del rompecabezas deslizante. `cells[pos]` = pieza que ocupa esa
 /// posición; la pieza `n*n-1` es el hueco. Lógica pura, testeable.
@@ -82,7 +82,7 @@ class RiverPuzzleGame extends ConsumerStatefulWidget {
 class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
   static const _n = 3;
 
-  final game = gameById(GameId.rompecabezas);
+  late final game = ref.read(catalogProvider).gameById(GameId.rompecabezas)!;
   final _rand = math.Random();
 
   bool _started = false;
@@ -103,7 +103,7 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
 
   void _start() {
     final options = [
-      for (final p in places)
+      for (final p in ref.read(catalogProvider).places)
         for (final ph in p.photos)
           if (!ph.drawing) (p, ph),
     ];

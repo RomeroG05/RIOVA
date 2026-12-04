@@ -10,8 +10,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/chunky_button.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 // Conexiones de cada pieza como máscara de bits.
 const _n = 1, _e = 2, _s = 4, _w = 8;
@@ -148,7 +149,7 @@ class WaterPathGame extends ConsumerStatefulWidget {
 
 class _WaterPathGameState extends ConsumerState<WaterPathGame> {
   static const _sizes = [4, 5, 5];
-  final game = gameById(GameId.camino);
+  late final game = ref.read(catalogProvider).gameById(GameId.camino)!;
   final _rand = math.Random();
 
   bool _started = false;

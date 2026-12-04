@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:meta/meta.dart';
 
 enum ExplorerAvatar {
   oso('🐻', 'Oso de Anteojos', 'Andes'),
@@ -198,54 +198,3 @@ class ExplorerProgress {
   }
 }
 
-/// Niveles: el umbral es el total de gotitas necesario para alcanzarlo.
-@immutable
-class LevelInfo {
-  const LevelInfo(this.level, this.title, this.threshold);
-  final int level;
-  final String title;
-  final int threshold;
-}
-
-const levels = <LevelInfo>[
-  LevelInfo(1, 'Gotita Curiosa', 0),
-  LevelInfo(2, 'Explorador', 100),
-  LevelInfo(3, 'Aprendiz del Agua', 260),
-  LevelInfo(4, 'Guardián del Río', 480),
-  LevelInfo(5, 'Protector Fluvial', 760),
-  LevelInfo(6, 'Héroe de Loja', 1100),
-  LevelInfo(7, 'Leyenda del Agua', 1550),
-  LevelInfo(8, 'Gran Guardián', 2200),
-];
-
-@immutable
-class LevelProgress {
-  const LevelProgress({
-    required this.current,
-    required this.next,
-    required this.gotitas,
-  });
-
-  final LevelInfo current;
-  final LevelInfo? next;
-  final int gotitas;
-
-  int get level => current.level;
-  bool get isMax => next == null;
-  int get intoLevel => gotitas - current.threshold;
-  int get levelSpan => (next?.threshold ?? gotitas) - current.threshold;
-  int get remaining => isMax ? 0 : next!.threshold - gotitas;
-  double get fraction => isMax ? 1 : intoLevel / levelSpan;
-
-  factory LevelProgress.of(int gotitas) {
-    var index = 0;
-    for (var i = 0; i < levels.length; i++) {
-      if (gotitas >= levels[i].threshold) index = i;
-    }
-    return LevelProgress(
-      current: levels[index],
-      next: index + 1 < levels.length ? levels[index + 1] : null,
-      gotitas: gotitas,
-    );
-  }
-}

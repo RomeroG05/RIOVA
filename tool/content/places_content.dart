@@ -1,9 +1,9 @@
 import 'package:latlong2/latlong.dart';
 
-import '../models/place.dart';
-import 'sectors_content.dart';
+import 'package:riova/data/models/app_content.dart';
 
-export 'sectors_content.dart';
+
+
 
 /// Centro del valle de Loja (parque central) para encuadrar el mapa.
 const lojaCenter = LatLng(-3.9960, -79.2040);
@@ -230,35 +230,19 @@ const zamoraPath = <LatLng>[
   LatLng(-3.91805, -79.22615),
 ];
 
-Place placeById(String id) => places.firstWhere((p) => p.id == id);
-
-Place? placeByTotem(int totem) {
-  for (final p in places) {
-    if (p.totem == totem) return p;
-  }
-  return null;
-}
-
-/// Interpreta el contenido de un QR o un código escrito a mano.
-/// Acepta `riova://totem/04`, `RIOVA-T04`, `T04`, `T4` o `04`.
-Place? placeFromCode(String raw) {
-  final text = raw.trim().toUpperCase();
-  final match = RegExp(r'(?:RIOVA://TOTEM/|RIOVA-?)?T?0*(\d{1,2})$')
-      .firstMatch(text);
-  if (match == null) return null;
-  return placeByTotem(int.parse(match.group(1)!));
-}
-
-List<Place> placesInZone(Zone zone) =>
-    places.where((p) => p.zone == zone).toList();
-
-int stopNumber(Place place) => placesInZone(place.zone).indexOf(place) + 1;
+/// Trazado del mapa (`meta/map`).
+const riverMap = RiverMap(
+  center: lojaCenter,
+  confluence: confluence,
+  malacatos: malacatosPath,
+  zamora: zamoraPath,
+);
 
 // ───────────── Contenido compartido de las fichas ─────────────
 
-const guardianActions = <(String, String)>[
-  ('🗑️', 'Deposita la basura siempre en su lugar (cero plásticos).'),
-  ('🌱', 'Cuida las plantas y los sauces ribereños.'),
-  ('🐾', 'Respeta a las aves y animales silvestres.'),
-  ('⚠️', 'Aléjate de las orillas durante lluvias torrenciales.'),
+const guardianActions = <GuardianAction>[
+  GuardianAction('🗑️', 'Deposita la basura siempre en su lugar (cero plásticos).'),
+  GuardianAction('🌱', 'Cuida las plantas y los sauces ribereños.'),
+  GuardianAction('🐾', 'Respeta a las aves y animales silvestres.'),
+  GuardianAction('⚠️', 'Aléjate de las orillas durante lluvias torrenciales.'),
 ];

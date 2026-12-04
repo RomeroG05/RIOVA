@@ -10,8 +10,9 @@ import '../../../core/mascot/rio_mascot.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/motion_widgets.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 enum Bin {
   organico('Orgánicos', '🍂', Color(0xFF4CC371), Color(0xFF2B8A4A)),
@@ -65,7 +66,7 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
   static const _total = 12;
   static const _seconds = 75;
 
-  final game = gameById(GameId.recicla);
+  late final game = ref.read(catalogProvider).gameById(GameId.recicla)!;
   final _rand = math.Random();
 
   bool _started = false;

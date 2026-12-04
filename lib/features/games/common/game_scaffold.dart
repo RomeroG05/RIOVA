@@ -10,8 +10,9 @@ import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/reward_dialog.dart';
 import '../../../core/widgets/riova_header.dart';
-import '../../../data/content/game_content.dart';
-import '../../../state/explorer_controller.dart';
+import '../../../data/models/game.dart';
+import '../../../viewmodels/explorer_view_model.dart';
+import '../../../core/presentation/content_style.dart';
 
 /// Estructura común de todos los minijuegos: barra "Minijuego Activo",
 /// confirmación de salida con el Back del sistema y pantalla de inicio.

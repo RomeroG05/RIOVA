@@ -11,11 +11,11 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/reward_dialog.dart';
-import '../../../data/content/places_content.dart';
 import '../../../data/models/place.dart';
-import '../../../state/explorer_controller.dart';
+import '../../../viewmodels/explorer_view_model.dart';
 import '../../../core/widgets/two_column_grid.dart';
-import '../../../data/content/economy.dart';
+import '../../../core/presentation/content_style.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 // ───────────── ¡Investiguemos el río! ─────────────
 
@@ -277,16 +277,16 @@ class _ProblemBack extends StatelessWidget {
 
 /// Galería de fotos reales del sector: carrusel deslizable con indicador y
 /// visor a pantalla completa con zoom.
-class GallerySection extends StatefulWidget {
+class GallerySection extends ConsumerStatefulWidget {
   const GallerySection({super.key, required this.place});
 
   final Place place;
 
   @override
-  State<GallerySection> createState() => _GallerySectionState();
+  ConsumerState<GallerySection> createState() => _GallerySectionState();
 }
 
-class _GallerySectionState extends State<GallerySection> {
+class _GallerySectionState extends ConsumerState<GallerySection> {
   final _pages = PageController(viewportFraction: 0.9);
   int _index = 0;
 
@@ -431,7 +431,7 @@ class _GallerySectionState extends State<GallerySection> {
         ),
         const SizedBox(height: 8),
         Text(
-          periodicalCredit,
+          ref.watch(catalogProvider).credit,
           style: t.bodySmall?.copyWith(fontSize: 11, color: AppColors.inkMuted),
         ),
       ],
@@ -702,7 +702,7 @@ class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
 
   Future<void> _toggle(int i) async {
     setState(() => _checked.contains(i) ? _checked.remove(i) : _checked.add(i));
-    if (_checked.length == guardianActions.length) {
+    if (_checked.length == ref.read(catalogProvider).guardianActions.length) {
       final outcome = ref
           .read(explorerProvider.notifier)
           .completeChecklist(widget.place);
@@ -719,7 +719,7 @@ class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final done = ref.watch(
-      explorerProvider.select(
+      explorerStateProvider.select(
         (s) => s.progress.checklists.contains(widget.place.id),
       ),
     );
@@ -746,7 +746,7 @@ class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
                     Text('¡Sé Guardián del Río!', style: t.titleLarge),
                     Text(
                       done
-                          ? '¡Lista completada! +${Economy.checklist} gotitas'
+                          ? '¡Lista completada! +${ref.watch(catalogProvider).economy.checklist} gotitas'
                           : 'Marca las 4 acciones cumplidas:',
                       style: t.labelMedium?.copyWith(
                         color: AppColors.greenDeep,
@@ -758,10 +758,10 @@ class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
             ],
           ),
           const SizedBox(height: 12),
-          for (final (i, a) in guardianActions.indexed) ...[
+          for (final (i, a) in ref.watch(catalogProvider).guardianActions.indexed) ...[
             _CheckRow(
-              emoji: a.$1,
-              text: a.$2,
+              emoji: a.emoji,
+              text: a.text,
               checked: done || _checked.contains(i),
               onTap: done ? null : () => _toggle(i),
             ),
@@ -904,7 +904,7 @@ class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
     final t = Theme.of(context).textTheme;
     final quiz = widget.place.quiz;
     final answered = ref.watch(
-      explorerProvider.select(
+      explorerStateProvider.select(
         (s) => s.progress.quizzes.contains(widget.place.id),
       ),
     );
@@ -945,7 +945,7 @@ class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
               Pill(
                 label: answered
                     ? 'Completado'
-                    : '+${Economy.quizFirstTry} Gotitas',
+                    : '+${ref.watch(catalogProvider).economy.quizFirstTry} Gotitas',
                 dense: true,
                 color: AppColors.surface,
               ),

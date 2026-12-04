@@ -47,6 +47,7 @@ dependencies:
   cloud_firestore: ^7.2.0
 
   material_ui: any
+  meta: ^1.19.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

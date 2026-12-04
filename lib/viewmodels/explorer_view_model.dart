@@ -4,48 +4,50 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/utils/day_key.dart';
-import '../data/content/banner_content.dart';
-import '../data/content/economy.dart';
-import '../data/content/game_content.dart';
-import '../data/content/hat_content.dart';
-import '../data/content/places_content.dart';
+import '../data/models/app_content.dart';
+import '../data/models/catalog.dart';
 import '../data/models/explorer.dart';
+import '../data/models/game.dart';
+import '../data/models/level.dart';
+import '../data/models/medal.dart';
 import '../data/models/place.dart';
-import '../data/remote/activity_log.dart';
-import '../data/repositories/progress_repository.dart';
+import 'content_view_model.dart';
+import 'providers.dart';
+import 'rules/day_key.dart';
+import 'rules/progress_rules.dart';
 
-/// Se sobrescribe en `main()` con la instancia ya abierta.
-final progressRepositoryProvider = Provider<ProgressRepository>(
-  (ref) =>
-      throw UnimplementedError('progressRepositoryProvider sin inicializar'),
-);
-
-final explorerProvider = NotifierProvider<ExplorerController, ExplorerState>(
-  ExplorerController.new,
-);
-
+/// Estado inmutable del explorador que observan las vistas.
 @immutable
 class ExplorerState {
-  const ExplorerState({required this.profile, required this.progress});
+  const ExplorerState({
+    required this.profile,
+    required this.progress,
+    required this.content,
+  });
 
   final ExplorerProfile? profile;
   final ExplorerProgress progress;
 
-  LevelProgress get level => LevelProgress.of(progress.gotitas);
+  /// Contenido con el que se calculan nivel, medallas y desbloqueos.
+  final AppContent content;
+
+  LevelProgress get level => content.levelFor(progress.gotitas);
   int get streak => currentStreak(progress.activeDays, DateTime.now());
-  int get unlockedMedals => medals.where((m) => m.unlocked(progress)).length;
+  int get unlockedMedals => content.unlockedMedalCount(progress);
+  int get scanned => content.scannedCount(progress);
 
   ExplorerState copyWith({
     ExplorerProfile? profile,
     ExplorerProgress? progress,
+    AppContent? content,
   }) => ExplorerState(
     profile: profile ?? this.profile,
     progress: progress ?? this.progress,
+    content: content ?? this.content,
   );
 }
 
-/// Resultado de una acción que otorga gotitas. La UI lo usa para mostrar
+/// Resultado de una acción que otorga gotitas. La vista lo usa para mostrar
 /// la celebración adecuada (subida de nivel, medallas nuevas).
 @immutable
 class RewardOutcome {
@@ -81,55 +83,78 @@ class RewardOutcome {
 /// Resultado de comprar algo en la tienda (sombrero o banner).
 enum Purchase { bought, notEnough, alreadyOwned, levelLocked }
 
-class ExplorerController extends Notifier<ExplorerState> {
-  ProgressRepository get _repo => ref.read(progressRepositoryProvider);
-  ActivityLog get _log => ref.read(activityLogProvider);
+/// ViewModel del explorador: TODA la lógica de gotitas, niveles, medallas,
+/// racha, misión del día, tienda y registro de visitas/partidas.
+///
+/// Las acciones actualizan el estado al instante y guardan en Firestore sin
+/// esperar a la red (Firestore las encola si no hay conexión).
+class ExplorerViewModel extends AsyncNotifier<ExplorerState> {
+  ExplorerState get _s => state.requireValue;
+  AppContent get _content => _s.content;
+  Economy get _economy => _content.economy;
 
   @override
-  ExplorerState build() {
-    final repo = ref.watch(progressRepositoryProvider);
-    // Cada cambio de perfil o avance también se respalda en la nube.
-    listenSelf(
-      (_, next) =>
-          ref.read(activityLogProvider).saveState(next.profile, next.progress),
+  Future<ExplorerState> build() async {
+    // Espera a que haya contenido (y se reintenta si el contenido se
+    // recupera de un error); los cambios posteriores llegan por `listen`.
+    await ref.watch(contentProvider.selectAsync((_) => true));
+    final content = ref.read(contentProvider).requireValue;
+    final saved = await ref.watch(explorerRepositoryProvider).load();
+    // El contenido puede cambiar en Firestore mientras se usa la app.
+    ref.listen(contentProvider, (_, next) {
+      final fresh = next.value;
+      final current = state.value;
+      if (fresh == null || current == null) return;
+      state = AsyncData(
+        current.copyWith(
+          content: fresh,
+          progress: fresh.withKnownPlaces(current.progress),
+        ),
+      );
+    });
+    final initial = ExplorerState(
+      profile: saved.profile,
+      progress: content.withKnownPlaces(saved.progress),
+      content: content,
     );
-    return ExplorerState(
-      profile: repo.loadProfile(),
-      progress: _withKnownPlaces(repo.loadProgress()),
-    );
-  }
-
-  /// Descarta sectores que ya no existen (versiones anteriores de la app),
-  /// para que los contadores "x de 13" no se pasen de la cuenta.
-  static ExplorerProgress _withKnownPlaces(ExplorerProgress p) {
-    final known = {for (final place in places) place.id};
-    Set<String> keep(Set<String> ids) => ids.where(known.contains).toSet();
-    return p.copyWith(
-      visited: keep(p.visited),
-      quizzes: keep(p.quizzes),
-      checklists: keep(p.checklists),
-    );
+    // Si venía del almacenamiento antiguo del teléfono, queda en la nube.
+    if (saved.fromLegacy) _persist(initial);
+    return initial;
   }
 
   String get _today => dayKey(DateTime.now());
 
+  void _set(ExplorerState next) {
+    state = AsyncData(next);
+    _persist(next);
+  }
+
+  void _persist(ExplorerState s) => _fireAndForget(
+    ref
+        .read(explorerRepositoryProvider)
+        .save(s.profile, s.progress, s.level),
+  );
+
+  void _fireAndForget(Future<void> write) => unawaited(
+    write.catchError(
+      (Object e) => debugPrint('[RÍOVA] Escritura pendiente/fallida: $e'),
+    ),
+  );
+
   Future<void> createProfile(ExplorerProfile profile) async {
-    state = state.copyWith(profile: profile);
-    await _repo.saveProfile(profile);
+    _set(_s.copyWith(profile: profile));
     markActiveToday();
   }
 
   Future<void> updateAvatar(ExplorerAvatar avatar) async {
-    final profile = state.profile;
+    final profile = _s.profile;
     if (profile == null) return;
-    final next = profile.copyWith(avatar: avatar);
-    state = state.copyWith(profile: next);
-    await _repo.saveProfile(next);
+    _set(_s.copyWith(profile: profile.copyWith(avatar: avatar)));
   }
 
   /// Registra el día de hoy como activo (racha). Idempotente.
   void markActiveToday() {
-    final p = state.progress;
+    final p = _s.progress;
     if (p.activeDays.contains(_today)) return;
     _commit(_withActivity(p));
   }
@@ -146,34 +171,32 @@ class ExplorerController extends Notifier<ExplorerState> {
     );
   }
 
-  void _commit(ExplorerProgress next) {
-    state = state.copyWith(progress: next);
-    unawaited(_repo.saveProgress(next));
-  }
+  void _commit(ExplorerProgress next) => _set(_s.copyWith(progress: next));
 
   RewardOutcome _reward(
     ExplorerProgress next, {
     required int earned,
     int missionBonus = 0,
   }) {
-    final before = state.progress;
-    final beforeLevel = LevelProgress.of(before.gotitas).level;
+    final c = _content;
+    final before = _s.progress;
+    final beforeLevel = c.levelOf(before);
     next = _withActivity(
       next.copyWith(gotitas: before.gotitas + earned + missionBonus),
     );
-    final afterLevel = LevelProgress.of(next.gotitas);
-    final newMedals = medals
-        .where((m) => !m.unlocked(before) && m.unlocked(next))
+    final afterLevel = c.levelFor(next.gotitas);
+    final newMedals = c.medals
+        .where((m) => !c.medalUnlocked(m, before) && c.medalUnlocked(m, next))
         .toList(growable: false);
-    final newGames = games
-        .where((g) => !g.unlockedFor(before) && g.unlockedFor(next))
+    final newGames = c.games
+        .where((g) => !c.gameUnlocked(g, before) && c.gameUnlocked(g, next))
         .toList(growable: false);
-    final newHats = hats
+    final newHats = c.hats
         .where(
           (h) => !h.availableAt(beforeLevel) && h.availableAt(afterLevel.level),
         )
         .toList(growable: false);
-    final newBanners = banners
+    final newBanners = c.banners
         .where(
           (b) => !b.availableAt(beforeLevel) && b.availableAt(afterLevel.level),
         )
@@ -192,20 +215,26 @@ class ExplorerController extends Notifier<ExplorerState> {
 
   /// Visita validada con el QR del tótem (solo la primera vez).
   RewardOutcome registerVisit(Place place) {
-    final p = state.progress;
+    final p = _s.progress;
     if (p.visited.contains(place.id)) return const RewardOutcome();
-    _log.visit(place);
+    _fireAndForget(ref.read(explorerRepositoryProvider).recordVisit(place));
+    _fireAndForget(ref.read(statsRepositoryProvider).sectorVisit(place.id));
     return _reward(
       p.copyWith(visited: {...p.visited, place.id}),
-      earned: Economy.visit,
+      earned: _economy.visit,
     );
   }
 
   RewardOutcome completeGame(GameId id, {required bool won, int score = 0}) {
-    final p = state.progress;
+    final p = _s.progress;
     final best = Map<String, int>.of(p.bestScores);
     best[id.name] = math.max(best[id.name] ?? 0, score);
-    _log.game(id, won: won, score: score);
+    _fireAndForget(
+      ref
+          .read(explorerRepositoryProvider)
+          .recordGame(id, won: won, score: score),
+    );
+    _fireAndForget(ref.read(statsRepositoryProvider).gamePlayed(id, won: won));
     if (!won) {
       _commit(_withActivity(p.copyWith(bestScores: best)));
       return const RewardOutcome();
@@ -217,13 +246,13 @@ class ExplorerController extends Notifier<ExplorerState> {
         ? 0
         : math.max(
             0,
-            math.min(Economy.replay, Economy.replayDailyCap - replayedToday),
+            math.min(_economy.replay, _economy.replayDailyCap - replayedToday),
           );
-    final earned = firstTime ? gameById(id).reward : replay;
+    final earned = firstTime ? (_content.gameById(id)?.reward ?? 0) : replay;
 
     var bonus = 0;
     var missionCompleted = p.missionCompleted;
-    final mission = missionFor(DateTime.now(), p);
+    final mission = _content.missionFor(DateTime.now(), p);
     if (p.missionAccepted == _today &&
         p.missionCompleted != _today &&
         mission.game == id) {
@@ -245,27 +274,31 @@ class ExplorerController extends Notifier<ExplorerState> {
 
   /// Pregunta de repaso de un lugar (una vez): más si acierta a la primera.
   RewardOutcome answerQuiz(Place place, {required bool firstTry}) {
-    final p = state.progress;
+    final p = _s.progress;
     if (p.quizzes.contains(place.id)) return const RewardOutcome();
-    _log.quiz(place, firstTry: firstTry);
+    if (firstTry) {
+      _fireAndForget(
+        ref.read(statsRepositoryProvider).sectorQuizFirstTry(place.id),
+      );
+    }
     return _reward(
       p.copyWith(quizzes: {...p.quizzes, place.id}),
-      earned: firstTry ? Economy.quizFirstTry : Economy.quizRetry,
+      earned: firstTry ? _economy.quizFirstTry : _economy.quizRetry,
     );
   }
 
   /// Lista "¡Sé Guardián del Río!" completa: una vez por lugar.
   RewardOutcome completeChecklist(Place place) {
-    final p = state.progress;
+    final p = _s.progress;
     if (p.checklists.contains(place.id)) return const RewardOutcome();
     return _reward(
       p.copyWith(checklists: {...p.checklists, place.id}),
-      earned: Economy.checklist,
+      earned: _economy.checklist,
     );
   }
 
   void acceptMission() {
-    final p = state.progress;
+    final p = _s.progress;
     if (p.missionAccepted == _today) return;
     _commit(_withActivity(p.copyWith(missionAccepted: _today)));
   }
@@ -273,11 +306,9 @@ class ExplorerController extends Notifier<ExplorerState> {
   /// Compra un sombrero con gotitas DISPONIBLES y se lo pone. No cambia las
   /// gotitas ganadas (XP), así que nunca baja el nivel.
   Purchase buyHat(HatInfo hat) {
-    final p = state.progress;
+    final p = _s.progress;
     if (p.ownedHats.contains(hat.id)) return Purchase.alreadyOwned;
-    if (!hat.availableAt(LevelProgress.of(p.gotitas).level)) {
-      return Purchase.levelLocked;
-    }
+    if (!hat.availableAt(_content.levelOf(p))) return Purchase.levelLocked;
     if (p.wallet < hat.price) return Purchase.notEnough;
     _commit(
       p.copyWith(
@@ -291,7 +322,7 @@ class ExplorerController extends Notifier<ExplorerState> {
 
   /// Se pone un sombrero comprado, o se lo quita con `null`.
   void equipHat(String? hatId) {
-    final p = state.progress;
+    final p = _s.progress;
     if (hatId != null && !p.ownedHats.contains(hatId)) return;
     if (p.equippedHat == hatId) return;
     _commit(p.copyWith(equippedHat: hatId));
@@ -300,11 +331,9 @@ class ExplorerController extends Notifier<ExplorerState> {
   /// Compra un banner para la tarjeta del perfil y lo equipa. Misma lógica
   /// que los sombreros: nivel mínimo + gotitas disponibles.
   Purchase buyBanner(BannerInfo banner) {
-    final p = state.progress;
+    final p = _s.progress;
     if (p.ownedBanners.contains(banner.id)) return Purchase.alreadyOwned;
-    if (!banner.availableAt(LevelProgress.of(p.gotitas).level)) {
-      return Purchase.levelLocked;
-    }
+    if (!banner.availableAt(_content.levelOf(p))) return Purchase.levelLocked;
     if (p.wallet < banner.price) return Purchase.notEnough;
     _commit(
       p.copyWith(
@@ -318,15 +347,65 @@ class ExplorerController extends Notifier<ExplorerState> {
 
   /// Equipa un banner comprado, o vuelve al original con `null`.
   void equipBanner(String? bannerId) {
-    final p = state.progress;
+    final p = _s.progress;
     if (bannerId != null && !p.ownedBanners.contains(bannerId)) return;
     if (p.equippedBanner == bannerId) return;
     _commit(p.copyWith(equippedBanner: bannerId));
   }
 
+  /// "Reiniciar aventura": borra al explorador en la nube y empieza con una
+  /// identidad anónima nueva.
   Future<void> reset() async {
-    await _repo.clear();
-    await _log.resetUser();
-    state = const ExplorerState(profile: null, progress: ExplorerProgress());
+    final content = _content;
+    state = AsyncData(
+      ExplorerState(
+        profile: null,
+        progress: const ExplorerProgress(),
+        content: content,
+      ),
+    );
+    try {
+      await ref.read(explorerRepositoryProvider).reset();
+    } catch (e) {
+      debugPrint('[RÍOVA] No se pudo borrar en la nube: $e');
+    }
   }
 }
+
+final explorerProvider = AsyncNotifierProvider<ExplorerViewModel, ExplorerState>(
+  ExplorerViewModel.new,
+);
+
+/// El explorador ya cargado. Solo para pantallas detrás de la puerta de carga
+/// de `app.dart`.
+final explorerStateProvider = Provider<ExplorerState>(
+  (ref) => ref.watch(explorerProvider).requireValue,
+);
+
+/// Misión del día y su estado para la tarjeta de Inicio.
+@immutable
+class MissionStatus {
+  const MissionStatus({
+    required this.mission,
+    required this.gameTitle,
+    required this.accepted,
+    required this.done,
+  });
+
+  final DailyMission mission;
+  final String gameTitle;
+  final bool accepted;
+  final bool done;
+}
+
+final todayMissionProvider = Provider<MissionStatus>((ref) {
+  final s = ref.watch(explorerStateProvider);
+  final today = dayKey(DateTime.now());
+  final mission = s.content.missionFor(DateTime.now(), s.progress);
+  return MissionStatus(
+    mission: mission,
+    gameTitle: s.content.gameById(mission.game)?.title ?? '',
+    accepted: s.progress.missionAccepted == today,
+    done: s.progress.missionCompleted == today,
+  );
+});

@@ -1,29 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'package:riova/data/models/catalog.dart';
 
-/// Banner (fondo de la tarjeta del perfil). Igual que los sombreros: se
-/// compra con gotitas disponibles, algunos piden nivel mínimo y se dibuja
-/// con `BannerPainter`.
-@immutable
-class BannerInfo {
-  const BannerInfo({
-    required this.id,
-    required this.name,
-    required this.price,
-    required this.description,
-    this.minLevel = 1,
-  });
-
-  final String id;
-  final String name;
-  final int price;
-  final String description;
-
-  /// Nivel mínimo para poder comprarlo (además de tener las gotitas).
-  final int minLevel;
-
-  bool availableAt(int level) => level >= minLevel;
-}
-
+/// Banners de la tarjeta del perfil (`banners/{id}`).
 const banners = <BannerInfo>[
   BannerInfo(
     id: 'cielo_andino',
@@ -82,10 +59,3 @@ const banners = <BannerInfo>[
     minLevel: 7,
   ),
 ];
-
-BannerInfo? bannerById(String? id) {
-  for (final b in banners) {
-    if (b.id == id) return b;
-  }
-  return null;
-}

@@ -12,8 +12,9 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/motion_widgets.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 /// Afirmación del juego "Mitos y Verdades" (inspirado en la sección
 /// "Mitos y verdades del río Zamora" del periódico del Taller UA II).
@@ -126,7 +127,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
   static const _rounds = 10;
   static const _toWin = 7;
 
-  final game = gameById(GameId.mitos);
+  late final game = ref.read(catalogProvider).gameById(GameId.mitos)!;
   final _rand = math.Random();
 
   late final AnimationController _settle = AnimationController.unbounded(

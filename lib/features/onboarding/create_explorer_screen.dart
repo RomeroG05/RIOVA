@@ -11,7 +11,7 @@ import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/explorer.dart';
-import '../../state/explorer_controller.dart';
+import '../../viewmodels/explorer_view_model.dart';
 import '../../core/widgets/two_column_grid.dart';
 
 /// Pantalla "Crear explorador" (Pasaporte de aventura).

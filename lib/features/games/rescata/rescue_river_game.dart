@@ -9,8 +9,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/mascot/rio_mascot.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/motion_widgets.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 enum _Phase { intro, playing, over }
 
@@ -52,7 +53,7 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
   static const _trash = ['🥤', '🛍️', '🥫', '🧃', '👟', '🍾', '📦'];
   static const _animals = ['🐟', '🦆', '🐸', '🐢'];
 
-  final game = gameById(GameId.rescata);
+  late final game = ref.read(catalogProvider).gameById(GameId.rescata)!;
   final _rand = math.Random();
   late final Ticker _ticker = createTicker(_tick);
 

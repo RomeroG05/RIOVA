@@ -1,20 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/places_content.dart';
 import '../../data/models/place.dart';
+import '../../viewmodels/content_view_model.dart';
 
 /// Códigos QR oficiales de los 13 tótems. Sirven para imprimirlos en los
 /// letreros reales o para probar el escaneo desde otro teléfono.
-class QrCodesScreen extends StatelessWidget {
+class QrCodesScreen extends ConsumerWidget {
   const QrCodesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: const RiovaBackBar(title: 'Tótems QR'),
@@ -43,8 +44,8 @@ class QrCodesScreen extends StatelessWidget {
                 crossAxisSpacing: 12,
                 mainAxisExtent: 220,
               ),
-              itemCount: places.length,
-              itemBuilder: (context, i) => _QrTile(place: places[i]),
+              itemCount: ref.watch(catalogProvider).places.length,
+              itemBuilder: (context, i) => _QrTile(place: ref.watch(catalogProvider).places[i]),
             ),
           ),
         ],

@@ -5,22 +5,24 @@ import 'package:go_router/go_router.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
-import '../../core/utils/day_key.dart';
+import '../../viewmodels/rules/day_key.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/game_content.dart';
-import '../../data/content/places_content.dart';
+import '../../data/models/app_content.dart';
 import '../../data/models/explorer.dart';
 import '../../data/models/place.dart';
-import '../../state/explorer_controller.dart';
+import '../../viewmodels/explorer_view_model.dart';
 import '../onboarding/create_explorer_screen.dart';
 import '../../core/widgets/two_column_grid.dart';
 import '../../core/widgets/hat.dart';
 import '../../core/widgets/profile_banner.dart';
-import '../../data/content/economy.dart';
+import '../../core/presentation/content_style.dart';
+import '../../viewmodels/content_view_model.dart';
+import '../../data/models/medal.dart';
+import '../../viewmodels/rules/progress_rules.dart';
 
 /// Pantalla "Mi perfil".
 class ProfileScreen extends ConsumerWidget {
@@ -29,8 +31,10 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final s = ref.watch(explorerProvider);
+    final s = ref.watch(explorerStateProvider);
     final unlocked = s.unlockedMedals;
+    final content = ref.watch(catalogProvider);
+    final medals = content.medals;
 
     final children = <Widget>[
       Column(
@@ -119,13 +123,17 @@ class ProfileScreen extends ConsumerWidget {
               runSpacing: 12,
               children: [
                 for (final m in medals.where((m) => m.byLevel == byLevel))
-                  _MedalTile(medal: m, progress: s.progress),
+                  _MedalTile(
+                    medal: m,
+                    progress: content.medalProgress(m, s.progress),
+                    unlocked: content.medalUnlocked(m, s.progress),
+                  ),
               ],
             ),
           ],
         ],
       ),
-      _JourneyCard(progress: s.progress),
+      _JourneyCard(progress: s.progress, content: content),
       AppCard(
         color: AppColors.mintSoft,
         child: Row(
@@ -193,7 +201,7 @@ class _IdentityCard extends ConsumerWidget {
       builder: (context) => Consumer(
         builder: (context, ref, _) {
           final current = ref.watch(
-            explorerProvider.select((s) => s.profile?.avatar),
+            explorerStateProvider.select((s) => s.profile?.avatar),
           );
           return Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -449,13 +457,13 @@ class _IdentityCard extends ConsumerWidget {
   }
 }
 
-class _StreakCard extends StatelessWidget {
+class _StreakCard extends ConsumerWidget {
   const _StreakCard({required this.state});
 
   final ExplorerState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -552,7 +560,7 @@ class _StreakCard extends StatelessWidget {
                 ),
                 if (missionDone)
                   Pill(
-                    label: '+${Economy.missionBonus} GOTITAS',
+                    label: '+${ref.watch(catalogProvider).economy.missionBonus} GOTITAS',
                     color: AppColors.mint,
                     foreground: AppColors.greenDeep,
                     dense: true,
@@ -689,15 +697,19 @@ class _Stat extends StatelessWidget {
 }
 
 class _MedalTile extends StatelessWidget {
-  const _MedalTile({required this.medal, required this.progress});
+  const _MedalTile({
+    required this.medal,
+    required this.progress,
+    required this.unlocked,
+  });
 
   final Medal medal;
-  final ExplorerProgress progress;
+  final (int, int) progress;
+  final bool unlocked;
 
   void _inspect(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final unlocked = medal.unlocked(progress);
-    final (cur, goal) = medal.progress(progress);
+    final (cur, goal) = progress;
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => Padding(
@@ -750,7 +762,6 @@ class _MedalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final unlocked = medal.unlocked(progress);
     return Pressable(
       onTap: () => _inspect(context),
       semanticLabel: '${medal.title}, ${unlocked ? 'completada' : 'bloqueada'}',
@@ -874,15 +885,16 @@ class _MedalBadge extends StatelessWidget {
 }
 
 class _JourneyCard extends StatelessWidget {
-  const _JourneyCard({required this.progress});
+  const _JourneyCard({required this.progress, required this.content});
 
   final ExplorerProgress progress;
+  final AppContent content;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final visited = progress.visited.length;
-    final pct = (visited / places.length * 100).round();
+    final pct = (visited / content.places.length * 100).round();
     final colors = {
       Zone.sur: (AppColors.cyan, AppColors.cyanSoft),
       Zone.centro: (AppColors.blue, AppColors.blueSoft),
@@ -895,7 +907,7 @@ class _JourneyCard extends StatelessWidget {
           title: '¡Mi recorrido por Loja! 🗺️',
           trailing: Pill(label: '$pct% Global', dense: true),
           subtitle:
-              '$visited de ${places.length} sectores fluviales explorados en total.',
+              '$visited de ${content.places.length} sectores fluviales explorados en total.',
         ),
         const SizedBox(height: 12),
         AppCard(
@@ -904,7 +916,7 @@ class _JourneyCard extends StatelessWidget {
               for (final z in Zone.values) ...[
                 Builder(
                   builder: (context) {
-                    final inZone = placesInZone(z);
+                    final inZone = content.placesInZone(z);
                     final done = inZone
                         .where((p) => progress.visited.contains(p.id))
                         .length;

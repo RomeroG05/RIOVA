@@ -12,8 +12,9 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 enum _Tool {
   sauces('Plantar Sauces Ribereños', Icons.spa_outlined),
@@ -144,7 +145,7 @@ class FloodDetectiveGame extends ConsumerStatefulWidget {
 
 class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
   static const _totalSeconds = 180;
-  final game = gameById(GameId.detective);
+  late final game = ref.read(catalogProvider).gameById(GameId.detective)!;
   final _panelKey = GlobalKey();
 
   _Phase _phase = _Phase.intro;

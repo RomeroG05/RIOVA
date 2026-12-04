@@ -1,28 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'package:riova/data/models/catalog.dart';
 
-/// Sombrero de la tienda. Se compra con gotitas disponibles (no baja el
-/// nivel) y se dibuja con `HatPainter`.
-@immutable
-class HatInfo {
-  const HatInfo({
-    required this.id,
-    required this.name,
-    required this.price,
-    required this.description,
-    this.minLevel = 1,
-  });
-
-  final String id;
-  final String name;
-  final int price;
-  final String description;
-
-  /// Nivel mínimo para poder comprarlo (además de tener las gotitas).
-  final int minLevel;
-
-  bool availableAt(int level) => level >= minLevel;
-}
-
+/// Sombreros de la tienda (`hats/{id}`).
 const hats = <HatInfo>[
   HatInfo(
     id: 'gorra_explorador',
@@ -96,10 +74,3 @@ const hats = <HatInfo>[
     minLevel: 7,
   ),
 ];
-
-HatInfo? hatById(String? id) {
-  for (final h in hats) {
-    if (h.id == id) return h;
-  }
-  return null;
-}

@@ -1,7 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
-import '../../core/illustrations/scene_painter.dart';
-import '../models/place.dart';
+import 'package:riova/data/models/place.dart';
+import 'package:riova/data/models/scene_spec.dart';
 
 // Contenido de los 13 sectores, basado en el periódico
 // «Todo lo que necesita conocer sobre los afluentes que recorren nuestra
@@ -18,15 +18,7 @@ const periodicalCredit =
     'Taller de Proyectos Urbano Arquitectónicos II, Loja, enero 2026.';
 
 RiverProblem _problem(ProblemKind k, String summary, String detail) =>
-    RiverProblem(
-      kind: k,
-      title: k.title,
-      summary: summary,
-      detail: detail,
-      help: k.help,
-      icon: k.icon,
-      color: k.color,
-    );
+    RiverProblem(kind: k, summary: summary, detail: detail);
 
 List<PlacePhoto> _photos(String id, List<(String, bool)> items) => [
   for (final (i, (caption, drawing)) in items.indexed)
@@ -1365,4 +1357,3 @@ final List<Place> bundledPlaces = List.unmodifiable(<Place>[
 
 /// Contenido en uso: empieza igual al empaquetado y se actualiza con lo que
 /// el equipo edite en Firestore (ver `Cloud.syncContent`).
-final List<Place> places = [...bundledPlaces];

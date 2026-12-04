@@ -8,6 +8,7 @@ import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../data/models/place.dart';
 import 'place_marker.dart';
+import '../../../core/presentation/content_style.dart';
 
 /// Tarjeta del sector seleccionado, flotando sobre el mapa.
 class PlaceCard extends StatelessWidget {

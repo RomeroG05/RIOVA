@@ -5,7 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../state/sensor_network.dart';
+import '../../../viewmodels/sensor_view_model.dart';
 
 /// "Semáforo Fluvial en Vivo": resumen plegable de la red de sensores.
 class SemaforoPanel extends ConsumerWidget {

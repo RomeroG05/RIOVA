@@ -10,8 +10,9 @@ import '../../../core/mascot/rio_mascot.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/motion_widgets.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 class _Species {
   const _Species(this.emoji, this.name, this.fact);
@@ -80,7 +81,7 @@ class NatureMemoryGame extends ConsumerStatefulWidget {
 
 class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
   static const _pairs = 6;
-  final game = gameById(GameId.guardianes);
+  late final game = ref.read(catalogProvider).gameById(GameId.guardianes)!;
   final _rand = math.Random();
 
   bool _started = false;

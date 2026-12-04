@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../data/models/place.dart';
+import '../../../core/presentation/content_style.dart';
 
 /// Selector segmentado "Ambos Ríos / Malacatos / Zamora" con indicador
 /// deslizante.

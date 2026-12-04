@@ -10,14 +10,13 @@ import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/places_content.dart';
 import '../../data/models/place.dart';
-import '../../state/explorer_controller.dart';
-import '../../state/tts_service.dart';
+import '../../viewmodels/explorer_view_model.dart';
+import '../../viewmodels/tts_view_model.dart';
 import 'widgets/place_sections.dart';
 import 'widgets/place_interactive.dart';
-import '../../state/content_revision.dart';
-import '../../data/content/economy.dart';
+
+import '../../viewmodels/content_view_model.dart';
 
 /// Pantalla "Explorando [lugar]": ficha educativa del sector.
 class PlaceScreen extends ConsumerStatefulWidget {
@@ -31,12 +30,12 @@ class PlaceScreen extends ConsumerStatefulWidget {
 
 class _PlaceScreenState extends ConsumerState<PlaceScreen> {
   // Se obtiene en initState: en dispose ya no es seguro usar `ref`.
-  late final TtsService _tts;
+  late final TtsViewModel _tts;
 
   @override
   void initState() {
     super.initState();
-    _tts = ref.read(ttsProvider);
+    _tts = ref.read(ttsProvider.notifier);
   }
 
   @override
@@ -48,10 +47,15 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(contentRevisionProvider); // textos editados en Firestore
-    final place = placeById(widget.placeId);
+    final place = ref.watch(catalogProvider).placeById(widget.placeId);
+    if (place == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('Este sector no existe.')),
+      );
+    }
     final visited = ref.watch(
-      explorerProvider.select((s) => s.progress.visited.contains(place.id)),
+      explorerStateProvider.select((s) => s.progress.visited.contains(place.id)),
     );
 
     final sections = <Widget>[
@@ -124,13 +128,13 @@ class _TopChips extends StatelessWidget {
   }
 }
 
-class _Hero extends StatelessWidget {
+class _Hero extends ConsumerWidget {
   const _Hero({required this.place});
 
   final Place place;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final short = place.shortName;
     return ClipRRect(
@@ -160,7 +164,7 @@ class _Hero extends StatelessWidget {
               left: 14,
               top: 14,
               child: Pill(
-                label: 'Sector ${place.code} • Parada ${stopNumber(place)}',
+                label: 'Sector ${place.code} • Parada ${ref.watch(catalogProvider).stopNumber(place)}',
                 icon: Icons.flag_outlined,
                 color: AppColors.teal,
                 foreground: Colors.white,
@@ -205,13 +209,13 @@ class _Hero extends StatelessWidget {
   }
 }
 
-class _RegisterCta extends StatelessWidget {
+class _RegisterCta extends ConsumerWidget {
   const _RegisterCta({required this.place});
 
   final Place place;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     return AppCard(
       color: AppColors.mintSoft,
@@ -221,7 +225,7 @@ class _RegisterCta extends StatelessWidget {
           Text('¿Estás en ${place.shortName}?', style: t.titleLarge),
           const SizedBox(height: 4),
           Text(
-            'Escanea el tótem del sendero para ganar el sello oficial y +${Economy.visit} gotitas.',
+            'Escanea el tótem del sendero para ganar el sello oficial y +${ref.watch(catalogProvider).economy.visit} gotitas.',
             style: t.bodyMedium,
           ),
           const SizedBox(height: 14),

@@ -11,8 +11,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/motion_widgets.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
+import '../../../viewmodels/content_view_model.dart';
 
 typedef Cell = (int, int);
 
@@ -130,7 +131,7 @@ class _WordSearchGameState extends ConsumerState<WordSearchGame> {
     Color(0xFF48C9A0),
   ];
 
-  final game = gameById(GameId.palabras);
+  late final game = ref.read(catalogProvider).gameById(GameId.palabras)!;
   final _rand = math.Random();
 
   bool _started = false;
