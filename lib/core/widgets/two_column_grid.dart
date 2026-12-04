@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cuadrícula de 2 columnas cuyas filas miden lo que mide su tarjeta más
 /// alta. A diferencia de `GridView` con `childAspectRatio`, no desborda
