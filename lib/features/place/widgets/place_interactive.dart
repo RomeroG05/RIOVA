@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,11 +11,12 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/reward_dialog.dart';
-import '../../../data/content/places_content.dart';
 import '../../../data/models/place.dart';
-import '../../../state/explorer_controller.dart';
+import '../../../viewmodels/explorer_view_model.dart';
 import '../../../core/widgets/two_column_grid.dart';
-import '../../../data/content/economy.dart';
+import '../../../core/presentation/content_style.dart';
+import '../../../viewmodels/content_view_model.dart';
+import '../../../viewmodels/place_activity_view_model.dart';
 
 // ───────────── ¡Investiguemos el río! ─────────────
 
@@ -277,16 +278,16 @@ class _ProblemBack extends StatelessWidget {
 
 /// Galería de fotos reales del sector: carrusel deslizable con indicador y
 /// visor a pantalla completa con zoom.
-class GallerySection extends StatefulWidget {
+class GallerySection extends ConsumerStatefulWidget {
   const GallerySection({super.key, required this.place});
 
   final Place place;
 
   @override
-  State<GallerySection> createState() => _GallerySectionState();
+  ConsumerState<GallerySection> createState() => _GallerySectionState();
 }
 
-class _GallerySectionState extends State<GallerySection> {
+class _GallerySectionState extends ConsumerState<GallerySection> {
   final _pages = PageController(viewportFraction: 0.9);
   int _index = 0;
 
@@ -431,7 +432,7 @@ class _GallerySectionState extends State<GallerySection> {
         ),
         const SizedBox(height: 8),
         Text(
-          periodicalCredit,
+          ref.watch(catalogProvider).credit,
           style: t.bodySmall?.copyWith(fontSize: 11, color: AppColors.inkMuted),
         ),
       ],
@@ -698,14 +699,11 @@ class GuardianChecklist extends ConsumerStatefulWidget {
 }
 
 class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
-  final _checked = <int>{};
-
   Future<void> _toggle(int i) async {
-    setState(() => _checked.contains(i) ? _checked.remove(i) : _checked.add(i));
-    if (_checked.length == guardianActions.length) {
-      final outcome = ref
-          .read(explorerProvider.notifier)
-          .completeChecklist(widget.place);
+    final outcome = ref
+        .read(placeActivityProvider(widget.place.id).notifier)
+        .toggleCheck(i);
+    if (outcome != null) {
       await showReward(
         context,
         outcome: outcome,
@@ -719,10 +717,15 @@ class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final done = ref.watch(
-      explorerProvider.select(
+      explorerStateProvider.select(
         (s) => s.progress.checklists.contains(widget.place.id),
       ),
     );
+    final checked = ref.watch(
+      placeActivityProvider(widget.place.id).select((s) => s.checked),
+    );
+    final content = ref.watch(catalogProvider);
+    final actions = content.guardianActions;
     return AppCard(
       color: AppColors.dark ? AppColors.mintSoft : const Color(0xFFEBFBF1),
       borderColor: AppColors.mint,
@@ -746,8 +749,8 @@ class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
                     Text('¡Sé Guardián del Río!', style: t.titleLarge),
                     Text(
                       done
-                          ? '¡Lista completada! +${Economy.checklist} gotitas'
-                          : 'Marca las 4 acciones cumplidas:',
+                          ? '¡Lista completada! +${content.economy.checklist} gotitas'
+                          : 'Marca las ${actions.length} acciones cumplidas:',
                       style: t.labelMedium?.copyWith(
                         color: AppColors.greenDeep,
                       ),
@@ -758,11 +761,11 @@ class _GuardianChecklistState extends ConsumerState<GuardianChecklist> {
             ],
           ),
           const SizedBox(height: 12),
-          for (final (i, a) in guardianActions.indexed) ...[
+          for (final (i, a) in actions.indexed) ...[
             _CheckRow(
-              emoji: a.$1,
-              text: a.$2,
-              checked: done || _checked.contains(i),
+              emoji: a.emoji,
+              text: a.text,
+              checked: done || checked.contains(i),
               onTap: done ? null : () => _toggle(i),
             ),
             const SizedBox(height: 8),
@@ -872,31 +875,22 @@ class PlaceQuiz extends ConsumerStatefulWidget {
 }
 
 class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
-  int? _wrong;
-  int _misses = 0;
-  int _shake = 0;
-
   Future<void> _answer(int i) async {
-    final quiz = widget.place.quiz;
-    if (i == quiz.answer) {
-      HapticFeedback.mediumImpact();
-      final outcome = ref
-          .read(explorerProvider.notifier)
-          .answerQuiz(widget.place, firstTry: _misses == 0);
-      await showReward(
-        context,
-        outcome: outcome,
-        title: _misses == 0 ? '¡Respuesta perfecta!' : '¡Lo lograste!',
-        message: quiz.explanation,
-      );
-    } else {
+    final vm = ref.read(placeActivityProvider(widget.place.id).notifier);
+    final firstTry =
+        ref.read(placeActivityProvider(widget.place.id)).misses == 0;
+    final outcome = vm.answer(i);
+    if (outcome == null) {
       HapticFeedback.heavyImpact();
-      setState(() {
-        _wrong = i;
-        _misses++;
-        _shake++;
-      });
+      return;
     }
+    HapticFeedback.mediumImpact();
+    await showReward(
+      context,
+      outcome: outcome,
+      title: firstTry ? '¡Respuesta perfecta!' : '¡Lo lograste!',
+      message: widget.place.quiz.explanation,
+    );
   }
 
   @override
@@ -904,10 +898,11 @@ class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
     final t = Theme.of(context).textTheme;
     final quiz = widget.place.quiz;
     final answered = ref.watch(
-      explorerProvider.select(
+      explorerStateProvider.select(
         (s) => s.progress.quizzes.contains(widget.place.id),
       ),
     );
+    final activity = ref.watch(placeActivityProvider(widget.place.id));
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -945,7 +940,7 @@ class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
               Pill(
                 label: answered
                     ? 'Completado'
-                    : '+${Economy.quizFirstTry} Gotitas',
+                    : '+${ref.watch(catalogProvider).economy.quizFirstTry} Gotitas',
                 dense: true,
                 color: AppColors.surface,
               ),
@@ -963,7 +958,7 @@ class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
           ),
           const SizedBox(height: 10),
           Shake(
-            trigger: _shake,
+            trigger: activity.misses,
             child: Column(
               children: [
                 for (final (i, o) in quiz.options.indexed) ...[
@@ -972,7 +967,7 @@ class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
                     text: o,
                     state: answered && i == quiz.answer
                         ? _OptionState.correct
-                        : _wrong == i
+                        : activity.wrongOption == i
                         ? _OptionState.wrong
                         : _OptionState.idle,
                     onTap: answered ? null : () => _answer(i),
@@ -982,7 +977,7 @@ class _PlaceQuizState extends ConsumerState<PlaceQuiz> {
               ],
             ),
           ),
-          if (_misses > 0 && !answered)
+          if (activity.misses > 0 && !answered)
             EntranceFade(
               child: Text(
                 'Casi… ¡inténtalo otra vez! 💧',

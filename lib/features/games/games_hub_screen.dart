@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,9 +10,11 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/game_content.dart';
-import '../../state/explorer_controller.dart';
+import '../../data/models/game.dart';
+import '../../viewmodels/explorer_view_model.dart';
 import '../../core/widgets/hat.dart';
+import '../../core/presentation/content_style.dart';
+import '../../viewmodels/content_view_model.dart';
 
 /// Pantalla "Centro de aventuras": catálogo de minijuegos.
 class GamesHubScreen extends ConsumerWidget {
@@ -21,9 +23,10 @@ class GamesHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final progress = ref.watch(explorerProvider.select((s) => s.progress));
-    final completed = progress.completedGames;
-    final open = unlockedGames(progress).length;
+    final explorer = ref.watch(explorerStateProvider);
+    final completed = explorer.progress.completedGames;
+    final games = ref.watch(catalogProvider).games;
+    final open = explorer.unlockedGameCount;
     return CustomScrollView(
       slivers: [
         const RiovaSliverHeader(section: 'Juegos'),
@@ -123,7 +126,7 @@ class GamesHubScreen extends ConsumerWidget {
               child: GameCard(
                 game: games[i],
                 completed: completed.contains(games[i].id.name),
-                locked: !games[i].unlockedFor(progress),
+                locked: !explorer.isGameUnlocked(games[i]),
               ),
             ),
           ),
@@ -175,7 +178,7 @@ class _PlayerCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final s = ref.watch(explorerProvider);
+    final s = ref.watch(explorerStateProvider);
     final level = s.level;
     final white = t.bodyMedium?.copyWith(color: Colors.white);
     return Container(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paleta extraída del prototipo de Figma de RÍOVA, con su versión oscura.
 ///

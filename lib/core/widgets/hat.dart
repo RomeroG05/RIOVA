@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dibuja un sombrero de la tienda. Espacio de diseño: 100 × 64, con la
 /// base del sombrero (lo que apoya en la cabeza) cerca de y = 60.

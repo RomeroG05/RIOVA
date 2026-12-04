@@ -4,30 +4,31 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:riova/data/models/place.dart';
-import 'package:riova/core/utils/day_key.dart';
-import 'package:riova/data/content/economy.dart';
-import 'package:riova/data/content/game_content.dart';
-import 'package:riova/data/content/hat_content.dart';
-import 'package:riova/data/content/places_content.dart';
 import 'package:riova/data/models/explorer.dart';
-import 'package:riova/data/remote/place_codec.dart';
-import 'package:riova/data/repositories/progress_repository.dart';
-import 'package:riova/features/games/camino/water_path_game.dart';
-import 'package:riova/features/games/palabras/word_search_game.dart';
-import 'package:riova/state/explorer_controller.dart';
+import 'package:riova/data/models/game.dart';
+import 'package:riova/data/models/level.dart';
+import 'package:riova/data/models/place.dart';
+import 'package:riova/data/remote/codecs/content_codec.dart';
+import 'package:riova/viewmodels/explorer_view_model.dart';
+import 'package:riova/viewmodels/games/water_path_view_model.dart';
+import 'package:riova/viewmodels/games/word_search_view_model.dart';
+import 'package:riova/viewmodels/rules/day_key.dart';
+import 'package:riova/viewmodels/rules/progress_rules.dart';
 
-ProviderContainer _container([ProgressRepository? repo]) {
-  final c = ProviderContainer(
-    overrides: [
-      progressRepositoryProvider.overrideWithValue(
-        repo ?? InMemoryProgressRepository(),
-      ),
-    ],
-  );
-  addTearDown(c.dispose);
-  return c;
-}
+import 'support/test_app.dart';
+
+final content = seedContent;
+final places = content.places;
+final economy = content.economy;
+Place placeById(String id) => content.placeById(id)!;
+GameInfo gameById(GameId id) => content.gameById(id)!;
+LevelProgress level(int gotitas) => LevelProgress.of(gotitas, content.levels);
+
+Future<ProviderContainer> _container([TestDeps? deps]) =>
+    (deps ?? TestDeps()).container();
+
+ExplorerProgress _progress(ProviderContainer c) =>
+    c.read(explorerStateProvider).progress;
 
 void main() {
   group('Sectores y códigos QR', () {
@@ -40,7 +41,7 @@ void main() {
     test('La Tebaida es el sector A3, parada 3 de la Zona Sur, tótem #03', () {
       final tebaida = placeById('tebaida');
       expect(tebaida.code, 'A3');
-      expect(stopNumber(tebaida), 3);
+      expect(content.stopNumber(tebaida), 3);
       expect(tebaida.totemCode, 'T03');
     });
 
@@ -86,10 +87,10 @@ void main() {
         '03',
         ' 3 ',
       ]) {
-        expect(placeFromCode(raw)?.id, 'tebaida', reason: raw);
+        expect(content.placeFromCode(raw)?.id, 'tebaida', reason: raw);
       }
-      expect(placeFromCode('https://example.com'), isNull);
-      expect(placeFromCode('T99'), isNull);
+      expect(content.placeFromCode('https://example.com'), isNull);
+      expect(content.placeFromCode('T99'), isNull);
     });
 
     test('cada sector está a menos de 300 m de su río real', () {
@@ -112,7 +113,9 @@ void main() {
       }
 
       for (final p in places) {
-        final path = p.river == River.malacatos ? malacatosPath : zamoraPath;
+        final path = p.river == River.malacatos
+            ? content.riverMap.malacatos
+            : content.riverMap.zamora;
         var nearest = double.infinity;
         for (var i = 1; i < path.length; i++) {
           nearest = math.min(
@@ -126,21 +129,21 @@ void main() {
 
     test('cada QR generado vuelve a su propio sector', () {
       for (final p in places) {
-        expect(placeFromCode(p.qrPayload)?.id, p.id);
+        expect(content.placeFromCode(p.qrPayload)?.id, p.id);
       }
     });
   });
 
   group('Niveles', () {
     test('umbrales', () {
-      expect(LevelProgress.of(0).level, 1);
-      expect(LevelProgress.of(99).level, 1);
-      expect(LevelProgress.of(100).level, 2);
-      expect(LevelProgress.of(300).level, 3);
-      expect(LevelProgress.of(300).remaining, 180);
-      expect(LevelProgress.of(2199).level, 7);
-      expect(LevelProgress.of(2200).level, 8);
-      expect(LevelProgress.of(99999).isMax, isTrue);
+      expect(level(0).level, 1);
+      expect(level(99).level, 1);
+      expect(level(100).level, 2);
+      expect(level(300).level, 3);
+      expect(level(300).remaining, 180);
+      expect(level(2199).level, 7);
+      expect(level(2200).level, 8);
+      expect(level(99999).isMax, isTrue);
     });
   });
 
@@ -159,74 +162,104 @@ void main() {
   group('Recompensas del explorador', () {
     test(
       'registrar una parada da +30 solo la primera vez y desbloquea medalla',
-      () {
-        final c = _container();
+      () async {
+        final deps = TestDeps();
+        final c = await _container(deps);
         final ctrl = c.read(explorerProvider.notifier);
         final first = ctrl.registerVisit(placeById('tebaida'));
-        expect(first.gotitas, Economy.visit);
+        expect(first.gotitas, economy.visit);
         expect(first.newMedals.map((m) => m.id), contains('primera_huella'));
         expect(ctrl.registerVisit(placeById('tebaida')).isEmpty, isTrue);
-        expect(c.read(explorerProvider).progress.gotitas, Economy.visit);
+        expect(_progress(c).gotitas, economy.visit);
+        // Historial y contador anónimo en Firestore: una sola vez.
+        expect(deps.explorer.visits, ['tebaida']);
+        expect(deps.stats.sectorVisits, {'tebaida': 1});
       },
     );
 
-    test('juego: recompensa completa la primera vez, reducida al repetir', () {
-      final c = _container();
-      final ctrl = c.read(explorerProvider.notifier);
-      expect(ctrl.completeGame(GameId.detective, won: true).gotitas, 35);
-      expect(
-        ctrl.completeGame(GameId.detective, won: true).gotitas,
-        GameInfo.replayReward,
-      );
-      expect(ctrl.completeGame(GameId.detective, won: false).isEmpty, isTrue);
-    });
+    test(
+      'juego: recompensa completa la primera vez, reducida al repetir',
+      () async {
+        final deps = TestDeps();
+        final c = await _container(deps);
+        final ctrl = c.read(explorerProvider.notifier);
+        expect(ctrl.completeGame(GameId.detective, won: true).gotitas, 35);
+        expect(
+          ctrl.completeGame(GameId.detective, won: true).gotitas,
+          economy.replay,
+        );
+        expect(ctrl.completeGame(GameId.detective, won: false).isEmpty, isTrue);
+        expect(deps.stats.gamePlays[GameId.detective], 3);
+        expect(deps.stats.gameWins[GameId.detective], 2);
+        expect(deps.explorer.plays, hasLength(3));
+      },
+    );
 
-    test('misión del día aceptada suma su bono al ganar el juego correcto', () {
-      final c = _container();
-      final ctrl = c.read(explorerProvider.notifier);
-      final mission = missionFor(
-        DateTime.now(),
-        c.read(explorerProvider).progress,
-      );
-      ctrl.acceptMission();
-      final outcome = ctrl.completeGame(mission.game, won: true);
-      expect(outcome.missionBonus, mission.reward);
-      expect(
-        c.read(explorerProvider).progress.missionCompleted,
-        dayKey(DateTime.now()),
-      );
-    });
+    test(
+      'misión del día aceptada suma su bono al ganar el juego correcto',
+      () async {
+        final c = await _container();
+        final ctrl = c.read(explorerProvider.notifier);
+        final mission = content.missionFor(DateTime.now(), _progress(c));
+        ctrl.acceptMission();
+        final outcome = ctrl.completeGame(mission.game, won: true);
+        expect(outcome.missionBonus, mission.reward);
+        expect(_progress(c).missionCompleted, dayKey(DateTime.now()));
+      },
+    );
 
-    test('el avance se guarda y se recupera', () {
-      final repo = InMemoryProgressRepository();
-      final c = _container(repo);
+    test('el avance se guarda y se recupera', () async {
+      final deps = TestDeps();
+      final c = await _container(deps);
       c.read(explorerProvider.notifier)
         ..registerVisit(placeById('capuli1'))
         ..answerQuiz(placeById('capuli1'), firstTry: true);
-      final restored = repo.loadProgress();
-      expect(restored.gotitas, Economy.visit + Economy.quizFirstTry);
+      await pumpEventQueue();
+      final restored = deps.explorer.savedProgress;
+      expect(restored.gotitas, economy.visit + economy.quizFirstTry);
       expect(restored.visited, contains('capuli1'));
+      expect(deps.stats.quizFirstTries, {'capuli1': 1});
+
+      // Otro "teléfono" con el mismo usuario lo vuelve a cargar.
+      final again = await TestDeps(progress: restored).container();
+      expect(_progress(again).visited, contains('capuli1'));
     });
 
-    test('el progreso con sectores de versiones anteriores se limpia', () {
-      final repo = InMemoryProgressRepository(
-        progress: const ExplorerProgress(
-          visited: {'pueear', 'motupe', 'tebaida'},
-          gotitas: 90,
-        ),
+    test(
+      'el progreso con sectores de versiones anteriores se limpia',
+      () async {
+        final c = await _container(
+          TestDeps(
+            progress: const ExplorerProgress(
+              visited: {'pueear', 'motupe', 'tebaida'},
+              gotitas: 90,
+            ),
+          ),
+        );
+        expect(_progress(c).visited, {'tebaida'});
+        expect(_progress(c).gotitas, 90);
+      },
+    );
+
+    test('reiniciar la aventura borra el explorador', () async {
+      final deps = TestDeps(
+        profile: testProfile,
+        progress: const ExplorerProgress(gotitas: 300),
       );
-      final c = _container(repo);
-      expect(c.read(explorerProvider).progress.visited, {'tebaida'});
-      expect(c.read(explorerProvider).progress.gotitas, 90);
+      final c = await _container(deps);
+      await c.read(explorerProvider.notifier).reset();
+      expect(c.read(explorerStateProvider).profile, isNull);
+      expect(_progress(c).gotitas, 0);
+      expect(deps.explorer.resets, 1);
     });
 
     test(
       'escanear un tótem del Centro desbloquea sus minijuegos y medallas QR',
-      () {
-        final c = _container();
+      () async {
+        final c = await _container();
         final ctrl = c.read(explorerProvider.notifier);
-        ExplorerProgress p() => c.read(explorerProvider).progress;
-        expect(unlockedGames(p()).map((g) => g.id), [
+        ExplorerProgress p() => _progress(c);
+        expect(content.unlockedGames(p()).map((g) => g.id), [
           GameId.rescata,
           GameId.quiz,
         ]);
@@ -240,12 +273,12 @@ void main() {
           out.newMedals.map((m) => m.id),
           containsAll(['primera_huella', 'confluencia']),
         );
-        expect(gameById(GameId.camino).unlockedFor(p()), isFalse);
+        expect(content.gameUnlocked(gameById(GameId.camino), p()), isFalse);
       },
     );
 
-    test('subir de nivel desbloquea minijuegos y medallas de nivel', () {
-      final c = _container();
+    test('subir de nivel desbloquea minijuegos y medallas de nivel', () async {
+      final c = await _container();
       final ctrl = c.read(explorerProvider.notifier);
       ctrl.completeGame(GameId.rescata, won: true); // +25
       ctrl.completeGame(GameId.quiz, won: true); // +20 → 45
@@ -253,10 +286,7 @@ void main() {
       ctrl.answerQuiz(placeById('capuli1'), firstTry: true); // +10 → 65
       ctrl.completeChecklist(placeById('tebaida')); // +5 → 70
       ctrl.acceptMission();
-      final mission = missionFor(
-        DateTime.now(),
-        c.read(explorerProvider).progress,
-      );
+      final mission = content.missionFor(DateTime.now(), _progress(c));
       final out = ctrl.completeGame(
         mission.game,
         won: true,
@@ -279,7 +309,7 @@ void main() {
         activeDays: {'2026-11-15', '2026-11-16', '2026-11-17'},
         bestStreak: 3,
       );
-      expect(medals.where((m) => m.unlocked(p)), isEmpty);
+      expect(content.medals.where((m) => content.medalUnlocked(m, p)), isEmpty);
     });
 
     test(
@@ -288,14 +318,17 @@ void main() {
         expect(places, hasLength(13));
         // Ya no existe requiredLevel: cualquier sector se puede abrir.
         for (final pl in places) {
-          expect(PlaceCodec.toMap(pl).containsKey('requiredLevel'), isFalse);
+          expect(
+            ContentCodec.placeToMap(pl).containsKey('requiredLevel'),
+            isFalse,
+          );
         }
       },
     );
 
     test('la misión del día solo usa juegos desbloqueados', () {
       for (var d = 0; d < 30; d++) {
-        final m = missionFor(
+        final m = content.missionFor(
           DateTime(2026, 11, 1 + d),
           const ExplorerProgress(),
         );
@@ -305,15 +338,15 @@ void main() {
   });
 
   group('Balance de la economía', () {
-    test('repetir un juego da poco y tiene tope diario', () {
-      final c = _container();
+    test('repetir un juego da poco y tiene tope diario', () async {
+      final c = await _container();
       final ctrl = c.read(explorerProvider.notifier);
       ctrl.completeGame(GameId.rescata, won: true);
       var replays = 0;
       for (var i = 0; i < 30; i++) {
         replays += ctrl.completeGame(GameId.rescata, won: true).gotitas;
       }
-      expect(replays, Economy.replayDailyCap);
+      expect(replays, economy.replayDailyCap);
     });
 
     test(
@@ -321,18 +354,18 @@ void main() {
       () {
         final oneTime =
             places.length *
-                (Economy.visit + Economy.quizFirstTry + Economy.checklist) +
-            games.fold<int>(0, (s, g) => s + g.reward);
-        final hatsTotal = hats.fold<int>(0, (s, h) => s + h.price);
+                (economy.visit + economy.quizFirstTry + economy.checklist) +
+            content.games.fold<int>(0, (s, g) => s + g.reward);
+        final hatsTotal = content.hats.fold<int>(0, (s, h) => s + h.price);
         expect(hatsTotal, greaterThan(oneTime * 3));
         // ...pero el primer sombrero sí se consigue el primer día:
         // los 2 juegos iniciales + preguntas de la Zona Sur + misión.
         final firstDay =
             gameById(GameId.rescata).reward +
             gameById(GameId.quiz).reward +
-            4 * Economy.quizFirstTry +
-            Economy.missionBonus;
-        expect(hats.first.price, lessThanOrEqualTo(firstDay));
+            4 * economy.quizFirstTry +
+            economy.missionBonus;
+        expect(content.hats.first.price, lessThanOrEqualTo(firstDay));
       },
     );
 
@@ -341,9 +374,9 @@ void main() {
       () {
         final oneTime =
             places.length *
-                (Economy.visit + Economy.quizFirstTry + Economy.checklist) +
-            games.fold<int>(0, (s, g) => s + g.reward);
-        expect(levels.last.threshold, greaterThan(oneTime * 2));
+                (economy.visit + economy.quizFirstTry + economy.checklist) +
+            content.games.fold<int>(0, (s, g) => s + g.reward);
+        expect(content.levels.last.threshold, greaterThan(oneTime * 2));
       },
     );
   });
@@ -373,7 +406,7 @@ void main() {
 
   group('Encuentra Palabras', () {
     test('todas las palabras quedan escondidas y se pueden encontrar', () {
-      for (final words in WordSearchGame.wordSets) {
+      for (final words in content.decks.wordSets) {
         for (var seed = 0; seed < 25; seed++) {
           final grid = WordGrid.generate(words, 9, math.Random(seed));
           final found = <String>{};

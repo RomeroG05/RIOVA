@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,8 +11,8 @@ import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/explorer.dart';
-import '../../state/explorer_controller.dart';
 import '../../core/widgets/two_column_grid.dart';
+import '../../viewmodels/create_explorer_view_model.dart';
 
 /// Pantalla "Crear explorador" (Pasaporte de aventura).
 class CreateExplorerScreen extends ConsumerStatefulWidget {
@@ -26,9 +26,9 @@ class CreateExplorerScreen extends ConsumerStatefulWidget {
 class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
   final _name = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  ExplorerAvatar _avatar = ExplorerAvatar.oso;
-  int _age = 7;
-  bool _saving = false;
+  late final CreateExplorerViewModel _vm = ref.read(
+    createExplorerProvider.notifier,
+  );
 
   @override
   void dispose() {
@@ -41,17 +41,13 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
       HapticFeedback.heavyImpact();
       return;
     }
-    setState(() => _saving = true);
-    await ref
-        .read(explorerProvider.notifier)
-        .createProfile(
-          ExplorerProfile(name: _name.text.trim(), avatar: _avatar, age: _age),
-        );
-    if (mounted) context.go(Routes.home);
+    final created = await _vm.submit(_name.text);
+    if (created && mounted) context.go(Routes.home);
   }
 
   @override
   Widget build(BuildContext context) {
+    final form = ref.watch(createExplorerProvider);
     final t = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
@@ -104,8 +100,8 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
                       index: 3 + i,
                       child: AvatarCard(
                         avatar: a,
-                        selected: a == _avatar,
-                        onTap: () => setState(() => _avatar = a),
+                        selected: a == form.avatar,
+                        onTap: () => _vm.setAvatar(a),
                       ),
                     ),
                 ],
@@ -129,9 +125,7 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
                   counterText: '',
                   suffixIcon: Icon(Icons.edit_outlined, color: AppColors.teal),
                 ),
-                validator: (v) => (v == null || v.trim().length < 2)
-                    ? '¡Escribe tu nombre para tu pasaporte!'
-                    : null,
+                validator: CreateExplorerViewModel.validateName,
               ),
               const SizedBox(height: 22),
               Row(
@@ -143,7 +137,7 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
                     ),
                   ),
                   Pill(
-                    label: _age >= 9 ? '9+ años' : '$_age años',
+                    label: form.age >= 9 ? '9+ años' : '${form.age} años',
                     color: AppColors.cyanSoft,
                   ),
                 ],
@@ -155,8 +149,8 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
                     Expanded(
                       child: _AgeChip(
                         label: age == 9 ? '9+' : '$age',
-                        selected: _age == age,
-                        onTap: () => setState(() => _age = age),
+                        selected: form.age == age,
+                        onTap: () => _vm.setAge(age),
                       ),
                     ),
                     if (age != 9) const SizedBox(width: 8),
@@ -170,7 +164,7 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
                 trailing: Icons.rocket_launch_outlined,
                 height: 60,
                 radius: 20,
-                onPressed: _saving ? null : _submit,
+                onPressed: form.saving ? null : _submit,
               ),
               const SizedBox(height: 14),
               Row(

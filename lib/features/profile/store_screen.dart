@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,37 +14,15 @@ import '../../core/widgets/profile_banner.dart';
 import '../../core/widgets/reward_dialog.dart';
 import '../../core/widgets/riova_header.dart';
 import '../../core/widgets/two_column_grid.dart';
-import '../../data/content/banner_content.dart';
-import '../../data/content/hat_content.dart';
-import '../../state/explorer_controller.dart';
+import '../../data/models/catalog.dart';
+import '../../viewmodels/content_view_model.dart';
+import '../../viewmodels/explorer_view_model.dart';
 
 /// Secciones de la tienda.
 enum StoreTab { hats, banners }
 
-/// Datos comunes de algo que se vende en la tienda (sombrero o banner).
-typedef _Item = ({
-  String id,
-  String name,
-  String description,
-  int price,
-  int minLevel,
-});
-
-_Item _hatItem(HatInfo h) => (
-  id: h.id,
-  name: h.name,
-  description: h.description,
-  price: h.price,
-  minLevel: h.minLevel,
-);
-
-_Item _bannerItem(BannerInfo b) => (
-  id: b.id,
-  name: b.name,
-  description: b.description,
-  price: b.price,
-  minLevel: b.minLevel,
-);
+/// Algo que se vende en la tienda (sombrero o banner).
+typedef _Item = ShopItem;
 
 /// "Tienda": sombreros para el avatar y banners para la tarjeta del perfil.
 /// Todo se compra con gotitas DISPONIBLES y algunos artículos piden nivel.
@@ -71,9 +49,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   @override
   void initState() {
     super.initState();
-    final p = ref.read(explorerProvider).progress;
-    _hat = p.equippedHat ?? hats.first.id;
-    _banner = p.equippedBanner ?? banners.first.id;
+    final p = ref.read(explorerStateProvider).progress;
+    final content = ref.read(catalogProvider);
+    _hat = p.equippedHat ?? content.hats.first.id;
+    _banner = p.equippedBanner ?? content.banners.first.id;
   }
 
   @override
@@ -112,9 +91,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     );
     if (ok != true || !mounted) return;
     final ctrl = ref.read(explorerProvider.notifier);
-    final result = _hats
-        ? ctrl.buyHat(hatById(item.id)!)
-        : ctrl.buyBanner(bannerById(item.id)!);
+    final result = _hats ? ctrl.buyHat(item) : ctrl.buyBanner(item);
     if (result != Purchase.bought) return;
     HapticFeedback.heavyImpact();
     setState(() => _celebrate++);
@@ -140,13 +117,12 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final s = ref.watch(explorerProvider);
+    final s = ref.watch(explorerStateProvider);
     final p = s.progress;
     final level = s.level.level;
 
-    final items = _hats
-        ? [for (final h in hats) _hatItem(h)]
-        : [for (final b in banners) _bannerItem(b)];
+    final content = ref.watch(catalogProvider);
+    final items = _hats ? content.hats : content.banners;
     final ownedIds = _hats ? p.ownedHats : p.ownedBanners;
     final equippedId = _hats ? p.equippedHat : p.equippedBanner;
     final item = items.firstWhere(

@@ -1,48 +1,26 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riova/core/mascot/rio_mascot.dart';
-import 'package:riova/core/theme/app_theme.dart';
-import 'package:riova/data/content/game_content.dart';
 import 'package:riova/data/models/explorer.dart';
-import 'package:riova/data/repositories/progress_repository.dart';
+import 'package:riova/data/models/game.dart';
 import 'package:riova/features/games/game_host.dart';
 import 'package:riova/features/games/games_hub_screen.dart';
 import 'package:riova/features/home/home_screen.dart';
 import 'package:riova/features/onboarding/create_explorer_screen.dart';
 import 'package:riova/features/place/place_screen.dart';
 import 'package:riova/features/profile/profile_screen.dart';
-import 'package:riova/state/explorer_controller.dart';
 
-/// Teléfono angosto (360 × 740 dp) con la fuente del sistema al 115 %:
-/// el caso que produjo "OVERFLOWED BY 13 PIXELS" en un dispositivo real.
-Future<void> _pump(WidgetTester tester, Widget child) async {
-  tester.view.physicalSize = const Size(1080, 2220);
-  tester.view.devicePixelRatio = 3;
-  tester.platformDispatcher.textScaleFactorTestValue = 1.15;
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+import 'support/test_app.dart';
 
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        progressRepositoryProvider.overrideWithValue(
-          InMemoryProgressRepository(
-            profile: const ExplorerProfile(
-              name: 'Exploradora',
-              avatar: ExplorerAvatar.nutria,
-              age: 7,
-            ),
-            // Nivel 8: todos los minijuegos extra desbloqueados.
-            progress: const ExplorerProgress(gotitas: 1500),
-          ),
-        ),
-      ],
-      child: MaterialApp(theme: AppTheme.light(), home: child),
-    ),
-  );
-  await tester.pump(const Duration(milliseconds: 800));
-}
+Future<void> _pump(WidgetTester tester, Widget child) => pumpNarrow(
+  tester,
+  child,
+  deps: TestDeps(
+    profile: testProfile,
+    // Nivel 8: todos los minijuegos extra desbloqueados.
+    progress: const ExplorerProgress(gotitas: 2200),
+  ),
+);
 
 void main() {
   for (final game in GameId.values) {

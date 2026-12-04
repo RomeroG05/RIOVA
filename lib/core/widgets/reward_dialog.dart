@@ -1,14 +1,15 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../../state/explorer_controller.dart';
+import '../../viewmodels/explorer_view_model.dart';
 import '../mascot/rio_mascot.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import 'chunky_button.dart';
 import 'motion_widgets.dart';
+import '../presentation/content_style.dart';
 
 /// Muestra la celebración de una recompensa. Si no hubo nada que celebrar,
 /// muestra un aviso discreto (SnackBar) con [emptyMessage].

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/illustrations/scene_painter.dart';
@@ -8,6 +8,7 @@ import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../data/models/place.dart';
 import 'place_marker.dart';
+import '../../../core/presentation/content_style.dart';
 
 /// Tarjeta del sector seleccionado, flotando sobre el mapa.
 class PlaceCard extends StatelessWidget {

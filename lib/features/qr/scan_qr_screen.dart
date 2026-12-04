@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,10 +13,10 @@ import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/reward_dialog.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../data/content/places_content.dart';
 import '../../data/models/place.dart';
-import '../../state/explorer_controller.dart';
-import '../../data/content/economy.dart';
+import '../../viewmodels/explorer_view_model.dart';
+import '../../viewmodels/content_view_model.dart';
+import '../../viewmodels/qr_scan_view_model.dart';
 
 /// Pantalla "Escanear QR" (Registrar Parada Fluvial).
 class ScanQrScreen extends ConsumerStatefulWidget {
@@ -33,13 +33,11 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
     detectionSpeed: DetectionSpeed.noDuplicates,
     formats: const [BarcodeFormat.qrCode],
   );
-  Place? _detected;
-  int _invalidTick = 0;
-  bool _validating = false;
+  late final QrScanViewModel _vm = ref.read(qrScanProvider.notifier);
 
   Place? get _expected => widget.expectedPlaceId == null
       ? null
-      : placeById(widget.expectedPlaceId!);
+      : ref.read(catalogProvider).placeById(widget.expectedPlaceId!);
 
   @override
   void dispose() {
@@ -51,16 +49,16 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
     for (final b in capture.barcodes) {
       final raw = b.rawValue;
       if (raw == null) continue;
-      final place = placeFromCode(raw);
-      if (place != null) {
-        if (place.id != _detected?.id) {
+      switch (_vm.scan(raw)) {
+        case ScanResult.newPlace:
           HapticFeedback.mediumImpact();
-          setState(() => _detected = place);
-        }
-        return;
+          return;
+        case ScanResult.samePlace:
+          return;
+        case ScanResult.invalid:
+          break;
       }
       HapticFeedback.heavyImpact();
-      setState(() => _invalidTick++);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -74,10 +72,9 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
   }
 
   Future<void> _validate() async {
-    final place = _detected;
-    if (place == null || _validating) return;
-    setState(() => _validating = true);
-    final outcome = ref.read(explorerProvider.notifier).registerVisit(place);
+    final validated = _vm.validate();
+    if (validated == null) return;
+    final (place, outcome) = validated;
     await showReward(
       context,
       outcome: outcome,
@@ -97,13 +94,15 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
       isScrollControlled: true,
       builder: (context) => const _ManualCodeSheet(),
     );
-    if (place != null && mounted) setState(() => _detected = place);
+    if (place != null && mounted) _vm.select(place);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final expected = _expected;
+    final scan = ref.watch(qrScanProvider);
+    final detected = scan.detected;
     return Scaffold(
       appBar: const RiovaBackBar(),
       body: ListView(
@@ -130,7 +129,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
           ),
           const SizedBox(height: 18),
           Shake(
-            trigger: _invalidTick,
+            trigger: scan.invalidScans,
             child: AspectRatio(
               aspectRatio: 1,
               child: ClipRRect(
@@ -145,9 +144,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                       errorBuilder: (context, error) =>
                           _CameraError(error: error, onManual: _manualEntry),
                     ),
-                    IgnorePointer(
-                      child: _ScanOverlay(found: _detected != null),
-                    ),
+                    IgnorePointer(child: _ScanOverlay(found: detected != null)),
                     Positioned(
                       left: 12,
                       right: 12,
@@ -176,7 +173,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                               vertical: 9,
                             ),
                             decoration: BoxDecoration(
-                              color: _detected != null
+                              color: detected != null
                                   ? AppColors.green
                                   : const Color(0xCC0B2236),
                               borderRadius: BorderRadius.circular(999),
@@ -191,7 +188,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  _detected != null ? 'Enfocado' : 'Buscando…',
+                                  detected != null ? 'Enfocado' : 'Buscando…',
                                   style: t.labelMedium?.copyWith(
                                     color: Colors.white,
                                   ),
@@ -224,10 +221,10 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                 child: child,
               ),
             ),
-            child: _detected != null
+            child: detected != null
                 ? _StopCard(
-                    key: ValueKey(_detected!.id),
-                    place: _detected!,
+                    key: ValueKey(detected.id),
+                    place: detected,
                     detected: true,
                   )
                 : expected != null
@@ -247,7 +244,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
             label: '¡Escanear y Validar Visita! 📸',
             leading: Icons.photo_camera_outlined,
             height: 58,
-            onPressed: _detected == null || _validating ? null : _validate,
+            onPressed: detected == null || scan.validating ? null : _validate,
           ),
           const SizedBox(height: 12),
           TextButton.icon(
@@ -275,7 +272,9 @@ class _StopCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final visited = ref.watch(
-      explorerProvider.select((s) => s.progress.visited.contains(place.id)),
+      explorerStateProvider.select(
+        (s) => s.progress.visited.contains(place.id),
+      ),
     );
     return AppCard(
       child: Row(
@@ -344,7 +343,8 @@ class _StopCard extends ConsumerWidget {
                                   text: 'Recompensa: ',
                                   children: [
                                     TextSpan(
-                                      text: '+${Economy.visit} Gotitas XP',
+                                      text:
+                                          '+${ref.watch(catalogProvider).economy.visit} Gotitas XP',
                                       style: TextStyle(color: AppColors.blue),
                                     ),
                                     TextSpan(text: ' y sello oficial'),
@@ -573,14 +573,14 @@ class _CameraError extends StatelessWidget {
   }
 }
 
-class _ManualCodeSheet extends StatefulWidget {
+class _ManualCodeSheet extends ConsumerStatefulWidget {
   const _ManualCodeSheet();
 
   @override
-  State<_ManualCodeSheet> createState() => _ManualCodeSheetState();
+  ConsumerState<_ManualCodeSheet> createState() => _ManualCodeSheetState();
 }
 
-class _ManualCodeSheetState extends State<_ManualCodeSheet> {
+class _ManualCodeSheetState extends ConsumerState<_ManualCodeSheet> {
   final _controller = TextEditingController();
   String? _error;
 
@@ -591,7 +591,7 @@ class _ManualCodeSheetState extends State<_ManualCodeSheet> {
   }
 
   void _submit() {
-    final place = placeFromCode(_controller.text);
+    final place = ref.read(qrScanProvider.notifier).decode(_controller.text);
     if (place == null) {
       HapticFeedback.heavyImpact();
       setState(() => _error = 'Código no válido. Ejemplo: T04');

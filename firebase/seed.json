@@ -27,6 +27,21 @@
         "Huertos",
         "Quebrada Namanda"
       ],
+      "scene": {
+        "skyTop": 4291685337,
+        "skyBottom": 4293983220,
+        "mountains": true,
+        "city": false,
+        "willows": 7,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 5
+      },
       "photos": [
         {
           "asset": "assets/places/capuli2/1.webp",
@@ -163,6 +178,21 @@
         "Jardín Botánico",
         "Sendero"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 3,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 11
+      },
       "photos": [
         {
           "asset": "assets/places/capuli1/1.webp",
@@ -293,6 +323,21 @@
         "Ciclistas",
         "Sauces"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 5,
+        "bridge": true,
+        "path": true,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 7
+      },
       "photos": [
         {
           "asset": "assets/places/tebaida/1.webp",
@@ -437,6 +482,21 @@
         "Mercado",
         "Ciclovía"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": true,
+        "willows": 3,
+        "bridge": false,
+        "path": true,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 19
+      },
       "photos": [
         {
           "asset": "assets/places/supermaxi/1.webp",
@@ -577,6 +637,21 @@
         "Comercio",
         "Puentes"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": true,
+        "willows": 2,
+        "bridge": true,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 13
+      },
       "photos": [
         {
           "asset": "assets/places/el_leon/1.webp",
@@ -708,6 +783,21 @@
         "Puente Bolívar",
         "10 de marzo 2025"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": true,
+        "willows": 3,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 3
+      },
       "photos": [
         {
           "asset": "assets/places/puerta/1.webp",
@@ -841,6 +931,21 @@
         "Mercado Gran Colombia",
         "Av. Orillas del Zamora"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": true,
+        "willows": 2,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 23
+      },
       "photos": [
         {
           "asset": "assets/places/mayorista/1.webp",
@@ -985,6 +1090,21 @@
         "Aves",
         "Familias"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 4,
+        "bridge": true,
+        "path": false,
+        "lake": true,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 9
+      },
       "photos": [
         {
           "asset": "assets/places/jipiro/1.webp",
@@ -1102,6 +1222,21 @@
         "Las Pitas",
         "La Inmaculada"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 5,
+        "bridge": false,
+        "path": true,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 31
+      },
       "photos": [
         {
           "asset": "assets/places/la_paz/1.webp",
@@ -1226,6 +1361,21 @@
         "Sendero",
         "Quebrada Bellavista"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 4,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 35
+      },
       "photos": [
         {
           "asset": "assets/places/amable_maria/1.webp",
@@ -1356,6 +1506,21 @@
         "Huertas",
         "Memoria"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 4,
+        "bridge": false,
+        "path": true,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 39
+      },
       "photos": [
         {
           "asset": "assets/places/comil/1.webp",
@@ -1496,6 +1661,21 @@
         "Canchas",
         "Comunidad"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": true,
+        "willows": 3,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 43
+      },
       "photos": [
         {
           "asset": "assets/places/sauces1/1.webp",
@@ -1623,6 +1803,21 @@
         "Cultivos",
         "Ganado"
       ],
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 3,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 47
+      },
       "photos": [
         {
           "asset": "assets/places/sauces2/1.webp",
@@ -1988,11 +2183,13 @@
   },
   "games": {
     "rescata": {
+      "order": 1,
       "title": "Rescata el Río",
       "description": "Recoge la basura y devuelve la vida al río Malacatos.",
+      "easy": true,
       "difficulty": "Fácil",
-      "reward": 50,
-      "replayReward": 10,
+      "reward": 25,
+      "cta": "¡Jugar!",
       "isNew": false,
       "unlock": {
         "open": true,
@@ -2000,11 +2197,13 @@
       }
     },
     "quiz": {
+      "order": 2,
       "title": "¿Cuánto sabes de Loja?",
       "description": "Responde preguntas y demuestra cuánto sabes sobre los ríos.",
+      "easy": true,
       "difficulty": "Fácil",
-      "reward": 30,
-      "replayReward": 10,
+      "reward": 20,
+      "cta": "¡Responder!",
       "isNew": false,
       "unlock": {
         "open": true,
@@ -2012,39 +2211,45 @@
       }
     },
     "detective": {
+      "order": 3,
       "title": "Detective de Inundaciones",
       "description": "Investiga qué provoca las inundaciones y encuentra las causas.",
+      "easy": false,
       "difficulty": "Media",
-      "reward": 60,
-      "replayReward": 10,
+      "reward": 35,
+      "cta": "¡Investigar!",
       "isNew": false,
       "unlock": {
         "open": false,
         "level": 2,
         "zone": "centro",
-        "label": "Llega al Nivel 2 o escanea un tótem de la Centro"
+        "label": "Llega al Nivel 2 o escanea un tótem del Centro"
       }
     },
     "palabras": {
+      "order": 4,
       "title": "Encuentra Palabras",
       "description": "Encuentra las palabras escondidas antes de completar el desafío.",
+      "easy": false,
       "difficulty": "Media",
-      "reward": 40,
-      "replayReward": 10,
+      "reward": 25,
+      "cta": "¡Buscar!",
       "isNew": false,
       "unlock": {
         "open": false,
         "level": 2,
         "zone": "centro",
-        "label": "Llega al Nivel 2 o escanea un tótem de la Centro"
+        "label": "Llega al Nivel 2 o escanea un tótem del Centro"
       }
     },
     "camino": {
+      "order": 5,
       "title": "El Camino del Agua",
       "description": "Guía el agua por el camino correcto hasta llegar al río Zamora.",
+      "easy": true,
       "difficulty": "Fácil",
-      "reward": 40,
-      "replayReward": 10,
+      "reward": 25,
+      "cta": "¡Comenzar!",
       "isNew": false,
       "unlock": {
         "open": false,
@@ -2054,11 +2259,13 @@
       }
     },
     "guardianes": {
+      "order": 6,
       "title": "Guardianes Naturaleza",
       "description": "Descubre las plantas y animales que viven junto a nuestros ríos.",
+      "easy": false,
       "difficulty": "Media",
-      "reward": 50,
-      "replayReward": 10,
+      "reward": 30,
+      "cta": "¡Descubrir!",
       "isNew": false,
       "unlock": {
         "open": false,
@@ -2068,11 +2275,13 @@
       }
     },
     "mitos": {
+      "order": 7,
       "title": "Mitos y Verdades",
       "description": "Desliza cada tarjeta: ¿verdadero o falso? Descubre los mitos del río.",
+      "easy": true,
       "difficulty": "Fácil",
-      "reward": 40,
-      "replayReward": 10,
+      "reward": 25,
+      "cta": "¡Deslizar!",
       "isNew": true,
       "unlock": {
         "open": false,
@@ -2082,11 +2291,13 @@
       }
     },
     "recicla": {
+      "order": 8,
       "title": "Recicla en la Orilla",
       "description": "Arrastra cada residuo al tacho correcto antes de que llegue al río.",
+      "easy": false,
       "difficulty": "Media",
-      "reward": 50,
-      "replayReward": 10,
+      "reward": 30,
+      "cta": "¡Reciclar!",
       "isNew": true,
       "unlock": {
         "open": false,
@@ -2096,11 +2307,13 @@
       }
     },
     "rompecabezas": {
+      "order": 9,
       "title": "Rompecabezas del Río",
       "description": "Ordena las piezas y descubre fotos reales de los sectores de Loja.",
+      "easy": false,
       "difficulty": "Media",
-      "reward": 60,
-      "replayReward": 10,
+      "reward": 35,
+      "cta": "¡Armar!",
       "isNew": true,
       "unlock": {
         "open": false,
@@ -2112,153 +2325,1819 @@
   },
   "medals": {
     "primera_huella": {
+      "order": 1,
       "title": "Primera Huella",
       "howTo": "Escanea el QR de tu primer tótem.",
       "secret": "Todo gran guardián empezó con un solo paso junto al río.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "scans",
+        "target": 1
+      }
     },
     "guardian_sur": {
+      "order": 2,
       "title": "Guardián del Sur",
       "howTo": "Escanea los 4 tótems de la Zona Sur.",
       "secret": "Por el sur, el Malacatos entra a Loja entre huertos y montañas.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "zone",
+        "zone": "sur"
+      }
     },
     "corazon_loja": {
+      "order": 3,
       "title": "Corazón de Loja",
       "howTo": "Escanea los 3 tótems del Centro.",
       "secret": "El 10 de marzo de 2025 una lluvia récord desbordó el Malacatos en el centro.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "zone",
+        "zone": "centro"
+      }
     },
     "ruta_natural": {
+      "order": 4,
       "title": "Ruta Natural",
       "howTo": "Escanea los 6 tótems de la Zona Norte.",
       "secret": "Por el norte, el Zamora busca su salida hacia la Amazonía.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "zone",
+        "zone": "norte"
+      }
     },
     "guardian_malacatos": {
+      "order": 5,
       "title": "Guardián Malacatos",
       "howTo": "Escanea todos los tótems del río Malacatos.",
       "secret": "El Malacatos cruza Loja por el oeste y se une al Zamora Huayco en la Puerta de la Ciudad.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "river",
+        "river": "malacatos"
+      }
     },
     "explorador_zamora": {
+      "order": 6,
       "title": "Explorador Zamora",
       "howTo": "Escanea todos los tótems del río Zamora.",
       "secret": "El Zamora recibe al Malacatos y lleva sus aguas hasta la Amazonía.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "river",
+        "river": "zamora"
+      }
     },
     "confluencia": {
+      "order": 7,
       "title": "Donde los Ríos se Abrazan",
       "howTo": "Escanea el tótem de la Puerta de la Ciudad.",
       "secret": "Junto a la Puerta de la Ciudad, el Malacatos y el Zamora Huayco forman el río Zamora.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "place",
+        "placeId": "puerta"
+      }
     },
     "gran_recorrido": {
+      "order": 8,
       "title": "Gran Recorrido",
       "howTo": "Escanea los 13 tótems de Loja.",
       "secret": "¡Recorriste los ríos de Loja de sur a norte! Eres su gran guardián.",
-      "type": "qr"
+      "type": "qr",
+      "rule": {
+        "kind": "scans"
+      }
     },
     "nivel_2": {
+      "order": 9,
       "title": "Brote del Río",
       "howTo": "Llega al Nivel 2 (Explorador).",
       "secret": "Las raíces de los sauces sujetan la tierra de las orillas.",
-      "type": "nivel"
+      "type": "nivel",
+      "rule": {
+        "kind": "level",
+        "target": 2
+      }
     },
     "nivel_3": {
+      "order": 10,
       "title": "Aprendiz del Agua",
       "howTo": "Llega al Nivel 3 (Aprendiz del Agua).",
       "secret": "Los bosques guardan la lluvia y la sueltan poco a poco al río.",
-      "type": "nivel"
+      "type": "nivel",
+      "rule": {
+        "kind": "level",
+        "target": 3
+      }
     },
     "nivel_4": {
+      "order": 11,
       "title": "Guardián del Río",
       "howTo": "Llega al Nivel 4 (Guardián del Río).",
       "secret": "La basura bajo los puentes forma tapones que desbordan el río.",
-      "type": "nivel"
+      "type": "nivel",
+      "rule": {
+        "kind": "level",
+        "target": 4
+      }
     },
     "nivel_5": {
+      "order": 12,
       "title": "Protector Fluvial",
       "howTo": "Llega al Nivel 5 (Protector Fluvial).",
       "secret": "Una planta de tratamiento limpia el agua sucia antes de volver al río.",
-      "type": "nivel"
+      "type": "nivel",
+      "rule": {
+        "kind": "level",
+        "target": 5
+      }
     },
     "nivel_6": {
+      "order": 13,
       "title": "Héroe de Loja",
       "howTo": "Llega al Nivel 6 (Héroe de Loja).",
       "secret": "Cuidar el río es proteger la vida y la identidad de Loja.",
-      "type": "nivel"
+      "type": "nivel",
+      "rule": {
+        "kind": "level",
+        "target": 6
+      }
     },
     "nivel_8": {
+      "order": 14,
       "title": "Gran Guardián",
       "howTo": "Llega al Nivel 8 (Gran Guardián).",
       "secret": "Llegaste a la cima: ¡ahora enseña a otros a cuidar los ríos!",
-      "type": "nivel"
+      "type": "nivel",
+      "rule": {
+        "kind": "level",
+        "target": 8
+      }
     }
   },
   "missions": {
     "m01": {
+      "order": 1,
       "title": "Rescata La Tebaida",
       "description": "Recoge residuos a orillas del río en Rescata el Río.",
       "game": "rescata",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🧹"
     },
     "m02": {
+      "order": 2,
       "title": "Caso Malacatos",
       "description": "Descubre por qué subió el nivel del río en Detective de Inundaciones.",
       "game": "detective",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🔎"
     },
     "m03": {
+      "order": 3,
       "title": "Ruta hasta el Zamora",
       "description": "Conecta los canales para llevar el agua limpia al río Zamora.",
       "game": "camino",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🚰"
     },
     "m04": {
+      "order": 4,
       "title": "Amigos de la ribera",
       "description": "Encuentra todas las parejas de flora y fauna del río.",
       "game": "guardianes",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🌿"
     },
     "m05": {
+      "order": 5,
       "title": "Sabio de Loja",
       "description": "Gana el reto de preguntas sobre los ríos de Loja.",
       "game": "quiz",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🧠"
     },
     "m06": {
+      "order": 6,
       "title": "Palabras del agua",
       "description": "Encuentra todas las palabras escondidas en la sopa de letras.",
       "game": "palabras",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🔤"
     },
     "m07": {
+      "order": 7,
       "title": "Cazamitos",
       "description": "Separa los mitos de las verdades sobre el río Zamora.",
       "game": "mitos",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🃏"
     },
     "m08": {
+      "order": 8,
       "title": "Orilla limpia",
       "description": "Clasifica los residuos en el tacho correcto antes de que lleguen al río.",
       "game": "recicla",
-      "reward": 50,
+      "reward": 30,
       "emoji": "♻️"
     },
     "m09": {
+      "order": 9,
       "title": "Foto perdida",
       "description": "Arma el rompecabezas de un sector de Loja.",
       "game": "rompecabezas",
-      "reward": 50,
+      "reward": 30,
       "emoji": "🧩"
+    }
+  },
+  "hats": {
+    "gorra_explorador": {
+      "order": 1,
+      "name": "Gorra de Explorador",
+      "price": 60,
+      "description": "Para recorrer los senderos del río con el sol a la espalda.",
+      "minLevel": 1
+    },
+    "pescador": {
+      "order": 2,
+      "name": "Sombrero de Pescador",
+      "price": 90,
+      "description": "Como el de quienes esperan ver truchas en aguas limpias.",
+      "minLevel": 1
+    },
+    "chullo": {
+      "order": 3,
+      "name": "Chullo Andino",
+      "price": 120,
+      "description": "Gorro de lana con orejeras, perfecto para las mañanas frías de Loja.",
+      "minLevel": 2
+    },
+    "guardaparques": {
+      "order": 4,
+      "name": "Casco de Guardaparques",
+      "price": 160,
+      "description": "El sombrero de quienes cuidan los bosques que guardan el agua.",
+      "minLevel": 2
+    },
+    "detective": {
+      "order": 5,
+      "name": "Gorro de Detective",
+      "price": 200,
+      "description": "Ideal para investigar por qué se inunda el río.",
+      "minLevel": 3
+    },
+    "corona_sauce": {
+      "order": 6,
+      "name": "Corona de Sauce",
+      "price": 260,
+      "description": "Hecha con hojas de sauce, el árbol que protege las orillas.",
+      "minLevel": 3
+    },
+    "paja_toquilla": {
+      "order": 7,
+      "name": "Sombrero de Paja Toquilla",
+      "price": 330,
+      "description": "El clásico sombrero ecuatoriano, tejido a mano.",
+      "minLevel": 4
+    },
+    "boina_musical": {
+      "order": 8,
+      "name": "Boina Musical",
+      "price": 400,
+      "description": "Loja es la capital musical del Ecuador. ¡Que suene el río!",
+      "minLevel": 5
+    },
+    "colibri": {
+      "order": 9,
+      "name": "Gorro de Colibrí",
+      "price": 500,
+      "description": "Inspirado en los colibríes que visitan las flores de la ribera.",
+      "minLevel": 6
+    },
+    "corona_gotitas": {
+      "order": 10,
+      "name": "Corona de Gotitas",
+      "price": 650,
+      "description": "Legendaria: solo para los grandes guardianes del agua.",
+      "minLevel": 7
+    }
+  },
+  "banners": {
+    "cielo_andino": {
+      "order": 1,
+      "name": "Cielo Andino",
+      "price": 80,
+      "description": "Nubes sobre las montañas que rodean el valle de Loja.",
+      "minLevel": 1
+    },
+    "rio_malacatos": {
+      "order": 2,
+      "name": "Río Malacatos",
+      "price": 120,
+      "description": "Las olas del río que cruza Loja por el oeste.",
+      "minLevel": 1
+    },
+    "bosque_sauces": {
+      "order": 3,
+      "name": "Bosque de Sauces",
+      "price": 160,
+      "description": "Hojas de sauce, el árbol que protege las orillas.",
+      "minLevel": 2
+    },
+    "atardecer_loja": {
+      "order": 4,
+      "name": "Atardecer en Loja",
+      "price": 220,
+      "description": "El sol se esconde detrás de las montañas del valle.",
+      "minLevel": 3
+    },
+    "laguna_jipiro": {
+      "order": 5,
+      "name": "Laguna de Jipiro",
+      "price": 280,
+      "description": "Reflejos en la laguna del parque más querido de Loja.",
+      "minLevel": 3
+    },
+    "noche_estrellada": {
+      "order": 6,
+      "name": "Noche Estrellada",
+      "price": 360,
+      "description": "Estrellas sobre el río cuando la ciudad duerme.",
+      "minLevel": 4
+    },
+    "puerta_ciudad": {
+      "order": 7,
+      "name": "Puerta de la Ciudad",
+      "price": 450,
+      "description": "El castillo donde el Malacatos y el Zamora Huayco se abrazan.",
+      "minLevel": 5
+    },
+    "aurora_gotitas": {
+      "order": 8,
+      "name": "Aurora de Gotitas",
+      "price": 700,
+      "description": "Legendario: una lluvia de gotitas de colores para grandes guardianes.",
+      "minLevel": 7
+    }
+  },
+  "levels": {
+    "1": {
+      "level": 1,
+      "title": "Gotita Curiosa",
+      "threshold": 0
+    },
+    "2": {
+      "level": 2,
+      "title": "Explorador",
+      "threshold": 100
+    },
+    "3": {
+      "level": 3,
+      "title": "Aprendiz del Agua",
+      "threshold": 260
+    },
+    "4": {
+      "level": 4,
+      "title": "Guardián del Río",
+      "threshold": 480
+    },
+    "5": {
+      "level": 5,
+      "title": "Protector Fluvial",
+      "threshold": 760
+    },
+    "6": {
+      "level": 6,
+      "title": "Héroe de Loja",
+      "threshold": 1100
+    },
+    "7": {
+      "level": 7,
+      "title": "Leyenda del Agua",
+      "threshold": 1550
+    },
+    "8": {
+      "level": 8,
+      "title": "Gran Guardián",
+      "threshold": 2200
+    }
+  },
+  "config": {
+    "economy": {
+      "visit": 30,
+      "quizFirstTry": 10,
+      "quizRetry": 3,
+      "checklist": 5,
+      "replay": 5,
+      "replayDailyCap": 40,
+      "missionBonus": 30
+    }
+  },
+  "meta": {
+    "map": {
+      "center": {
+        "lat": -3.996,
+        "lng": -79.204
+      },
+      "confluence": {
+        "lat": -3.9889,
+        "lng": -79.2035
+      },
+      "malacatos": [
+        {
+          "lat": -4.05787,
+          "lng": -79.19685
+        },
+        {
+          "lat": -4.05704,
+          "lng": -79.19665
+        },
+        {
+          "lat": -4.05642,
+          "lng": -79.19619
+        },
+        {
+          "lat": -4.05588,
+          "lng": -79.19685
+        },
+        {
+          "lat": -4.0553,
+          "lng": -79.19688
+        },
+        {
+          "lat": -4.05394,
+          "lng": -79.19665
+        },
+        {
+          "lat": -4.05314,
+          "lng": -79.19701
+        },
+        {
+          "lat": -4.0528,
+          "lng": -79.19659
+        },
+        {
+          "lat": -4.052,
+          "lng": -79.19656
+        },
+        {
+          "lat": -4.05093,
+          "lng": -79.19682
+        },
+        {
+          "lat": -4.05058,
+          "lng": -79.19714
+        },
+        {
+          "lat": -4.04997,
+          "lng": -79.19741
+        },
+        {
+          "lat": -4.04783,
+          "lng": -79.19766
+        },
+        {
+          "lat": -4.04593,
+          "lng": -79.19754
+        },
+        {
+          "lat": -4.04527,
+          "lng": -79.19723
+        },
+        {
+          "lat": -4.04446,
+          "lng": -79.19735
+        },
+        {
+          "lat": -4.04375,
+          "lng": -79.19729
+        },
+        {
+          "lat": -4.04298,
+          "lng": -79.19766
+        },
+        {
+          "lat": -4.04271,
+          "lng": -79.19794
+        },
+        {
+          "lat": -4.04204,
+          "lng": -79.19953
+        },
+        {
+          "lat": -4.04183,
+          "lng": -79.1998
+        },
+        {
+          "lat": -4.04126,
+          "lng": -79.19964
+        },
+        {
+          "lat": -4.04115,
+          "lng": -79.19974
+        },
+        {
+          "lat": -4.04116,
+          "lng": -79.20044
+        },
+        {
+          "lat": -4.04068,
+          "lng": -79.20099
+        },
+        {
+          "lat": -4.04033,
+          "lng": -79.20108
+        },
+        {
+          "lat": -4.03995,
+          "lng": -79.20066
+        },
+        {
+          "lat": -4.03978,
+          "lng": -79.20066
+        },
+        {
+          "lat": -4.03948,
+          "lng": -79.2009
+        },
+        {
+          "lat": -4.03863,
+          "lng": -79.20118
+        },
+        {
+          "lat": -4.03827,
+          "lng": -79.20063
+        },
+        {
+          "lat": -4.03729,
+          "lng": -79.20062
+        },
+        {
+          "lat": -4.03686,
+          "lng": -79.20021
+        },
+        {
+          "lat": -4.03654,
+          "lng": -79.20021
+        },
+        {
+          "lat": -4.03589,
+          "lng": -79.19988
+        },
+        {
+          "lat": -4.03505,
+          "lng": -79.19997
+        },
+        {
+          "lat": -4.03459,
+          "lng": -79.19988
+        },
+        {
+          "lat": -4.03415,
+          "lng": -79.20018
+        },
+        {
+          "lat": -4.03389,
+          "lng": -79.20082
+        },
+        {
+          "lat": -4.03351,
+          "lng": -79.201
+        },
+        {
+          "lat": -4.0322,
+          "lng": -79.20144
+        },
+        {
+          "lat": -4.03159,
+          "lng": -79.20102
+        },
+        {
+          "lat": -4.03104,
+          "lng": -79.20125
+        },
+        {
+          "lat": -4.03064,
+          "lng": -79.20173
+        },
+        {
+          "lat": -4.03041,
+          "lng": -79.20159
+        },
+        {
+          "lat": -4.02991,
+          "lng": -79.20049
+        },
+        {
+          "lat": -4.02934,
+          "lng": -79.20053
+        },
+        {
+          "lat": -4.02854,
+          "lng": -79.20133
+        },
+        {
+          "lat": -4.02829,
+          "lng": -79.20139
+        },
+        {
+          "lat": -4.02659,
+          "lng": -79.20041
+        },
+        {
+          "lat": -4.02588,
+          "lng": -79.20121
+        },
+        {
+          "lat": -4.02509,
+          "lng": -79.20115
+        },
+        {
+          "lat": -4.02432,
+          "lng": -79.20074
+        },
+        {
+          "lat": -4.02351,
+          "lng": -79.20074
+        },
+        {
+          "lat": -4.0224,
+          "lng": -79.20129
+        },
+        {
+          "lat": -4.02159,
+          "lng": -79.20197
+        },
+        {
+          "lat": -4.01974,
+          "lng": -79.20269
+        },
+        {
+          "lat": -4.01913,
+          "lng": -79.20282
+        },
+        {
+          "lat": -4.01801,
+          "lng": -79.20265
+        },
+        {
+          "lat": -4.01647,
+          "lng": -79.20278
+        },
+        {
+          "lat": -4.0147,
+          "lng": -79.20269
+        },
+        {
+          "lat": -4.00939,
+          "lng": -79.20367
+        },
+        {
+          "lat": -3.99239,
+          "lng": -79.20566
+        },
+        {
+          "lat": -3.99176,
+          "lng": -79.20563
+        },
+        {
+          "lat": -3.98973,
+          "lng": -79.20452
+        },
+        {
+          "lat": -3.9889,
+          "lng": -79.20354
+        }
+      ],
+      "zamora": [
+        {
+          "lat": -4.02951,
+          "lng": -79.18058
+        },
+        {
+          "lat": -4.02942,
+          "lng": -79.18097
+        },
+        {
+          "lat": -4.02897,
+          "lng": -79.1812
+        },
+        {
+          "lat": -4.02868,
+          "lng": -79.18167
+        },
+        {
+          "lat": -4.02704,
+          "lng": -79.18238
+        },
+        {
+          "lat": -4.02621,
+          "lng": -79.18299
+        },
+        {
+          "lat": -4.02565,
+          "lng": -79.1829
+        },
+        {
+          "lat": -4.02419,
+          "lng": -79.1832
+        },
+        {
+          "lat": -4.02391,
+          "lng": -79.18356
+        },
+        {
+          "lat": -4.02335,
+          "lng": -79.18338
+        },
+        {
+          "lat": -4.02299,
+          "lng": -79.18365
+        },
+        {
+          "lat": -4.02204,
+          "lng": -79.18346
+        },
+        {
+          "lat": -4.02145,
+          "lng": -79.18393
+        },
+        {
+          "lat": -4.02078,
+          "lng": -79.18377
+        },
+        {
+          "lat": -4.01989,
+          "lng": -79.18427
+        },
+        {
+          "lat": -4.01858,
+          "lng": -79.18441
+        },
+        {
+          "lat": -4.01828,
+          "lng": -79.1846
+        },
+        {
+          "lat": -4.01775,
+          "lng": -79.18468
+        },
+        {
+          "lat": -4.01742,
+          "lng": -79.18515
+        },
+        {
+          "lat": -4.01668,
+          "lng": -79.18579
+        },
+        {
+          "lat": -4.0164,
+          "lng": -79.18577
+        },
+        {
+          "lat": -4.0159,
+          "lng": -79.18545
+        },
+        {
+          "lat": -4.01557,
+          "lng": -79.18556
+        },
+        {
+          "lat": -4.01504,
+          "lng": -79.18603
+        },
+        {
+          "lat": -4.01465,
+          "lng": -79.18611
+        },
+        {
+          "lat": -4.01118,
+          "lng": -79.18574
+        },
+        {
+          "lat": -4.01085,
+          "lng": -79.18591
+        },
+        {
+          "lat": -4.01041,
+          "lng": -79.18654
+        },
+        {
+          "lat": -4.00871,
+          "lng": -79.18692
+        },
+        {
+          "lat": -4.00793,
+          "lng": -79.18734
+        },
+        {
+          "lat": -4.00753,
+          "lng": -79.18734
+        },
+        {
+          "lat": -4.00653,
+          "lng": -79.18807
+        },
+        {
+          "lat": -4.00583,
+          "lng": -79.18954
+        },
+        {
+          "lat": -4.00438,
+          "lng": -79.19024
+        },
+        {
+          "lat": -4.00414,
+          "lng": -79.19053
+        },
+        {
+          "lat": -4.00407,
+          "lng": -79.19082
+        },
+        {
+          "lat": -4.00423,
+          "lng": -79.19222
+        },
+        {
+          "lat": -4.00356,
+          "lng": -79.19378
+        },
+        {
+          "lat": -4.00214,
+          "lng": -79.19518
+        },
+        {
+          "lat": -4.00129,
+          "lng": -79.19539
+        },
+        {
+          "lat": -3.99939,
+          "lng": -79.1962
+        },
+        {
+          "lat": -3.9977,
+          "lng": -79.19704
+        },
+        {
+          "lat": -3.99674,
+          "lng": -79.1977
+        },
+        {
+          "lat": -3.99569,
+          "lng": -79.19797
+        },
+        {
+          "lat": -3.9931,
+          "lng": -79.20079
+        },
+        {
+          "lat": -3.99151,
+          "lng": -79.20142
+        },
+        {
+          "lat": -3.98971,
+          "lng": -79.20331
+        },
+        {
+          "lat": -3.9889,
+          "lng": -79.20354
+        },
+        {
+          "lat": -3.98789,
+          "lng": -79.20308
+        },
+        {
+          "lat": -3.98536,
+          "lng": -79.20228
+        },
+        {
+          "lat": -3.98431,
+          "lng": -79.20232
+        },
+        {
+          "lat": -3.9825,
+          "lng": -79.20277
+        },
+        {
+          "lat": -3.98024,
+          "lng": -79.20275
+        },
+        {
+          "lat": -3.97912,
+          "lng": -79.20312
+        },
+        {
+          "lat": -3.9786,
+          "lng": -79.20309
+        },
+        {
+          "lat": -3.97687,
+          "lng": -79.20222
+        },
+        {
+          "lat": -3.97615,
+          "lng": -79.2022
+        },
+        {
+          "lat": -3.97323,
+          "lng": -79.20354
+        },
+        {
+          "lat": -3.97034,
+          "lng": -79.20514
+        },
+        {
+          "lat": -3.96869,
+          "lng": -79.20748
+        },
+        {
+          "lat": -3.96847,
+          "lng": -79.20816
+        },
+        {
+          "lat": -3.96792,
+          "lng": -79.20894
+        },
+        {
+          "lat": -3.96772,
+          "lng": -79.20911
+        },
+        {
+          "lat": -3.96607,
+          "lng": -79.2095
+        },
+        {
+          "lat": -3.96445,
+          "lng": -79.21008
+        },
+        {
+          "lat": -3.96407,
+          "lng": -79.2105
+        },
+        {
+          "lat": -3.96375,
+          "lng": -79.21144
+        },
+        {
+          "lat": -3.96348,
+          "lng": -79.21179
+        },
+        {
+          "lat": -3.96315,
+          "lng": -79.21208
+        },
+        {
+          "lat": -3.96202,
+          "lng": -79.21243
+        },
+        {
+          "lat": -3.96175,
+          "lng": -79.21263
+        },
+        {
+          "lat": -3.96158,
+          "lng": -79.21307
+        },
+        {
+          "lat": -3.9616,
+          "lng": -79.21399
+        },
+        {
+          "lat": -3.96138,
+          "lng": -79.21454
+        },
+        {
+          "lat": -3.96092,
+          "lng": -79.21475
+        },
+        {
+          "lat": -3.96045,
+          "lng": -79.21474
+        },
+        {
+          "lat": -3.95952,
+          "lng": -79.21427
+        },
+        {
+          "lat": -3.95904,
+          "lng": -79.21428
+        },
+        {
+          "lat": -3.95887,
+          "lng": -79.21474
+        },
+        {
+          "lat": -3.95887,
+          "lng": -79.21596
+        },
+        {
+          "lat": -3.95836,
+          "lng": -79.21608
+        },
+        {
+          "lat": -3.95704,
+          "lng": -79.21588
+        },
+        {
+          "lat": -3.95511,
+          "lng": -79.21663
+        },
+        {
+          "lat": -3.95431,
+          "lng": -79.21759
+        },
+        {
+          "lat": -3.95408,
+          "lng": -79.21846
+        },
+        {
+          "lat": -3.95375,
+          "lng": -79.21897
+        },
+        {
+          "lat": -3.95324,
+          "lng": -79.21933
+        },
+        {
+          "lat": -3.95292,
+          "lng": -79.21941
+        },
+        {
+          "lat": -3.95241,
+          "lng": -79.21922
+        },
+        {
+          "lat": -3.95069,
+          "lng": -79.2192
+        },
+        {
+          "lat": -3.94828,
+          "lng": -79.22025
+        },
+        {
+          "lat": -3.94766,
+          "lng": -79.22021
+        },
+        {
+          "lat": -3.94683,
+          "lng": -79.21997
+        },
+        {
+          "lat": -3.9455,
+          "lng": -79.21913
+        },
+        {
+          "lat": -3.94462,
+          "lng": -79.21911
+        },
+        {
+          "lat": -3.94352,
+          "lng": -79.21961
+        },
+        {
+          "lat": -3.9432,
+          "lng": -79.22038
+        },
+        {
+          "lat": -3.94279,
+          "lng": -79.22072
+        },
+        {
+          "lat": -3.94203,
+          "lng": -79.22109
+        },
+        {
+          "lat": -3.94056,
+          "lng": -79.22152
+        },
+        {
+          "lat": -3.94024,
+          "lng": -79.22176
+        },
+        {
+          "lat": -3.93979,
+          "lng": -79.22259
+        },
+        {
+          "lat": -3.93902,
+          "lng": -79.22289
+        },
+        {
+          "lat": -3.93749,
+          "lng": -79.22321
+        },
+        {
+          "lat": -3.93648,
+          "lng": -79.22359
+        },
+        {
+          "lat": -3.93593,
+          "lng": -79.22402
+        },
+        {
+          "lat": -3.93541,
+          "lng": -79.22402
+        },
+        {
+          "lat": -3.93369,
+          "lng": -79.22221
+        },
+        {
+          "lat": -3.93325,
+          "lng": -79.22212
+        },
+        {
+          "lat": -3.93304,
+          "lng": -79.22225
+        },
+        {
+          "lat": -3.93252,
+          "lng": -79.22338
+        },
+        {
+          "lat": -3.93224,
+          "lng": -79.22349
+        },
+        {
+          "lat": -3.93126,
+          "lng": -79.22326
+        },
+        {
+          "lat": -3.93058,
+          "lng": -79.22338
+        },
+        {
+          "lat": -3.92979,
+          "lng": -79.22328
+        },
+        {
+          "lat": -3.92922,
+          "lng": -79.22344
+        },
+        {
+          "lat": -3.92898,
+          "lng": -79.2237
+        },
+        {
+          "lat": -3.92851,
+          "lng": -79.22478
+        },
+        {
+          "lat": -3.92768,
+          "lng": -79.22537
+        },
+        {
+          "lat": -3.92722,
+          "lng": -79.22526
+        },
+        {
+          "lat": -3.92685,
+          "lng": -79.22453
+        },
+        {
+          "lat": -3.92616,
+          "lng": -79.22459
+        },
+        {
+          "lat": -3.92599,
+          "lng": -79.22447
+        },
+        {
+          "lat": -3.92552,
+          "lng": -79.22342
+        },
+        {
+          "lat": -3.92503,
+          "lng": -79.22305
+        },
+        {
+          "lat": -3.92477,
+          "lng": -79.22401
+        },
+        {
+          "lat": -3.92403,
+          "lng": -79.22423
+        },
+        {
+          "lat": -3.92372,
+          "lng": -79.22464
+        },
+        {
+          "lat": -3.92336,
+          "lng": -79.226
+        },
+        {
+          "lat": -3.92302,
+          "lng": -79.22643
+        },
+        {
+          "lat": -3.92226,
+          "lng": -79.22563
+        },
+        {
+          "lat": -3.92165,
+          "lng": -79.22553
+        },
+        {
+          "lat": -3.92088,
+          "lng": -79.22566
+        },
+        {
+          "lat": -3.91982,
+          "lng": -79.22532
+        },
+        {
+          "lat": -3.9194,
+          "lng": -79.22551
+        },
+        {
+          "lat": -3.91926,
+          "lng": -79.22583
+        },
+        {
+          "lat": -3.91896,
+          "lng": -79.22602
+        },
+        {
+          "lat": -3.91805,
+          "lng": -79.22615
+        }
+      ]
+    },
+    "app": {
+      "credit": "Fotos e información: periódico «Todo lo que necesita conocer sobre los afluentes que recorren nuestra ciudad», Taller de Proyectos Urbano Arquitectónicos II, Loja, enero 2026.",
+      "welcomeFacts": [
+        "¿Sabías que los sauces nativos en el Río Malacatos actúan como esponjas gigantes protegiendo a Loja? 🌱💧",
+        "¿Sabías que los ríos Malacatos y Zamora se unen en el norte de Loja y viajan hasta la Amazonía? 🌊",
+        "¿Sabías que una sola botella en el río puede tardar cientos de años en desaparecer? ♻️",
+        "¿Sabías que las truchas solo viven en aguas frías y limpias? 🐟",
+        "¿Sabías que el bosque de Podocarpus guarda el agua que llega a Loja? 🌳"
+      ],
+      "guardianActions": [
+        {
+          "emoji": "🗑️",
+          "text": "Deposita la basura siempre en su lugar (cero plásticos)."
+        },
+        {
+          "emoji": "🌱",
+          "text": "Cuida las plantas y los sauces ribereños."
+        },
+        {
+          "emoji": "🐾",
+          "text": "Respeta a las aves y animales silvestres."
+        },
+        {
+          "emoji": "⚠️",
+          "text": "Aléjate de las orillas durante lluvias torrenciales."
+        }
+      ]
+    },
+    "content": {
+      "sectors": 13,
+      "quizQuestions": 22,
+      "games": 9,
+      "medals": 14
+    }
+  },
+  "stories": {
+    "s01": {
+      "order": 1,
+      "emoji": "🌊",
+      "title": "Lo que el río se llevó",
+      "kind": "Cuento",
+      "summary": "Una historia del periódico del Taller UA II sobre el futuro del río.",
+      "body": "En Loja, la ciudad crecía y crecía. “Debemos encerrar al río entre muros, será lo mejor”, dijeron. Y el río quedó atrapado en paredes de hormigón, sin su cauce natural. Una noche de lluvia, el río decidió hacerse escuchar: “Debo tomar lo que una vez fue mío por naturaleza, lo siento”. El agua salió y llegó a casas y negocios. Entonces las personas entendieron. Las autoridades decidieron devolverle al río su cauce natural y acercarlo de nuevo a la gente. Desde ese día, el río y la ciudad aprendieron a vivir juntos.",
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 3,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 11
+      }
+    },
+    "s02": {
+      "order": 2,
+      "emoji": "⛈️",
+      "title": "El día que el río se cobró la ciudad",
+      "kind": "Historia real",
+      "summary": "Lo que pasó el 10 de marzo de 2025 en el centro de Loja.",
+      "body": "El lunes 10 de marzo de 2025 cayó sobre Loja un aguacero récord: 76,6 litros de agua por metro cuadrado en solo 24 horas. El río Malacatos, que había perdido espacio por las construcciones y estaba lleno de basura, no pudo llevarse tanta agua y se desbordó. Las calles del centro se llenaron de lodo, varios negocios se arruinaron y el puente de la calle Imbabura se derrumbó. Ese día aprendimos que el río necesita espacio, árboles en sus orillas y que nadie tire basura en él.",
+      "scene": {
+        "skyTop": 4288525256,
+        "skyBottom": 4292207340,
+        "mountains": true,
+        "city": true,
+        "willows": 2,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": true,
+        "birds": false,
+        "erosion": 0.0,
+        "waterLevel": 0.6,
+        "seed": 4
+      }
+    },
+    "s03": {
+      "order": 3,
+      "emoji": "💧",
+      "title": "El viaje de una gota",
+      "kind": "Cuento",
+      "summary": "Gotita nace en las montañas y viaja hasta la Amazonía.",
+      "body": "Gotita cayó de una nube sobre el bosque de Podocarpus. Las raíces y el musgo la guardaron unos días, como una esponja. Luego bajó por una quebrada fría hasta el río Malacatos, saludó a las truchas y pasó junto a los sauces de La Tebaida. En el norte de Loja se unió al río Zamora y siguió su viaje, muy lejos, hasta la Amazonía. Gotita aprendió algo importante: todo lo que pasa en la ciudad llega al río.",
+      "scene": {
+        "skyTop": 4291685337,
+        "skyBottom": 4293983220,
+        "mountains": true,
+        "city": false,
+        "willows": 7,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 5
+      }
+    },
+    "s04": {
+      "order": 4,
+      "emoji": "🌳",
+      "title": "¿Por qué los sauces \"lloran\"?",
+      "kind": "Dato curioso",
+      "summary": "Sus ramas cuelgan hacia el agua por una buena razón.",
+      "body": "Los sauces llorones tienen ramas largas y flexibles que cuelgan hacia el agua. Son flexibles para no romperse con el viento ni con las crecidas. Sus raíces forman una red que sujeta la tierra de la orilla. Por eso, plantar sauces es una de las mejores maneras de proteger a la ciudad de la erosión.",
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 5,
+        "bridge": true,
+        "path": true,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 7
+      }
+    },
+    "s05": {
+      "order": 5,
+      "emoji": "🐟",
+      "title": "La trucha exigente",
+      "kind": "Fauna",
+      "summary": "Solo vive donde el agua está fría y limpia.",
+      "body": "La trucha necesita agua fría y con mucho oxígeno. Si el río se calienta o se ensucia con basura y grasas, la trucha se va o enferma. Por eso, ver truchas en un río es una señal de que el agua está sana.",
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": false,
+        "willows": 3,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 11
+      }
+    },
+    "s06": {
+      "order": 6,
+      "emoji": "🐻",
+      "title": "El oso de anteojos",
+      "kind": "Fauna",
+      "summary": "El guardián de los bosques que cuidan el agua.",
+      "body": "El oso de anteojos es el único oso de Sudamérica. Tiene manchas claras alrededor de los ojos que parecen gafas. Vive en los bosques andinos, los mismos que guardan el agua que luego llega a los ríos. Cuidar su hogar es cuidar nuestra agua.",
+      "scene": {
+        "skyTop": 4291685337,
+        "skyBottom": 4293983220,
+        "mountains": true,
+        "city": false,
+        "willows": 7,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 5
+      }
+    },
+    "s07": {
+      "order": 7,
+      "emoji": "🌧️",
+      "title": "Lluvias andinas",
+      "kind": "Ciencia",
+      "summary": "Por qué el río puede crecer en pocas horas.",
+      "body": "En las montañas que rodean Loja puede llover mucho en poco tiempo. Toda esa agua baja por las laderas y llega al río a la vez. Si el cauce está lleno de basura o sedimentos, el agua no cabe y se desborda. Por eso nunca hay que acercarse a la orilla durante lluvias fuertes.",
+      "scene": {
+        "skyTop": 4288525256,
+        "skyBottom": 4292207340,
+        "mountains": true,
+        "city": true,
+        "willows": 2,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": true,
+        "birds": false,
+        "erosion": 0.0,
+        "waterLevel": 0.6,
+        "seed": 4
+      }
+    },
+    "s08": {
+      "order": 8,
+      "emoji": "🏞️",
+      "title": "Podocarpus: fábrica de agua",
+      "kind": "Lugar",
+      "summary": "Un parque nacional que alimenta los ríos de Loja.",
+      "body": "Cerca de Loja está el Parque Nacional Podocarpus. Sus bosques y páramos atrapan la humedad de las nubes y la convierten en pequeñas quebradas. Muchas de esas aguas llegan a la ciudad. Proteger el parque es proteger el agua que tomamos.",
+      "scene": {
+        "skyTop": 4290766075,
+        "skyBottom": 4293588734,
+        "mountains": true,
+        "city": true,
+        "willows": 3,
+        "bridge": false,
+        "path": false,
+        "lake": false,
+        "rain": false,
+        "birds": true,
+        "erosion": 0.0,
+        "waterLevel": 0.0,
+        "seed": 3
+      }
+    }
+  },
+  "gameDecks": {
+    "mitos": {
+      "cards": [
+        {
+          "emoji": "🌳",
+          "text": "La vegetación de la orilla ayuda a proteger el río.",
+          "isTrue": true,
+          "why": "Las raíces sujetan la tierra y frenan la fuerza del agua."
+        },
+        {
+          "emoji": "🙅",
+          "text": "El río no necesita que las personas lo cuiden.",
+          "isTrue": false,
+          "why": "Todo lo que tiramos en la ciudad termina en el río: cuidarlo es tarea de todos."
+        },
+        {
+          "emoji": "🤝",
+          "text": "Todos somos responsables de conservar el río Zamora.",
+          "isTrue": true,
+          "why": "Vecinos, escuelas y autoridades: cada uno puede ayudar."
+        },
+        {
+          "emoji": "🧱",
+          "text": "Encerrar el río entre muros evita todas las inundaciones.",
+          "isTrue": false,
+          "why": "Los muros le quitan espacio al río; con lluvias fuertes el agua sale con más fuerza."
+        },
+        {
+          "emoji": "🌉",
+          "text": "La basura que se atora bajo los puentes puede hacer que el río se desborde.",
+          "isTrue": true,
+          "why": "Forma tapones, como pequeñas represas: el famoso “efecto represa”."
+        },
+        {
+          "emoji": "🐟",
+          "text": "Las truchas pueden vivir felices en agua sucia y caliente.",
+          "isTrue": false,
+          "why": "Las truchas necesitan agua fría, limpia y con mucho oxígeno."
+        },
+        {
+          "emoji": "🔀",
+          "text": "El Malacatos y el Zamora Huayco se unen junto a la Puerta de la Ciudad.",
+          "isTrue": true,
+          "why": "De esa unión nace el río Zamora, que sigue hacia el norte."
+        },
+        {
+          "emoji": "🏙️",
+          "text": "El cemento de las calles absorbe la lluvia igual que la tierra.",
+          "isTrue": false,
+          "why": "El cemento no absorbe agua: la lluvia corre rápido hacia el río."
+        },
+        {
+          "emoji": "🌧️",
+          "text": "Entre marzo y mayo llueve más y el Malacatos puede crecer.",
+          "isTrue": true,
+          "why": "Por eso hay que alejarse de la orilla cuando llueve fuerte."
+        },
+        {
+          "emoji": "🧴",
+          "text": "Si tiro una botella al río, desaparece en unos días.",
+          "isTrue": false,
+          "why": "Un plástico puede tardar cientos de años en desaparecer."
+        },
+        {
+          "emoji": "🦆",
+          "text": "La laguna del Parque Jipiro es refugio de aves.",
+          "isTrue": true,
+          "why": "Por eso no se les da comida chatarra: les hace daño y ensucia el agua."
+        },
+        {
+          "emoji": "🏭",
+          "text": "Todas las aguas sucias de Loja se limpian antes de llegar al río.",
+          "isTrue": false,
+          "why": "Gran parte todavía llega sin tratar; la planta de Sauces Norte no alcanza para todo."
+        },
+        {
+          "emoji": "🌊",
+          "text": "Las aguas del río Zamora llegan hasta la Amazonía.",
+          "isTrue": true,
+          "why": "Forma parte de la gran cuenca del río Amazonas."
+        },
+        {
+          "emoji": "🌵",
+          "text": "Cortar los árboles de la orilla hace que el río sea más limpio.",
+          "isTrue": false,
+          "why": "Sin árboles la orilla se erosiona y llegan más sedimentos y basura al agua."
+        }
+      ]
+    },
+    "recicla": {
+      "items": [
+        {
+          "emoji": "🍌",
+          "name": "Cáscara de guineo",
+          "bin": "organico"
+        },
+        {
+          "emoji": "🍎",
+          "name": "Manzana mordida",
+          "bin": "organico"
+        },
+        {
+          "emoji": "🍂",
+          "name": "Hojas secas",
+          "bin": "organico"
+        },
+        {
+          "emoji": "🥚",
+          "name": "Cáscaras de huevo",
+          "bin": "organico"
+        },
+        {
+          "emoji": "🌽",
+          "name": "Tusa de choclo",
+          "bin": "organico"
+        },
+        {
+          "emoji": "🥤",
+          "name": "Vaso plástico",
+          "bin": "plastico"
+        },
+        {
+          "emoji": "🧴",
+          "name": "Botella de shampoo",
+          "bin": "plastico"
+        },
+        {
+          "emoji": "🛍️",
+          "name": "Funda plástica",
+          "bin": "plastico"
+        },
+        {
+          "emoji": "🥡",
+          "name": "Tarrina plástica",
+          "bin": "plastico"
+        },
+        {
+          "emoji": "📰",
+          "name": "Periódico",
+          "bin": "papel"
+        },
+        {
+          "emoji": "📦",
+          "name": "Caja de cartón",
+          "bin": "papel"
+        },
+        {
+          "emoji": "📄",
+          "name": "Hoja de cuaderno",
+          "bin": "papel"
+        },
+        {
+          "emoji": "✉️",
+          "name": "Sobre de papel",
+          "bin": "papel"
+        },
+        {
+          "emoji": "🍾",
+          "name": "Botella de vidrio",
+          "bin": "vidrio"
+        },
+        {
+          "emoji": "🫙",
+          "name": "Frasco de vidrio",
+          "bin": "vidrio"
+        },
+        {
+          "emoji": "🥛",
+          "name": "Vaso de vidrio",
+          "bin": "vidrio"
+        }
+      ]
+    },
+    "detective": {
+      "clues": [
+        {
+          "spot": "Alcantarilla",
+          "title": "La Alcantarilla Tapada",
+          "tag": "Drenaje urbano",
+          "question": "¿Por qué el agua de lluvia no se fue por la alcantarilla de la calle?",
+          "options": [
+            "Estaba tapada con basura y hojas.",
+            "La alcantarilla estaba dormida.",
+            "El agua prefiere quedarse en la calle."
+          ],
+          "answer": 0,
+          "praise": "¡Exacto! Basura en la calle = alcantarilla tapada.",
+          "tool": "escombros",
+          "x": 0.2,
+          "y": 0.3
+        },
+        {
+          "spot": "Sedimentos",
+          "title": "El Fondo Lleno de Tierra",
+          "tag": "Sedimentación",
+          "question": "¿Qué pasa cuando tierra y piedras se acumulan en el fondo del río?",
+          "options": [
+            "El río se vuelve más profundo.",
+            "El cauce pierde espacio y el agua se desborda más fácil.",
+            "Los peces se comen la tierra."
+          ],
+          "answer": 1,
+          "praise": "¡Bien visto! Menos espacio en el cauce = más desbordes.",
+          "tool": "escombros",
+          "x": 0.22,
+          "y": 0.74
+        },
+        {
+          "spot": "Orilla",
+          "title": "La Orilla Desprotegida",
+          "tag": "Erosión Ribereña",
+          "question": "¿Por qué el caudal del río Malacatos desgajó la tierra en esta curva e inundó el sendero peatonal?",
+          "options": [
+            "Faltan sauces y árboles cuyas raíces tejen el suelo y frenan la fuerza del agua.",
+            "Los peces nadaron demasiado rápido y sus aletazos empujaron el agua afuera.",
+            "El puente de madera era de color oscuro y atrajo más agua de la cordillera."
+          ],
+          "answer": 0,
+          "praise": "¡Deducción brillante! Raíces = Red protectora.",
+          "tool": "sauces",
+          "x": 0.5,
+          "y": 0.52
+        },
+        {
+          "spot": "Desagüe",
+          "title": "El Desagüe Saturado",
+          "tag": "Lluvias andinas",
+          "question": "Llovió muchísimo en las montañas. ¿Por qué el desagüe no alcanzó?",
+          "options": [
+            "Porque el desagüe era nuevo.",
+            "Porque la lluvia era de colores.",
+            "Recibió más agua de la que podía llevar en poco tiempo."
+          ],
+          "answer": 2,
+          "praise": "¡Correcto! Mucha agua de golpe necesita otra salida.",
+          "tool": "canal",
+          "x": 0.8,
+          "y": 0.28
+        },
+        {
+          "spot": "Crecida Alta",
+          "title": "La Gran Crecida",
+          "tag": "Caudal máximo",
+          "question": "¿Qué ayuda a que una crecida no inunde las casas cercanas?",
+          "options": [
+            "Construir casas pegadas al río.",
+            "Dar espacio al río con zonas verdes y canales de alivio.",
+            "Tirar más tierra al cauce."
+          ],
+          "answer": 1,
+          "praise": "¡Eso es! El río también necesita su espacio.",
+          "tool": "canal",
+          "x": 0.78,
+          "y": 0.72
+        }
+      ]
+    },
+    "guardianes": {
+      "cards": [
+        {
+          "emoji": "🌳",
+          "name": "Sauce Llorón",
+          "fact": "Sus raíces sujetan la tierra de las orillas y frenan las crecidas."
+        },
+        {
+          "emoji": "🐦",
+          "name": "Colibrí",
+          "fact": "Visita las flores junto al río para tomar néctar y las poliniza."
+        },
+        {
+          "emoji": "🐟",
+          "name": "Trucha",
+          "fact": "Solo vive en aguas frías, limpias y con mucho oxígeno."
+        },
+        {
+          "emoji": "🐸",
+          "name": "Rana",
+          "fact": "Si hay ranas, ¡el agua está sana! Son muy sensibles a la contaminación."
+        },
+        {
+          "emoji": "🦋",
+          "name": "Mariposa",
+          "fact": "Poliniza las plantas de la ribera mientras busca néctar."
+        },
+        {
+          "emoji": "🌸",
+          "name": "Orquídea",
+          "fact": "Los bosques húmedos de Loja guardan muchísimas especies de orquídeas."
+        },
+        {
+          "emoji": "🦆",
+          "name": "Pato Andino",
+          "fact": "Anida entre las plantas de las orillas tranquilas."
+        },
+        {
+          "emoji": "🐻",
+          "name": "Oso de Anteojos",
+          "fact": "Vive en los bosques andinos que protegen los nacimientos de agua."
+        }
+      ]
+    },
+    "palabras": {
+      "sets": [
+        {
+          "words": [
+            "TEBAIDA",
+            "TALUDES",
+            "MEMORIA",
+            "URBANO",
+            "SAUCE",
+            "LLUVIA"
+          ]
+        },
+        {
+          "words": [
+            "RIBERA",
+            "ALISO",
+            "CAUCE",
+            "PUENTES",
+            "LIMPIEZA",
+            "ZAMORA"
+          ]
+        },
+        {
+          "words": [
+            "AGUA",
+            "SAUCE",
+            "ZAMORA",
+            "TRUCHA",
+            "LLUVIA",
+            "ORILLA"
+          ]
+        }
+      ]
+    },
+    "rescata": {
+      "trash": [
+        "🥤",
+        "🛍️",
+        "🥫",
+        "🧃",
+        "👟",
+        "🍾",
+        "📦"
+      ],
+      "animals": [
+        "🐟",
+        "🦆",
+        "🐸",
+        "🐢"
+      ]
     }
   },
   "sensors": {
@@ -2404,13 +4283,6 @@
         "temperature": 17.06,
         "ph": 7.5
       }
-    }
-  },
-  "meta": {
-    "content": {
-      "credit": "Fotos e información: periódico «Todo lo que necesita conocer sobre los afluentes que recorren nuestra ciudad», Taller de Proyectos Urbano Arquitectónicos II, Loja, enero 2026.",
-      "sectors": 13,
-      "quizQuestions": 22
     }
   }
 }

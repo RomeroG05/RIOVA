@@ -1,88 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Descripción declarativa de una escena ilustrada de río.
-@immutable
-class SceneSpec {
-  const SceneSpec({
-    this.skyTop = const Color(0xFFBFE4FB),
-    this.skyBottom = const Color(0xFFEAF6FE),
-    this.mountains = true,
-    this.city = false,
-    this.willows = 4,
-    this.bridge = false,
-    this.path = false,
-    this.lake = false,
-    this.rain = false,
-    this.birds = true,
-    this.erosion = 0,
-    this.waterLevel = 0,
-    this.seed = 1,
-  });
+import '../../data/models/scene_spec.dart';
 
-  final Color skyTop;
-  final Color skyBottom;
-  final bool mountains;
-  final bool city;
-  final int willows;
-  final bool bridge;
-  final bool path;
-  final bool lake;
-  final bool rain;
-  final bool birds;
-
-  /// 0 = orilla protegida, 1 = orilla erosionada (sin árboles, agua turbia).
-  final double erosion;
-
-  /// 0 = caudal normal, 1 = crecida máxima.
-  final double waterLevel;
-  final int seed;
-
-  SceneSpec copyWith({double? erosion, double? waterLevel, bool? rain}) =>
-      SceneSpec(
-        skyTop: skyTop,
-        skyBottom: skyBottom,
-        mountains: mountains,
-        city: city,
-        willows: willows,
-        bridge: bridge,
-        path: path,
-        lake: lake,
-        rain: rain ?? this.rain,
-        birds: birds,
-        erosion: erosion ?? this.erosion,
-        waterLevel: waterLevel ?? this.waterLevel,
-        seed: seed,
-      );
-
-  // Escenas predefinidas
-  static const valley = SceneSpec(city: true, willows: 3, seed: 3);
-  static const park = SceneSpec(willows: 5, bridge: true, path: true, seed: 7);
-  static const river = SceneSpec(willows: 3, seed: 11, birds: true);
-  static const nature = SceneSpec(
-    willows: 7,
-    seed: 5,
-    skyTop: Color(0xFFCDEBD9),
-    skyBottom: Color(0xFFF0FBF4),
-  );
-  static const jipiro = SceneSpec(
-    lake: true,
-    willows: 4,
-    bridge: true,
-    seed: 9,
-  );
-  static const storm = SceneSpec(
-    rain: true,
-    willows: 2,
-    city: true,
-    waterLevel: 0.6,
-    birds: false,
-    skyTop: Color(0xFF9DB3C8),
-    skyBottom: Color(0xFFD5E2EC),
-    seed: 4,
-  );
-}
+export '../../data/models/scene_spec.dart';
 
 /// Widget de conveniencia que pinta una [SceneSpec].
 class SceneIllustration extends StatelessWidget {
@@ -122,7 +44,7 @@ class ScenePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [spec.skyTop, spec.skyBottom],
+          colors: [Color(spec.skyTop), Color(spec.skyBottom)],
         ).createShader(Offset.zero & size),
     );
     if (!spec.rain) {

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,106 +12,12 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/motion_widgets.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
-
-/// Afirmación del juego "Mitos y Verdades" (inspirado en la sección
-/// "Mitos y verdades del río Zamora" del periódico del Taller UA II).
-@immutable
-class MythCard {
-  const MythCard(this.emoji, this.text, this.isTrue, this.why);
-  final String emoji;
-  final String text;
-  final bool isTrue;
-  final String why;
-}
-
-const mythDeck = <MythCard>[
-  MythCard(
-    '🌳',
-    'La vegetación de la orilla ayuda a proteger el río.',
-    true,
-    'Las raíces sujetan la tierra y frenan la fuerza del agua.',
-  ),
-  MythCard(
-    '🙅',
-    'El río no necesita que las personas lo cuiden.',
-    false,
-    'Todo lo que tiramos en la ciudad termina en el río: cuidarlo es tarea de todos.',
-  ),
-  MythCard(
-    '🤝',
-    'Todos somos responsables de conservar el río Zamora.',
-    true,
-    'Vecinos, escuelas y autoridades: cada uno puede ayudar.',
-  ),
-  MythCard(
-    '🧱',
-    'Encerrar el río entre muros evita todas las inundaciones.',
-    false,
-    'Los muros le quitan espacio al río; con lluvias fuertes el agua sale con más fuerza.',
-  ),
-  MythCard(
-    '🌉',
-    'La basura que se atora bajo los puentes puede hacer que el río se desborde.',
-    true,
-    'Forma tapones, como pequeñas represas: el famoso “efecto represa”.',
-  ),
-  MythCard(
-    '🐟',
-    'Las truchas pueden vivir felices en agua sucia y caliente.',
-    false,
-    'Las truchas necesitan agua fría, limpia y con mucho oxígeno.',
-  ),
-  MythCard(
-    '🔀',
-    'El Malacatos y el Zamora Huayco se unen junto a la Puerta de la Ciudad.',
-    true,
-    'De esa unión nace el río Zamora, que sigue hacia el norte.',
-  ),
-  MythCard(
-    '🏙️',
-    'El cemento de las calles absorbe la lluvia igual que la tierra.',
-    false,
-    'El cemento no absorbe agua: la lluvia corre rápido hacia el río.',
-  ),
-  MythCard(
-    '🌧️',
-    'Entre marzo y mayo llueve más y el Malacatos puede crecer.',
-    true,
-    'Por eso hay que alejarse de la orilla cuando llueve fuerte.',
-  ),
-  MythCard(
-    '🧴',
-    'Si tiro una botella al río, desaparece en unos días.',
-    false,
-    'Un plástico puede tardar cientos de años en desaparecer.',
-  ),
-  MythCard(
-    '🦆',
-    'La laguna del Parque Jipiro es refugio de aves.',
-    true,
-    'Por eso no se les da comida chatarra: les hace daño y ensucia el agua.',
-  ),
-  MythCard(
-    '🏭',
-    'Todas las aguas sucias de Loja se limpian antes de llegar al río.',
-    false,
-    'Gran parte todavía llega sin tratar; la planta de Sauces Norte no alcanza para todo.',
-  ),
-  MythCard(
-    '🌊',
-    'Las aguas del río Zamora llegan hasta la Amazonía.',
-    true,
-    'Forma parte de la gran cuenca del río Amazonas.',
-  ),
-  MythCard(
-    '🌵',
-    'Cortar los árboles de la orilla hace que el río sea más limpio.',
-    false,
-    'Sin árboles la orilla se erosiona y llegan más sedimentos y basura al agua.',
-  ),
-];
+import '../../../viewmodels/content_view_model.dart';
+import '../../../viewmodels/games/myths_view_model.dart';
+import '../../../viewmodels/games/game_session.dart';
+import '../../../data/models/game_decks.dart';
 
 /// Minijuego "Mitos y Verdades": tarjetas que se deslizan con el dedo.
 class MythsGame extends ConsumerStatefulWidget {
@@ -123,12 +29,13 @@ class MythsGame extends ConsumerStatefulWidget {
 
 class _MythsGameState extends ConsumerState<MythsGame>
     with TickerProviderStateMixin {
-  static const _rounds = 10;
-  static const _toWin = 7;
+  static const _rounds = MythsViewModel.rounds;
+  static const _toWin = MythsViewModel.toWin;
 
-  final game = gameById(GameId.mitos);
-  final _rand = math.Random();
+  late final game = ref.read(catalogProvider).gameById(GameId.mitos)!;
+  late final MythsViewModel _vm = ref.read(mythsProvider.notifier);
 
+  // Estado de la animación de arrastre (solo visual).
   late final AnimationController _settle = AnimationController.unbounded(
     vsync: this,
   )..addListener(() => setState(() => _drag = _settleFrom * _settle.value));
@@ -137,16 +44,10 @@ class _MythsGameState extends ConsumerState<MythsGame>
     duration: AppMotion.fast,
   )..addListener(() => setState(() {}));
 
-  bool _started = false;
-  List<MythCard> _deck = [];
-  int _index = 0;
-  int _correct = 0;
-  int _shake = 0;
   Offset _drag = Offset.zero;
   Offset _settleFrom = Offset.zero;
   Offset _flyTo = Offset.zero;
   bool _busy = false;
-  (MythCard, bool)? _last; // tarjeta respondida y si fue correcto
 
   @override
   void dispose() {
@@ -157,14 +58,10 @@ class _MythsGameState extends ConsumerState<MythsGame>
 
   void _start() {
     setState(() {
-      _started = true;
-      _deck = ([...mythDeck]..shuffle(_rand)).take(_rounds).toList();
-      _index = 0;
-      _correct = 0;
-      _last = null;
       _drag = Offset.zero;
       _busy = false;
     });
+    _vm.start();
   }
 
   void _onPanUpdate(DragUpdateDetails d) {
@@ -194,10 +91,9 @@ class _MythsGameState extends ConsumerState<MythsGame>
   }
 
   Future<void> _answer(bool saysTrue, double width) async {
-    if (_busy || _index >= _deck.length) return;
+    final right = _vm.wouldBeRight(saysTrue);
+    if (_busy || right == null) return;
     _busy = true;
-    final card = _deck[_index];
-    final right = saysTrue == card.isTrue;
     right ? HapticFeedback.mediumImpact() : HapticFeedback.heavyImpact();
     _settle.stop();
     _settleFrom = _drag;
@@ -208,31 +104,22 @@ class _MythsGameState extends ConsumerState<MythsGame>
       await _fly.animateTo(1, curve: AppMotion.easeOut);
     }
     if (!mounted) return;
+    _vm.answer(saysTrue);
     setState(() {
-      if (right) _correct++;
-      if (!right) _shake++;
-      _last = (card, right);
-      _index++;
       _drag = Offset.zero;
       _fly.value = 0;
       _busy = false;
     });
-    if (_index >= _deck.length) _finish();
   }
 
-  Future<void> _finish() async {
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    final won = _correct >= _toWin;
+  Future<void> _finish(GameResult r) async {
     final again = await finishGame(
       context,
       ref,
       game: game,
-      won: won,
-      score: _correct,
-      summary: won
-          ? '¡Acertaste $_correct de $_rounds! Ya sabes separar los mitos de las verdades.'
-          : 'Acertaste $_correct de $_rounds. Necesitas $_toWin para ganar.',
+      won: r.won,
+      score: r.score,
+      summary: r.summary,
     );
     if (!mounted) return;
     if (again) {
@@ -249,7 +136,11 @@ class _MythsGameState extends ConsumerState<MythsGame>
 
   @override
   Widget build(BuildContext context) {
-    if (!_started) {
+    ref.listen(mythsProvider.select((s) => s.result), (prev, r) {
+      if (r != null && prev == null) _finish(r);
+    });
+    final s = ref.watch(mythsProvider);
+    if (!s.started) {
       return GameScaffold(
         game: game,
         body: GameIntro(
@@ -264,7 +155,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
       );
     }
     final t = Theme.of(context).textTheme;
-    final done = _index >= _deck.length;
+    final done = s.done;
     return GameScaffold(
       game: game,
       inProgress: !done,
@@ -278,7 +169,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                 child: GameHud(
-                  progress: '${math.min(_index + 1, _rounds)}/$_rounds',
+                  progress: '${math.min(s.index + 1, _rounds)}/$_rounds',
                   progressIcon: Icons.style_outlined,
                 ),
               ),
@@ -288,7 +179,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
                   children: [
                     Expanded(
                       child: Text(
-                        'Aciertos: $_correct',
+                        'Aciertos: ${s.correct}',
                         style: t.titleSmall?.copyWith(
                           color: AppColors.greenDeep,
                         ),
@@ -307,7 +198,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
               ),
               Expanded(
                 child: Shake(
-                  trigger: _shake,
+                  trigger: s.mistakes,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -335,7 +226,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
                         ),
                       ),
                       // Siguiente tarjeta, esperando detrás.
-                      if (_index + 1 < _deck.length)
+                      if (s.next != null)
                         Transform.scale(
                           scale:
                               0.93 +
@@ -347,7 +238,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: _MythFace(
-                              card: _deck[_index + 1],
+                              card: s.next!,
                               width: width,
                               dimmed: true,
                             ),
@@ -364,7 +255,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: _MythFace(
-                                  card: _deck[_index],
+                                  card: s.current!,
                                   width: width,
                                 ),
                               ),
@@ -374,7 +265,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
                       else
                         RioMascot(
                           size: 110,
-                          mood: _correct >= _toWin
+                          mood: s.correct >= _toWin
                               ? MascotMood.cheer
                               : MascotMood.sad,
                         ),
@@ -386,12 +277,12 @@ class _MythsGameState extends ConsumerState<MythsGame>
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: AnimatedSwitcher(
                   duration: AppMotion.of(context, AppMotion.medium),
-                  child: _last == null
+                  child: s.last == null
                       ? const SizedBox(height: 70, key: ValueKey('none'))
                       : _Explanation(
-                          key: ValueKey(_index),
-                          card: _last!.$1,
-                          right: _last!.$2,
+                          key: ValueKey(s.index),
+                          card: s.last!.$1,
+                          right: s.last!.$2,
                         ),
                 ),
               ),

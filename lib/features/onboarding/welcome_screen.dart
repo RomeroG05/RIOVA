@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,15 +11,8 @@ import '../../core/theme/app_motion.dart';
 import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
-import '../../state/explorer_controller.dart';
-
-const _facts = [
-  '¿Sabías que los sauces nativos en el Río Malacatos actúan como esponjas gigantes protegiendo a Loja? 🌱💧',
-  '¿Sabías que los ríos Malacatos y Zamora se unen en el norte de Loja y viajan hasta la Amazonía? 🌊',
-  '¿Sabías que una sola botella en el río puede tardar cientos de años en desaparecer? ♻️',
-  '¿Sabías que las truchas solo viven en aguas frías y limpias? 🐟',
-  '¿Sabías que el bosque de Podocarpus guarda el agua que llega a Loja? 🌳',
-];
+import '../../viewmodels/explorer_view_model.dart';
+import '../../viewmodels/content_view_model.dart';
 
 /// Pantalla "Carga y bienvenida".
 class WelcomeScreen extends ConsumerStatefulWidget {
@@ -54,7 +47,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
   }
 
   void _enter() {
-    final hasProfile = ref.read(explorerProvider).profile != null;
+    final hasProfile = ref.read(explorerStateProvider).profile != null;
     if (hasProfile) {
       ref.read(explorerProvider.notifier).markActiveToday();
       context.go(Routes.home);
@@ -66,7 +59,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final name = ref.watch(explorerProvider.select((s) => s.profile?.name));
+    final name = ref.watch(
+      explorerStateProvider.select((s) => s.profile?.name),
+    );
+    final facts = ref.watch(catalogProvider).welcomeFacts;
     return Scaffold(
       body: DecoratedBox(
         decoration: BoxDecoration(
@@ -115,8 +111,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                       index: 3,
                       child: _FactBubble(
                         text: name == null
-                            ? _facts[_fact]
-                            : '¡Hola de nuevo, $name! ${_facts[_fact]}',
+                            ? facts[_fact % facts.length]
+                            : '¡Hola de nuevo, $name! ${facts[_fact % facts.length]}',
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -135,7 +131,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                               child: Pressable(
                                 semanticLabel: 'Otro dato curioso',
                                 onTap: () => setState(
-                                  () => _fact = (_fact + 1) % _facts.length,
+                                  () => _fact = (_fact + 1) % facts.length,
                                 ),
                                 child: Container(
                                   width: 56,

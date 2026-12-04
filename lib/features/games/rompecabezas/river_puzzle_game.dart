@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,64 +11,12 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../data/content/game_content.dart';
-import '../../../data/content/places_content.dart';
+import '../../../data/models/game.dart';
 import '../../../data/models/place.dart';
 import '../common/game_scaffold.dart';
-
-/// Tablero del rompecabezas deslizante. `cells[pos]` = pieza que ocupa esa
-/// posición; la pieza `n*n-1` es el hueco. Lógica pura, testeable.
-class SlidePuzzle {
-  SlidePuzzle._(this.n, this.cells);
-
-  final int n;
-  final List<int> cells;
-
-  int get blank => n * n - 1;
-  int get blankPos => cells.indexOf(blank);
-  bool get isSolved {
-    for (var i = 0; i < cells.length; i++) {
-      if (cells[i] != i) return false;
-    }
-    return true;
-  }
-
-  /// Mezcla con movimientos válidos desde el estado resuelto: siempre tiene
-  /// solución (una permutación al azar podría no tenerla).
-  factory SlidePuzzle.shuffled(int n, math.Random rnd, {int moves = 150}) {
-    final p = SlidePuzzle._(n, List.generate(n * n, (i) => i));
-    var last = -1;
-    for (var k = 0; k < moves || p.isSolved; k++) {
-      final options = p.movable().where((pos) => pos != last).toList();
-      final pick = options[rnd.nextInt(options.length)];
-      last = p.blankPos;
-      p.move(pick);
-    }
-    return p;
-  }
-
-  /// Posiciones vecinas del hueco (las piezas que se pueden mover).
-  List<int> movable() {
-    final b = blankPos, r = b ~/ n, c = b % n;
-    return [
-      if (r > 0) b - n,
-      if (r < n - 1) b + n,
-      if (c > 0) b - 1,
-      if (c < n - 1) b + 1,
-    ];
-  }
-
-  /// Mueve la pieza de [pos] al hueco si es vecina. Devuelve si se movió.
-  bool move(int pos) {
-    if (!movable().contains(pos)) return false;
-    final b = blankPos;
-    cells[b] = cells[pos];
-    cells[pos] = blank;
-    return true;
-  }
-
-  int positionOf(int tile) => cells.indexOf(tile);
-}
+import '../../../viewmodels/content_view_model.dart';
+import '../../../viewmodels/games/puzzle_view_model.dart';
+import '../../../viewmodels/games/game_session.dart';
 
 /// Minijuego "Rompecabezas del Río": fotos reales de los sectores.
 class RiverPuzzleGame extends ConsumerStatefulWidget {
@@ -80,77 +27,36 @@ class RiverPuzzleGame extends ConsumerStatefulWidget {
 }
 
 class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
-  static const _n = 3;
+  static const _n = PuzzleViewModel.size;
 
-  final game = gameById(GameId.rompecabezas);
-  final _rand = math.Random();
+  late final game = ref.read(catalogProvider).gameById(GameId.rompecabezas)!;
+  late final PuzzleViewModel _vm = ref.read(puzzleProvider.notifier);
 
-  bool _started = false;
-  bool _solved = false;
+  /// "Ver foto" presionado (estado visual efímero).
   bool _peek = false;
-  late SlidePuzzle _puzzle;
-  late Place _place;
-  late PlacePhoto _photo;
-  int _moves = 0;
-  int _seconds = 0;
-  Timer? _timer;
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _start() {
-    final options = [
-      for (final p in places)
-        for (final ph in p.photos)
-          if (!ph.drawing) (p, ph),
-    ];
-    final (place, photo) = options[_rand.nextInt(options.length)];
-    setState(() {
-      _started = true;
-      _solved = false;
-      _peek = false;
-      _place = place;
-      _photo = photo;
-      _puzzle = SlidePuzzle.shuffled(_n, _rand);
-      _moves = 0;
-      _seconds = 0;
-    });
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_solved) setState(() => _seconds++);
-    });
-  }
 
   void _tap(int pos) {
-    if (_solved) return;
-    if (_puzzle.move(pos)) {
-      HapticFeedback.selectionClick();
-      setState(() => _moves++);
-      if (_puzzle.isSolved) _win();
-    }
+    if (_vm.tap(pos)) HapticFeedback.selectionClick();
   }
 
-  Future<void> _win() async {
-    _timer?.cancel();
-    HapticFeedback.mediumImpact();
-    setState(() => _solved = true);
-    await Future<void>.delayed(const Duration(milliseconds: 1600));
-    if (!mounted) return;
+  void _onChange(PuzzleState? prev, PuzzleState next) {
+    if (next.solved && prev?.solved != true) HapticFeedback.mediumImpact();
+    if (next.result != null && prev?.result == null) _finish(next.result!);
+  }
+
+  Future<void> _finish(GameResult r) async {
     final again = await finishGame(
       context,
       ref,
       game: game,
-      won: true,
-      score: math.max(10, 400 - _moves * 2 - _seconds),
-      summary:
-          'Armaste la foto de ${_place.shortName} en $_moves movimientos. ${_place.fact}',
+      won: r.won,
+      score: r.score,
+      summary: r.summary,
     );
     if (!mounted) return;
     if (again) {
-      _start();
+      setState(() => _peek = false);
+      _vm.start();
     } else {
       context.pop();
     }
@@ -158,12 +64,14 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_started) {
+    ref.listen(puzzleProvider, _onChange);
+    final s = ref.watch(puzzleProvider);
+    if (!s.started) {
       return GameScaffold(
         game: game,
         body: GameIntro(
           game: game,
-          onStart: _start,
+          onStart: _vm.start,
           instructions: const [
             'Una foto real de un sector de Loja se rompió en 9 piezas.',
             'Toca una pieza junto al espacio vacío para deslizarla.',
@@ -172,17 +80,19 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
         ),
       );
     }
+    final puzzle = s.puzzle!, place = s.place!, photo = s.photo!;
+    final solved = s.solved;
     final t = Theme.of(context).textTheme;
     return GameScaffold(
       game: game,
-      inProgress: !_solved,
+      inProgress: !solved,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           GameHud(
-            seconds: _seconds,
+            seconds: s.seconds,
             countdown: false,
-            progress: '$_moves mov.',
+            progress: '${s.moves} mov.',
             progressIcon: Icons.touch_app_outlined,
           ),
           const SizedBox(height: 12),
@@ -194,9 +104,9 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
                   children: [
                     Text('¿Qué lugar es?', style: t.titleMedium),
                     Text(
-                      _solved
-                          ? '${_place.code} • ${_place.name}'
-                          : 'Pista: ${_place.zone.label} • río ${_place.river.shortLabel}',
+                      solved
+                          ? '${place.code} • ${place.name}'
+                          : 'Pista: ${place.zone.label} • río ${place.river.shortLabel}',
                       style: t.bodySmall,
                     ),
                   ],
@@ -228,16 +138,23 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
                     child: Stack(
                       children: [
                         for (var id = 0; id < _n * _n; id++)
-                          if (id != _puzzle.blank || _solved)
-                            _tilePositioned(id, tile, size),
+                          if (id != puzzle.blank || solved)
+                            _tilePositioned(
+                              puzzle,
+                              photo,
+                              solved,
+                              id,
+                              tile,
+                              size,
+                            ),
                         // Pista: la foto completa encima mientras se mantiene presionado.
                         IgnorePointer(
                           child: AnimatedOpacity(
-                            opacity: _peek || _solved ? 1 : 0,
+                            opacity: _peek || solved ? 1 : 0,
                             duration: AppMotion.of(context, AppMotion.medium),
                             curve: AppMotion.easeOut,
                             child: Image.asset(
-                              _photo.asset,
+                              photo.asset,
                               fit: BoxFit.cover,
                               width: size,
                               height: size,
@@ -254,13 +171,13 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
           const SizedBox(height: 14),
           AnimatedSwitcher(
             duration: AppMotion.of(context, AppMotion.medium),
-            child: _solved
+            child: solved
                 ? EntranceFade(
                     key: const ValueKey('done'),
                     child: AppCard(
                       color: AppColors.mintSoft,
                       child: Text(
-                        '¡Lo armaste! ${_photo.caption}.',
+                        '¡Lo armaste! ${photo.caption}.',
                         style: t.bodyMedium?.copyWith(color: AppColors.ink),
                       ),
                     ),
@@ -270,7 +187,10 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
                     label: 'Otra foto',
                     tone: ChunkyTone.soft,
                     leading: Icons.shuffle_rounded,
-                    onPressed: _start,
+                    onPressed: () {
+                      setState(() => _peek = false);
+                      _vm.start();
+                    },
                   ),
           ),
         ],
@@ -278,8 +198,15 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
     );
   }
 
-  Widget _tilePositioned(int id, double tile, double size) {
-    final pos = _puzzle.positionOf(id);
+  Widget _tilePositioned(
+    SlidePuzzle puzzle,
+    PlacePhoto photo,
+    bool solved,
+    int id,
+    double tile,
+    double size,
+  ) {
+    final pos = puzzle.positionOf(id);
     final r = pos ~/ _n, c = pos % _n;
     final hr = id ~/ _n, hc = id % _n; // parte de la foto que le toca
     return AnimatedPositioned(
@@ -295,9 +222,9 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
         scale: 0.96,
         onTap: () => _tap(pos),
         child: Padding(
-          padding: EdgeInsets.all(_solved ? 0 : 1.5),
+          padding: EdgeInsets.all(solved ? 0 : 1.5),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(_solved ? 0 : 8),
+            borderRadius: BorderRadius.circular(solved ? 0 : 8),
             child: OverflowBox(
               maxWidth: size,
               maxHeight: size,
@@ -306,7 +233,7 @@ class _RiverPuzzleGameState extends ConsumerState<RiverPuzzleGame> {
                 -1 + 2 * hr / (_n - 1),
               ),
               child: Image.asset(
-                _photo.asset,
+                photo.asset,
                 fit: BoxFit.cover,
                 width: size,
                 height: size,

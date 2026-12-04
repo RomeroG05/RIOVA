@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,127 +12,13 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../data/content/game_content.dart';
+import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
-
-enum _Tool {
-  sauces('Plantar Sauces Ribereños', Icons.spa_outlined),
-  escombros('Retirar Escombros', Icons.delete_sweep_outlined),
-  canal('Canal de Alivio', Icons.call_split_rounded);
-
-  const _Tool(this.label, this.icon);
-  final String label;
-  final IconData icon;
-}
-
-class _Clue {
-  const _Clue({
-    required this.spot,
-    required this.title,
-    required this.tag,
-    required this.question,
-    required this.options,
-    required this.answer,
-    required this.praise,
-    required this.tool,
-    required this.at,
-  });
-
-  final String spot;
-  final String title;
-  final String tag;
-  final String question;
-  final List<String> options;
-  final int answer;
-  final String praise;
-  final _Tool tool;
-
-  /// Posición del punto en la escena (fracciones 0–1).
-  final Offset at;
-}
-
-const _clues = [
-  _Clue(
-    spot: 'Alcantarilla',
-    title: 'La Alcantarilla Tapada',
-    tag: 'Drenaje urbano',
-    question:
-        '¿Por qué el agua de lluvia no se fue por la alcantarilla de la calle?',
-    options: [
-      'Estaba tapada con basura y hojas.',
-      'La alcantarilla estaba dormida.',
-      'El agua prefiere quedarse en la calle.',
-    ],
-    answer: 0,
-    praise: '¡Exacto! Basura en la calle = alcantarilla tapada.',
-    tool: _Tool.escombros,
-    at: Offset(0.2, 0.3),
-  ),
-  _Clue(
-    spot: 'Sedimentos',
-    title: 'El Fondo Lleno de Tierra',
-    tag: 'Sedimentación',
-    question:
-        '¿Qué pasa cuando tierra y piedras se acumulan en el fondo del río?',
-    options: [
-      'El río se vuelve más profundo.',
-      'El cauce pierde espacio y el agua se desborda más fácil.',
-      'Los peces se comen la tierra.',
-    ],
-    answer: 1,
-    praise: '¡Bien visto! Menos espacio en el cauce = más desbordes.',
-    tool: _Tool.escombros,
-    at: Offset(0.22, 0.74),
-  ),
-  _Clue(
-    spot: 'Orilla',
-    title: 'La Orilla Desprotegida',
-    tag: 'Erosión Ribereña',
-    question: '¿Por qué el caudal del río Malacatos desgajó la tierra en esta curva e inundó el sendero peatonal?',
-    options: [
-      'Faltan sauces y árboles cuyas raíces tejen el suelo y frenan la fuerza del agua.',
-      'Los peces nadaron demasiado rápido y sus aletazos empujaron el agua afuera.',
-      'El puente de madera era de color oscuro y atrajo más agua de la cordillera.',
-    ],
-    answer: 0,
-    praise: '¡Deducción brillante! Raíces = Red protectora.',
-    tool: _Tool.sauces,
-    at: Offset(0.5, 0.52),
-  ),
-  _Clue(
-    spot: 'Desagüe',
-    title: 'El Desagüe Saturado',
-    tag: 'Lluvias andinas',
-    question:
-        'Llovió muchísimo en las montañas. ¿Por qué el desagüe no alcanzó?',
-    options: [
-      'Porque el desagüe era nuevo.',
-      'Porque la lluvia era de colores.',
-      'Recibió más agua de la que podía llevar en poco tiempo.',
-    ],
-    answer: 2,
-    praise: '¡Correcto! Mucha agua de golpe necesita otra salida.',
-    tool: _Tool.canal,
-    at: Offset(0.8, 0.28),
-  ),
-  _Clue(
-    spot: 'Crecida Alta',
-    title: 'La Gran Crecida',
-    tag: 'Caudal máximo',
-    question: '¿Qué ayuda a que una crecida no inunde las casas cercanas?',
-    options: [
-      'Construir casas pegadas al río.',
-      'Dar espacio al río con zonas verdes y canales de alivio.',
-      'Tirar más tierra al cauce.',
-    ],
-    answer: 1,
-    praise: '¡Eso es! El río también necesita su espacio.',
-    tool: _Tool.canal,
-    at: Offset(0.78, 0.72),
-  ),
-];
-
-enum _Phase { intro, playing, over }
+import '../../../viewmodels/content_view_model.dart';
+import '../../../viewmodels/games/detective_view_model.dart';
+import '../../../viewmodels/games/game_session.dart';
+import '../../../data/models/game_decks.dart';
+import '../../../core/presentation/content_style.dart';
 
 /// Minijuego "Detective de Inundaciones".
 class FloodDetectiveGame extends ConsumerStatefulWidget {
@@ -143,63 +29,12 @@ class FloodDetectiveGame extends ConsumerStatefulWidget {
 }
 
 class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
-  static const _totalSeconds = 180;
-  final game = gameById(GameId.detective);
+  late final game = ref.read(catalogProvider).gameById(GameId.detective)!;
+  late final DetectiveViewModel _vm = ref.read(detectiveProvider.notifier);
   final _panelKey = GlobalKey();
 
-  _Phase _phase = _Phase.intro;
-  Timer? _timer;
-  bool _paused = false;
-  int _seconds = _totalSeconds;
-  int _lives = 3;
-  int _lupas = 2;
-  int _mistakes = 0;
-  int _shake = 0;
-  int _current = 0;
-  final _solved = <int>{};
-  final _eliminated = <int>{};
-  int? _wrongOption;
-  bool _answered = false;
-  _Tool? _wrongTool;
-
-  _Clue get _clue => _clues[_current];
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _start() {
-    setState(() {
-      _phase = _Phase.playing;
-      _seconds = _totalSeconds;
-      _lives = 3;
-      _lupas = 2;
-      _mistakes = 0;
-      _solved.clear();
-      _paused = false;
-      _openClue(0);
-    });
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_paused || _phase != _Phase.playing) return;
-      setState(() => _seconds--);
-      if (_seconds <= 0) _end(false);
-    });
-  }
-
-  void _openClue(int i) {
-    _current = i;
-    _eliminated.clear();
-    _wrongOption = null;
-    _wrongTool = null;
-    _answered = false;
-  }
-
   void _selectSpot(int i) {
-    if (_solved.contains(i)) return;
-    setState(() => _openClue(i));
+    if (!_vm.selectSpot(i)) return;
     final ctx = _panelKey.currentContext;
     if (ctx != null) {
       Scrollable.ensureVisible(
@@ -210,90 +45,27 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
     }
   }
 
-  void _mistake() {
-    HapticFeedback.heavyImpact();
-    _lives--;
-    _mistakes++;
-    _shake++;
-    if (_lives <= 0) {
-      // Deja ver la sacudida antes de cerrar.
-      Future.delayed(const Duration(milliseconds: 450), () => _end(false));
-    }
-  }
-
-  void _answer(int i) {
-    if (_answered || _eliminated.contains(i) || _phase != _Phase.playing) {
-      return;
-    }
-    setState(() {
-      if (i == _clue.answer) {
-        HapticFeedback.mediumImpact();
-        _answered = true;
-        _wrongOption = null;
-      } else {
-        _wrongOption = i;
-        _eliminated.add(i);
-        _mistake();
-      }
-    });
+  void _feedback(bool? right) {
+    if (right == null) return;
+    right ? HapticFeedback.mediumImpact() : HapticFeedback.heavyImpact();
   }
 
   void _useLupa() {
-    if (_lupas == 0 || _answered) return;
-    final candidates = [
-      for (var i = 0; i < _clue.options.length; i++)
-        if (i != _clue.answer && !_eliminated.contains(i)) i,
-    ];
-    if (candidates.isEmpty) return;
-    HapticFeedback.selectionClick();
-    setState(() {
-      _lupas--;
-      _eliminated.add(candidates.first);
-    });
+    if (_vm.useLupa()) HapticFeedback.selectionClick();
   }
 
-  void _pickTool(_Tool tool) {
-    if (!_answered || _phase != _Phase.playing) return;
-    if (tool != _clue.tool) {
-      setState(() {
-        _wrongTool = tool;
-        _mistake();
-      });
-      return;
-    }
-    HapticFeedback.mediumImpact();
-    setState(() => _solved.add(_current));
-    if (_solved.length == _clues.length) {
-      Future.delayed(const Duration(milliseconds: 500), () => _end(true));
-      return;
-    }
-    Future.delayed(const Duration(milliseconds: 650), () {
-      if (!mounted) return;
-      final next = List.generate(
-        _clues.length,
-        (i) => i,
-      ).firstWhere((i) => !_solved.contains(i));
-      setState(() => _openClue(next));
-    });
-  }
-
-  Future<void> _end(bool won) async {
-    if (_phase == _Phase.over || !mounted) return;
-    _timer?.cancel();
-    setState(() => _phase = _Phase.over);
+  Future<void> _finish(GameResult r) async {
     final again = await finishGame(
       context,
       ref,
       game: game,
-      won: won,
-      score: _solved.length * 100 + _lives * 50 + _seconds,
-      summary: won
-          ? 'Resolviste el Caso Malacatos con $_lives ${_lives == 1 ? 'vida' : 'vidas'} y ${_seconds}s de sobra.'
-          : 'Encontraste ${_solved.length} de ${_clues.length} causas. ¡Los detectives nunca se rinden!',
+      won: r.won,
+      score: r.score,
+      summary: r.summary,
     );
     if (!mounted) return;
     if (again) {
-      _start();
+      _vm.start();
     } else {
       context.pop();
     }
@@ -301,13 +73,17 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
 
   @override
   Widget build(BuildContext context) {
-    if (_phase == _Phase.intro) {
+    ref.listen(detectiveProvider.select((s) => s.result), (prev, r) {
+      if (r != null && prev == null) _finish(r);
+    });
+    final s = ref.watch(detectiveProvider);
+    if (s.phase == DetectivePhase.intro) {
       return GameScaffold(
         game: game,
         body: GameIntro(
           game: game,
           accessory: MascotAccessory.magnifier,
-          onStart: _start,
+          onStart: _vm.start,
           instructions: const [
             'El río Malacatos se desbordó. Investiga las 5 zonas críticas de la escena.',
             'En cada pista responde la pregunta y elige la herramienta de mitigación correcta.',
@@ -318,27 +94,24 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
     }
 
     final t = Theme.of(context).textTheme;
-    final resolved = _solved.length / _clues.length;
-    final waterLevel = (0.7 - resolved * 0.7 + _mistakes * 0.08).clamp(
-      0.0,
-      1.0,
-    );
+    final resolved = s.resolved;
+    final waterLevel = s.waterLevel;
 
     return GameScaffold(
       game: game,
-      inProgress: _phase == _Phase.playing,
-      onPauseChanged: (p) => setState(() => _paused = p),
+      inProgress: s.playing,
+      onPauseChanged: _vm.setPaused,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Shake(
-            trigger: _shake,
+            trigger: s.mistakes,
             child: GameHud(
-              paused: _paused,
-              onPause: () => setState(() => _paused = !_paused),
-              seconds: _seconds,
-              lives: _lives,
-              progress: '${_solved.length}/${_clues.length} Pistas',
+              paused: s.paused,
+              onPause: _vm.togglePause,
+              seconds: s.seconds,
+              lives: s.lives,
+              progress: '${s.solved.length}/${s.clues.length} Pistas',
             ),
           ),
           const SizedBox(height: 10),
@@ -383,8 +156,9 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
           ),
           const SizedBox(height: 12),
           _Scene(
-            solved: _solved,
-            current: _current,
+            clues: s.clues,
+            solved: s.solved,
+            current: s.current,
             waterLevel: waterLevel,
             onSelect: _selectSpot,
           ),
@@ -404,28 +178,28 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
               ),
             ),
             child: _CluePanel(
-              key: ValueKey(_current),
-              index: _current,
-              clue: _clue,
-              eliminated: _eliminated,
-              wrongOption: _wrongOption,
-              answered: _answered,
-              lupas: _lupas,
-              onAnswer: _answer,
+              key: ValueKey(s.current),
+              index: s.current,
+              clue: s.clue,
+              eliminated: s.eliminated,
+              wrongOption: s.wrongOption,
+              answered: s.answered,
+              lupas: s.lupas,
+              onAnswer: (i) => _feedback(_vm.answer(i)),
               onLupa: _useLupa,
             ),
           ),
           const SizedBox(height: 16),
           AnimatedOpacity(
             duration: AppMotion.of(context, AppMotion.medium),
-            opacity: _answered ? 1 : 0.45,
+            opacity: s.answered ? 1 : 0.45,
             child: IgnorePointer(
-              ignoring: !_answered,
+              ignoring: !s.answered,
               child: _ToolsPanel(
-                solved: _solved.contains(_current),
-                correct: _clue.tool,
-                wrong: _wrongTool,
-                onPick: _pickTool,
+                solved: s.solved.contains(s.current),
+                correct: s.clue.tool,
+                wrong: s.wrongTool,
+                onPick: (tool) => _feedback(_vm.pickTool(tool)),
               ),
             ),
           ),
@@ -437,12 +211,14 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
 
 class _Scene extends StatelessWidget {
   const _Scene({
+    required this.clues,
     required this.solved,
     required this.current,
     required this.waterLevel,
     required this.onSelect,
   });
 
+  final List<DetectiveClue> clues;
   final Set<int> solved;
   final int current;
   final double waterLevel;
@@ -531,10 +307,10 @@ class _Scene extends StatelessWidget {
                         ),
                       ),
                     ),
-                    for (final (i, clue) in _clues.indexed)
+                    for (final (i, clue) in clues.indexed)
                       Positioned(
-                        left: clue.at.dx * c.maxWidth - 60,
-                        top: clue.at.dy * c.maxHeight - 24,
+                        left: clue.x * c.maxWidth - 60,
+                        top: clue.y * c.maxHeight - 24,
                         width: 120,
                         child: _Hotspot(
                           label: clue.spot,
@@ -639,7 +415,7 @@ class _CluePanel extends StatelessWidget {
   });
 
   final int index;
-  final _Clue clue;
+  final DetectiveClue clue;
   final Set<int> eliminated;
   final int? wrongOption;
   final bool answered;
@@ -870,9 +646,9 @@ class _ToolsPanel extends StatelessWidget {
   });
 
   final bool solved;
-  final _Tool correct;
-  final _Tool? wrong;
-  final ValueChanged<_Tool> onPick;
+  final ClueTool correct;
+  final ClueTool? wrong;
+  final ValueChanged<ClueTool> onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -907,7 +683,7 @@ class _ToolsPanel extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              for (final tool in _Tool.values) ...[
+              for (final tool in ClueTool.values) ...[
                 Expanded(
                   child: Pressable(
                     onTap: () => onPick(tool),
@@ -959,7 +735,7 @@ class _ToolsPanel extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (tool != _Tool.values.last) const SizedBox(width: 8),
+                if (tool != ClueTool.values.last) const SizedBox(width: 8),
               ],
             ],
           ),

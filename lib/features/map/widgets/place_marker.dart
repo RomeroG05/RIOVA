@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../data/models/place.dart';
-import '../../../state/sensor_network.dart';
+import '../../../data/models/river_reading.dart';
 
 enum PlaceState { visited, available }
 

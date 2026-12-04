@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,9 +10,10 @@ import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../state/explorer_controller.dart';
-import '../../state/settings_controller.dart';
-import '../../state/tts_service.dart';
+import '../../data/models/app_settings.dart';
+import '../../viewmodels/explorer_view_model.dart';
+import '../../viewmodels/settings_view_model.dart';
+import '../../viewmodels/tts_view_model.dart';
 
 /// "Ajustes": tema, tamaño de letra, movimiento, voz y opciones de la
 /// aventura. Se guardan solo en este teléfono.
@@ -45,20 +46,20 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: 'Elige cómo se ve RÍOVA.',
           ),
           const SizedBox(height: 12),
-          _ChoiceRow<ThemeMode>(
+          _ChoiceRow<AppThemeMode>(
             value: s.themeMode,
             onChanged: ctrl.setThemeMode,
             options: const [
-              (ThemeMode.light, 'Claro', Icons.light_mode_rounded),
-              (ThemeMode.dark, 'Oscuro', Icons.dark_mode_rounded),
-              (ThemeMode.system, 'Sistema', Icons.phone_android_rounded),
+              (AppThemeMode.light, 'Claro', Icons.light_mode_rounded),
+              (AppThemeMode.dark, 'Oscuro', Icons.dark_mode_rounded),
+              (AppThemeMode.system, 'Sistema', Icons.phone_android_rounded),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            s.themeMode == ThemeMode.system
+            s.themeMode == AppThemeMode.system
                 ? 'Sigue el modo claro u oscuro de tu teléfono.'
-                : s.themeMode == ThemeMode.dark
+                : s.themeMode == AppThemeMode.dark
                 ? 'Colores suaves para la noche.'
                 : 'Colores brillantes del río de día.',
             style: t.bodySmall,
@@ -420,19 +421,14 @@ class _VoiceTestButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tts = ref.watch(ttsProvider);
-    return ValueListenableBuilder<String?>(
-      valueListenable: tts.speaking,
-      builder: (context, speaking, _) {
-        final playing = speaking == 'ajustes.voz';
-        return TextButton.icon(
-          onPressed: () => tts.toggle('ajustes.voz', text),
-          icon: Icon(
-            playing ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
-          ),
-          label: Text(playing ? 'Detener' : 'Probar la voz'),
-        );
-      },
+    final playing = ref.watch(ttsProvider) == 'ajustes.voz';
+    return TextButton.icon(
+      onPressed: () =>
+          ref.read(ttsProvider.notifier).toggle('ajustes.voz', text),
+      icon: Icon(
+        playing ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
+      ),
+      label: Text(playing ? 'Detener' : 'Probar la voz'),
     );
   }
 }

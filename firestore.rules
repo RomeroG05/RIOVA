@@ -2,9 +2,11 @@ rules_version = '2';
 
 // Reglas de seguridad de RÍOVA (Cloud Firestore, proyecto appriova).
 //
-// * Contenido (sectores, preguntas, juegos, sensores): todos pueden leerlo;
-//   solo se edita desde la consola de Firebase (que no pasa por estas reglas)
-//   o con tool/seed_firestore.py usando una cuenta del proyecto.
+// * Contenido (sectores, preguntas, juegos, medallas, misiones, tienda,
+//   niveles, economía, biblioteca, mazos de los minijuegos y sensores):
+//   todos pueden leerlo; solo se edita desde la consola de Firebase (que no
+//   pasa por estas reglas) o con tool/seed_firestore.py usando una cuenta
+//   del proyecto.
 // * users/{uid}: cada teléfono (sesión anónima) solo ve y edita lo suyo.
 // * sectorStats / gameStats: contadores anónimos; solo se pueden sumar de a 1.
 service cloud.firestore {
@@ -38,24 +40,49 @@ service cloud.firestore {
     match /medals/{id}    { allow read: if true; allow write: if false; }
     match /missions/{id}  { allow read: if true; allow write: if false; }
     match /meta/{id}      { allow read: if true; allow write: if false; }
+    match /hats/{id}      { allow read: if true; allow write: if false; }
+    match /banners/{id}   { allow read: if true; allow write: if false; }
+    match /levels/{id}    { allow read: if true; allow write: if false; }
+    match /config/{id}    { allow read: if true; allow write: if false; }
+    match /stories/{id}   { allow read: if true; allow write: if false; }
+    match /gameDecks/{id} { allow read: if true; allow write: if false; }
 
     // Sensores: la app solo lee. Un sensor IoT real debe escribir con una
     // cuenta de servicio (Admin SDK), que no pasa por estas reglas.
     match /sensors/{id}   { allow read: if true; allow write: if false; }
 
     // ───── Datos de cada explorador ─────
+
+    // Forma básica del documento del explorador.
+    function validExplorer(data) {
+      return data.keys().hasOnly([
+               'profile', 'progress', 'level', 'levelTitle', 'visitedCount',
+               'updatedAt', 'platform'])
+        && (data.profile == null || data.profile.name.size() <= 30)
+        && data.progress is map
+        && data.progress.get('gotitas', 0) is int
+        && data.progress.get('spent', 0) is int
+        && data.progress.get('gotitas', 0) >= 0
+        && data.progress.get('spent', 0) >= 0
+        && data.progress.get('spent', 0) <= data.progress.get('gotitas', 0);
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly([
-             'profile', 'progress', 'level', 'levelTitle', 'visitedCount',
-             'updatedAt', 'platform'])
-        && (request.resource.data.profile == null
-            || request.resource.data.profile.name.size() <= 30);
+      allow create: if isOwner(uid) && validExplorer(request.resource.data);
+      // Las gotitas ganadas y las gastadas nunca bajan (comprar en la tienda
+      // no quita nivel; para empezar de cero se borra el documento).
+      allow update: if isOwner(uid)
+        && validExplorer(request.resource.data)
+        && request.resource.data.progress.get('gotitas', 0)
+           >= resource.data.progress.get('gotitas', 0)
+        && request.resource.data.progress.get('spent', 0)
+           >= resource.data.progress.get('spent', 0);
 
       match /visits/{placeId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['placeId', 'code', 'name', 'at'])
           && exists(/databases/$(database)/documents/sectors/$(placeId));
       }
 

@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/content/game_content.dart';
+import '../../data/models/game.dart';
 import '../../features/games/game_host.dart';
 import '../../features/games/games_hub_screen.dart';
 import '../../features/home/home_screen.dart';
@@ -17,7 +17,7 @@ import '../../features/profile/profile_screen.dart';
 import '../../features/qr/qr_codes_screen.dart';
 import '../../features/qr/scan_qr_screen.dart';
 import '../../features/shell/main_shell.dart';
-import '../../state/explorer_controller.dart';
+import '../../viewmodels/explorer_view_model.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -43,10 +43,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   // Puente Riverpod → go_router: el redirect se reevalúa cuando aparece o
   // desaparece el perfil (crear explorador / reiniciar aventura).
   final hasProfile = ValueNotifier<bool>(
-    ref.read(explorerProvider).profile != null,
+    ref.read(explorerStateProvider).profile != null,
   );
   ref.listen(
-    explorerProvider.select((s) => s.profile != null),
+    explorerStateProvider.select((s) => s.profile != null),
     (_, next) => hasProfile.value = next,
   );
 

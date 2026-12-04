@@ -10,7 +10,8 @@ plugins {
 android {
     namespace = "com.riova.riova"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // NDK instalado en el equipo (Flutter 3.50 pide 28.2, que no está).
+    ndkVersion = "30.0.16248370"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
