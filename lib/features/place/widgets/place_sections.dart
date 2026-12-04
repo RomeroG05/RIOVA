@@ -13,15 +13,26 @@ import '../../../core/widgets/two_column_grid.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../data/models/river_reading.dart';
 
+/// Color del botón [ListenButton].
+enum ListenTone { amber, blue }
+
+/// Colores de un estado del botón: fondo, borde y contenido (texto e ícono).
+typedef _ListenColors = ({Color fill, Color border, Color content});
+
 /// Botón "Escuchar" que lee un texto con la voz del sistema.
+///
+/// * Reposo: relleno del color del tono y contenido de alto contraste.
+/// * Leyendo ("Detener"): se invierte a fondo de superficie con borde y
+///   contenido del color del tono, así se distingue sin perder legibilidad.
+/// * Presionado: se encoge (Pressable) sin cambiar colores.
+/// Todos los pares cumplen contraste ≥ 4.5:1 en tema claro y oscuro.
 class ListenButton extends ConsumerWidget {
   const ListenButton({
     super.key,
     required this.id,
     required this.text,
     this.label = 'Escuchar',
-    this._color,
-    this._foreground,
+    this.tone = ListenTone.amber,
     this.compact = false,
   });
 
@@ -31,55 +42,72 @@ class ListenButton extends ConsumerWidget {
   final String id;
   final String text;
   final String label;
-  final Color? _color;
-  Color get color => _color ?? AppColors.yellow;
-  final Color? _foreground;
-  Color get foreground => _foreground ?? AppColors.amberInk;
+  final ListenTone tone;
+
+  _ListenColors _colors({required bool active}) => switch ((tone, active)) {
+    (ListenTone.amber, false) => (
+      fill: AppColors.yellow,
+      border: AppColors.yellow,
+      content: AppColors.onYellow,
+    ),
+    (ListenTone.amber, true) => (
+      fill: AppColors.surface,
+      border: AppColors.yellow,
+      content: AppColors.amberInk,
+    ),
+    (ListenTone.blue, false) => (
+      fill: AppColors.blue,
+      border: AppColors.blue,
+      content: AppColors.onBlue,
+    ),
+    (ListenTone.blue, true) => (
+      fill: AppColors.surface,
+      border: AppColors.blue,
+      content: AppColors.blue,
+    ),
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final speaking = ref.watch(ttsProvider);
-    return Builder(
-      builder: (context) {
-        final active = speaking == id;
-        return Pressable(
-          semanticLabel: active ? 'Detener lectura' : label,
-          onTap: () => ref.read(ttsProvider.notifier).toggle(id, text),
-          child: AnimatedContainer(
-            duration: AppMotion.of(context, AppMotion.fast),
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: active ? foreground : color,
-              borderRadius: BorderRadius.circular(999),
+    final active = ref.watch(ttsProvider) == id;
+    final c = _colors(active: active);
+    return Pressable(
+      semanticLabel: active ? 'Detener lectura' : label,
+      onTap: () => ref.read(ttsProvider.notifier).toggle(id, text),
+      child: AnimatedContainer(
+        duration: AppMotion.of(context, AppMotion.fast),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: c.fill,
+          border: Border.all(color: c.border, width: 2),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              active ? Icons.stop_rounded : Icons.volume_up_rounded,
+              size: 18,
+              color: c.content,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  active ? Icons.stop_rounded : Icons.volume_up_rounded,
-                  size: 18,
-                  color: active ? Colors.white : foreground,
-                ),
-                if (!(compact && MediaQuery.sizeOf(context).width < 380)) ...[
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      active ? 'Detener' : label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: active ? Colors.white : foreground,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+            if (!(compact && MediaQuery.sizeOf(context).width < 380)) ...[
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  active ? 'Detener' : label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: c.content,
+                    fontWeight: FontWeight.w800,
                   ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -395,8 +423,7 @@ class TimelineSection extends StatelessWidget {
                       id: 'timeline-${place.id}',
                       text: story,
                       label: 'Escuchar relato',
-                      color: AppColors.blue,
-                      foreground: Colors.white,
+                      tone: ListenTone.blue,
                     ),
                   ],
                 ),
@@ -578,8 +605,7 @@ class StorySection extends StatelessWidget {
                 id: 'story-${place.id}',
                 text: '${place.headline}. ${place.story.join(' ')}',
                 label: 'Escuchar',
-                color: AppColors.blue,
-                foreground: Colors.white,
+                tone: ListenTone.blue,
                 compact: true,
               ),
             ],

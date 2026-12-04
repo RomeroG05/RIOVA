@@ -47,6 +47,10 @@ abstract final class AppColors {
   static Color get blueSoft =>
       _p(const Color(0xFFDCE8FB), const Color(0xFF1B3354));
 
+  /// Texto e íconos sobre [blue] (blanco en claro; en oscuro el azul es
+  /// claro y el blanco no contrasta, así que va tinta oscura).
+  static Color get onBlue => _p(Colors.white, const Color(0xFF0B1F3A));
+
   // Naturaleza
   static const green = Color(0xFF4CC371);
   static const greenDark = Color(0xFF2B8A4A);
@@ -64,6 +68,10 @@ abstract final class AppColors {
       _p(const Color(0xFFFDE4E5), const Color(0xFF41202A));
   static const heart = Color(0xFFD7262E);
   static const yellow = Color(0xFFF6CF4E);
+
+  /// Texto e íconos sobre [yellow], igual en ambos temas (el amarillo no
+  /// cambia; [amberInk] sí, porque es para texto sobre [yellowSoft]).
+  static const onYellow = Color(0xFF4A2F00);
   static Color get yellowSoft =>
       _p(const Color(0xFFFFF6D2), const Color(0xFF3B321A));
   static Color get amberInk =>
