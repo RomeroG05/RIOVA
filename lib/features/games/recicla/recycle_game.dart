@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -13,46 +12,10 @@ import '../../../core/widgets/motion_widgets.dart';
 import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
 import '../../../viewmodels/content_view_model.dart';
-
-enum Bin {
-  organico('Orgánicos', '🍂', Color(0xFF4CC371), Color(0xFF2B8A4A)),
-  plastico('Plásticos', '🥤', Color(0xFFF6CF4E), Color(0xFFB8860B)),
-  papel('Papel y cartón', '📦', Color(0xFF5B8DEF), Color(0xFF0B57B8)),
-  vidrio('Vidrio', '🍾', Color(0xFF48C9A0), Color(0xFF137A5C));
-
-  const Bin(this.label, this.emoji, this.color, this.dark);
-  final String label;
-  final String emoji;
-  final Color color;
-  final Color dark;
-}
-
-@immutable
-class Waste {
-  const Waste(this.emoji, this.name, this.bin);
-  final String emoji;
-  final String name;
-  final Bin bin;
-}
-
-const wastePool = <Waste>[
-  Waste('🍌', 'Cáscara de guineo', Bin.organico),
-  Waste('🍎', 'Manzana mordida', Bin.organico),
-  Waste('🍂', 'Hojas secas', Bin.organico),
-  Waste('🥚', 'Cáscaras de huevo', Bin.organico),
-  Waste('🌽', 'Tusa de choclo', Bin.organico),
-  Waste('🥤', 'Vaso plástico', Bin.plastico),
-  Waste('🧴', 'Botella de shampoo', Bin.plastico),
-  Waste('🛍️', 'Funda plástica', Bin.plastico),
-  Waste('🥡', 'Tarrina plástica', Bin.plastico),
-  Waste('📰', 'Periódico', Bin.papel),
-  Waste('📦', 'Caja de cartón', Bin.papel),
-  Waste('📄', 'Hoja de cuaderno', Bin.papel),
-  Waste('✉️', 'Sobre de papel', Bin.papel),
-  Waste('🍾', 'Botella de vidrio', Bin.vidrio),
-  Waste('🫙', 'Frasco de vidrio', Bin.vidrio),
-  Waste('🥛', 'Vaso de vidrio', Bin.vidrio),
-];
+import '../../../viewmodels/games/recycle_view_model.dart';
+import '../../../viewmodels/games/game_session.dart';
+import '../../../data/models/game_decks.dart';
+import '../../../core/presentation/content_style.dart';
 
 /// Minijuego "Recicla en la Orilla": arrastrar residuos al tacho correcto.
 class RecycleGame extends ConsumerStatefulWidget {
@@ -63,92 +26,29 @@ class RecycleGame extends ConsumerStatefulWidget {
 }
 
 class _RecycleGameState extends ConsumerState<RecycleGame> {
-  static const _total = 12;
-  static const _seconds = 75;
+  static const _total = RecycleViewModel.total;
 
   late final game = ref.read(catalogProvider).gameById(GameId.recicla)!;
-  final _rand = math.Random();
+  late final RecycleViewModel _vm = ref.read(recycleProvider.notifier);
 
-  bool _started = false;
-  bool _over = false;
-  bool _paused = false;
-  List<Waste> _queue = [];
-  int _sorted = 0;
-  int _lives = 3;
-  int _left = _seconds;
-  int _shake = 0;
-  Bin? _bounce;
-  int _bounceTick = 0;
-  String? _hint;
-  Timer? _timer;
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  void _drop(Waste w, WasteBin bin) {
+    final right = _vm.drop(w, bin);
+    if (right == null) return;
+    right ? HapticFeedback.mediumImpact() : HapticFeedback.heavyImpact();
   }
 
-  void _start() {
-    setState(() {
-      _started = true;
-      _over = false;
-      _paused = false;
-      _queue = ([...wastePool]..shuffle(_rand)).take(_total).toList();
-      _sorted = 0;
-      _lives = 3;
-      _left = _seconds;
-      _hint = null;
-    });
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_paused || _over) return;
-      setState(() => _left--);
-      if (_left <= 0) _end(false);
-    });
-  }
-
-  void _drop(Waste w, Bin bin) {
-    if (_over || _queue.isEmpty) return;
-    if (w.bin == bin) {
-      HapticFeedback.mediumImpact();
-      setState(() {
-        _queue.removeAt(0);
-        _sorted++;
-        _bounce = bin;
-        _bounceTick++;
-        _hint = '¡Bien! ${w.name} va en ${bin.label}.';
-      });
-      if (_queue.isEmpty) _end(true);
-    } else {
-      HapticFeedback.heavyImpact();
-      setState(() {
-        _lives--;
-        _shake++;
-        _hint = '¡Ups! ${w.name} no va en ${bin.label}.';
-      });
-      if (_lives <= 0) _end(false);
-    }
-  }
-
-  Future<void> _end(bool won) async {
-    if (_over) return;
-    _timer?.cancel();
-    setState(() => _over = true);
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
+  Future<void> _finish(GameResult r) async {
     final again = await finishGame(
       context,
       ref,
       game: game,
-      won: won,
-      score: _sorted * 10 + _left,
-      summary: won
-          ? '¡Clasificaste los $_total residuos! La orilla quedó limpia y el río te lo agradece.'
-          : 'Clasificaste $_sorted de $_total residuos. ¡Recuerda: separar la basura evita que llegue al río!',
+      won: r.won,
+      score: r.score,
+      summary: r.summary,
     );
     if (!mounted) return;
     if (again) {
-      _start();
+      _vm.start();
     } else {
       context.pop();
     }
@@ -156,12 +56,16 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_started) {
+    ref.listen(recycleProvider.select((s) => s.result), (prev, r) {
+      if (r != null && prev == null) _finish(r);
+    });
+    final s = ref.watch(recycleProvider);
+    if (!s.started) {
       return GameScaffold(
         game: game,
         body: GameIntro(
           game: game,
-          onStart: _start,
+          onStart: _vm.start,
           instructions: const [
             'Aparecen residuos que alguien dejó junto al río.',
             'Arrástralos con el dedo hasta el tacho correcto: orgánicos, plásticos, papel o vidrio.',
@@ -171,28 +75,34 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
       );
     }
     final t = Theme.of(context).textTheme;
-    final current = _queue.isEmpty ? null : _queue.first;
+    final current = s.current;
+    final drop = s.lastDrop;
+    final hint = drop == null
+        ? null
+        : drop.right
+        ? '¡Bien! ${drop.waste.name} va en ${drop.bin.label}.'
+        : '¡Ups! ${drop.waste.name} no va en ${drop.bin.label}.';
     return GameScaffold(
       game: game,
-      inProgress: !_over,
-      onPauseChanged: (p) => setState(() => _paused = p),
+      inProgress: !s.over,
+      onPauseChanged: _vm.setPaused,
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: GameHud(
-              seconds: _left,
-              lives: _lives,
-              paused: _paused,
-              onPause: () => setState(() => _paused = !_paused),
-              progress: '$_sorted/$_total',
+              seconds: s.left,
+              lives: s.lives,
+              paused: s.paused,
+              onPause: _vm.togglePause,
+              progress: '${s.sorted}/$_total',
               progressIcon: Icons.recycling_rounded,
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: ProgressBar(
-              value: _sorted / _total,
+              value: s.sorted / _total,
               colors: const [AppColors.green, AppColors.cyan],
             ),
           ),
@@ -202,11 +112,11 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
               children: [
                 // Orilla del río de fondo.
                 Positioned.fill(
-                  child: CustomPaint(painter: _ShorePainter(_sorted / _total)),
+                  child: CustomPaint(painter: _ShorePainter(s.sorted / _total)),
                 ),
-                if (current != null && !_paused)
+                if (current != null && !s.paused)
                   Draggable<Waste>(
-                    key: ValueKey('${current.name}-$_sorted'),
+                    key: ValueKey('${current.name}-${s.sorted}'),
                     data: current,
                     feedback: Material(
                       color: Colors.transparent,
@@ -222,22 +132,22 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
                     onDragStarted: HapticFeedback.selectionClick,
                     child: EntranceFade(child: _WasteChip(w: current)),
                   ),
-                if (_paused) Text('Pausa', style: t.headlineSmall),
+                if (s.paused) Text('Pausa', style: t.headlineSmall),
                 Positioned(
                   left: 16,
                   right: 16,
                   top: 12,
                   child: SequentialSwap(
                     duration: AppMotion.medium,
-                    child: _hint == null
+                    child: hint == null
                         ? const RioSays(
                             message: '¡Arrastra cada residuo a su tacho!',
                             key: ValueKey('h0'),
                           )
                         : RioSays(
-                            key: ValueKey(_hint),
-                            message: _hint!,
-                            mood: _hint!.startsWith('¡Bien')
+                            key: ValueKey(hint),
+                            message: hint,
+                            mood: drop!.right
                                 ? MascotMood.cheer
                                 : MascotMood.sad,
                           ),
@@ -247,12 +157,12 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
             ),
           ),
           Shake(
-            trigger: _shake,
+            trigger: s.mistakes,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 16),
               child: Row(
                 children: [
-                  for (final bin in Bin.values)
+                  for (final bin in WasteBin.values)
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -262,7 +172,7 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
                           builder: (context, candidates, _) => _BinView(
                             bin: bin,
                             hovering: candidates.isNotEmpty,
-                            bounce: _bounce == bin ? _bounceTick : 0,
+                            bounce: s.lastGoodBin == bin ? s.goodDrops : 0,
                           ),
                         ),
                       ),
@@ -322,7 +232,7 @@ class _BinView extends StatelessWidget {
     required this.bounce,
   });
 
-  final Bin bin;
+  final WasteBin bin;
   final bool hovering;
   final int bounce;
 

@@ -12,31 +12,8 @@ import '../../../core/widgets/motion_widgets.dart';
 import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
 import '../../../viewmodels/content_view_model.dart';
-
-enum _Phase { intro, playing, over }
-
-class _Item {
-  _Item({
-    required this.id,
-    required this.emoji,
-    required this.trash,
-    required this.baseX,
-    required this.speed,
-    required this.phase,
-  });
-
-  final int id;
-  final String emoji;
-  final bool trash;
-  final double baseX;
-  final double speed;
-  final double phase;
-  double y = -40;
-  double x = 0;
-
-  /// `null` mientras flota; 0→1 durante la animación de recogida.
-  double? pop;
-}
+import '../../../viewmodels/games/rescue_view_model.dart';
+import '../../../viewmodels/games/game_session.dart';
 
 /// Minijuego "Rescata el Río".
 class RescueRiverGame extends ConsumerStatefulWidget {
@@ -48,31 +25,15 @@ class RescueRiverGame extends ConsumerStatefulWidget {
 
 class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  static const _duration = 60.0;
-  static const _goal = 20;
-  static const _trash = ['🥤', '🛍️', '🥫', '🧃', '👟', '🍾', '📦'];
-  static const _animals = ['🐟', '🦆', '🐸', '🐢'];
+  static const _goal = RescueViewModel.goal;
 
   late final game = ref.read(catalogProvider).gameById(GameId.rescata)!;
-  final _rand = math.Random();
+  late final RescueViewModel _vm = ref.read(rescueProvider.notifier);
+
+  /// Reloj de cuadros: le pasa el tiempo transcurrido al ViewModel.
   late final Ticker _ticker = createTicker(_tick);
-
-  _Phase _phase = _Phase.intro;
-  bool _paused = false;
   Duration _last = Duration.zero;
-  double _time = _duration;
-  double _clock = 0;
-  double _spawnIn = 0.4;
-  int _nextId = 0;
-  int _collected = 0;
-  int _missed = 0;
-  int _lives = 3;
-  int _hurt = 0;
-  final _items = <_Item>[];
-  Size _area = Size.zero;
-
-  double get _cleanliness =>
-      (_collected / _goal - _missed * 0.04).clamp(0.0, 1.0);
+  double _height = 0;
 
   @override
   void initState() {
@@ -82,9 +43,7 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed && _phase == _Phase.playing) {
-      setState(() => _paused = true);
-    }
+    if (state != AppLifecycleState.resumed) _vm.setPaused(true);
   }
 
   @override
@@ -95,36 +54,9 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
   }
 
   void _start() {
-    setState(() {
-      _phase = _Phase.playing;
-      _paused = false;
-      _time = _duration;
-      _clock = 0;
-      _spawnIn = 0.4;
-      _collected = 0;
-      _missed = 0;
-      _lives = 3;
-      _items.clear();
-    });
+    _vm.start();
     _last = Duration.zero;
     if (!_ticker.isActive) _ticker.start();
-  }
-
-  void _spawn() {
-    final trash = _rand.nextDouble() < 0.74;
-    final list = trash ? _trash : _animals;
-    // A más tiempo, más rápido fluye el río.
-    final speedUp = 1 + (_clock / _duration) * 0.8;
-    _items.add(
-      _Item(
-        id: _nextId++,
-        emoji: list[_rand.nextInt(list.length)],
-        trash: trash,
-        baseX: 0.22 + _rand.nextDouble() * 0.56,
-        speed: (70 + _rand.nextDouble() * 60) * speedUp,
-        phase: _rand.nextDouble() * math.pi * 2,
-      ),
-    );
   }
 
   void _tick(Duration elapsed) {
@@ -132,70 +64,24 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
         ? 0.0
         : (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
-    if (_paused || _phase != _Phase.playing || _area == Size.zero) return;
-
-    _clock += dt;
-    _time -= dt;
-    _spawnIn -= dt;
-    if (_spawnIn <= 0) {
-      _spawn();
-      _spawnIn = math.max(0.5, 1.1 - _clock / _duration * 0.6);
-    }
-
-    for (final it in _items) {
-      if (it.pop != null) {
-        it.pop = it.pop! + dt * 3.2;
-        continue;
-      }
-      it.y += it.speed * dt;
-      it.x = it.baseX + math.sin(it.phase + _clock * 1.8) * 0.035;
-    }
-    _items.removeWhere((it) {
-      if (it.pop != null) return it.pop! >= 1;
-      if (it.y > _area.height + 30) {
-        if (it.trash) _missed++;
-        return true;
-      }
-      return false;
-    });
-
-    setState(() {});
-    if (_time <= 0 || _collected >= _goal) _end();
+    _vm.tick(dt, _height);
   }
 
-  void _tap(_Item it) {
-    if (_paused || it.pop != null || _phase != _Phase.playing) return;
-    if (it.trash) {
-      HapticFeedback.lightImpact();
-      setState(() {
-        it.pop = 0;
-        _collected++;
-      });
-    } else {
-      HapticFeedback.heavyImpact();
-      setState(() {
-        it.pop = 0;
-        _lives--;
-        _hurt++;
-      });
-      if (_lives <= 0) _end();
-    }
+  void _tap(RescueItem it) {
+    final trash = _vm.tap(it.id);
+    if (trash == null) return;
+    trash ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact();
   }
 
-  Future<void> _end() async {
-    if (_phase == _Phase.over) return;
+  Future<void> _finish(GameResult r) async {
     _ticker.stop();
-    setState(() => _phase = _Phase.over);
-    final won = _collected >= _goal;
     final again = await finishGame(
       context,
       ref,
       game: game,
-      won: won,
-      score: _collected,
-      summary: won
-          ? 'Recogiste $_collected residuos y el río Malacatos vuelve a brillar.'
-          : 'Recogiste $_collected de $_goal residuos. ¡Cuidado con los animalitos!',
+      won: r.won,
+      score: r.score,
+      summary: r.summary,
     );
     if (!mounted) return;
     if (again) {
@@ -207,8 +93,12 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(rescueProvider.select((s) => s.result), (prev, r) {
+      if (r != null && prev == null) _finish(r);
+    });
+    final s = ref.watch(rescueProvider);
     final t = Theme.of(context).textTheme;
-    if (_phase == _Phase.intro) {
+    if (s.phase == RescuePhase.intro) {
       return GameScaffold(
         game: game,
         body: GameIntro(
@@ -222,23 +112,24 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
         ),
       );
     }
+    final cleanliness = s.cleanliness;
 
     return GameScaffold(
       game: game,
-      inProgress: _phase == _Phase.playing,
-      onPauseChanged: (p) => setState(() => _paused = p),
+      inProgress: s.playing,
+      onPauseChanged: _vm.setPaused,
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Shake(
-              trigger: _hurt,
+              trigger: s.hurt,
               child: GameHud(
-                paused: _paused,
-                onPause: () => setState(() => _paused = !_paused),
-                seconds: _time.ceil().clamp(0, 999),
-                lives: _lives,
-                progress: '$_collected/$_goal',
+                paused: s.paused,
+                onPause: _vm.togglePause,
+                seconds: s.time.ceil().clamp(0, 999),
+                lives: s.lives,
+                progress: '${s.collected}/$_goal',
                 progressIcon: Icons.delete_outline_rounded,
               ),
             ),
@@ -251,13 +142,13 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
                 const SizedBox(width: 10),
                 Expanded(
                   child: ProgressBar(
-                    value: _cleanliness,
+                    value: cleanliness,
                     colors: const [AppColors.cyan, AppColors.green],
                   ),
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  '${(_cleanliness * 100).round()}%',
+                  '${(cleanliness * 100).round()}%',
                   style: t.titleSmall?.copyWith(color: AppColors.teal),
                 ),
               ],
@@ -271,16 +162,16 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
                 borderRadius: BorderRadius.circular(26),
                 child: LayoutBuilder(
                   builder: (context, c) {
-                    _area = c.biggest;
+                    _height = c.maxHeight;
                     return Stack(
                       children: [
                         Positioned.fill(
                           child: CustomPaint(
-                            painter: _RiverPainter(_cleanliness, _clock),
+                            painter: _RiverPainter(cleanliness, s.clock),
                           ),
                         ),
-                        for (final it in _items) _buildItem(it, c.maxWidth),
-                        if (_paused)
+                        for (final it in s.items) _buildItem(it, c.maxWidth),
+                        if (s.paused)
                           Positioned.fill(
                             child: ColoredBox(
                               color: const Color(0x990B2236),
@@ -300,8 +191,7 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
                                       ),
                                     ),
                                     TextButton(
-                                      onPressed: () =>
-                                          setState(() => _paused = false),
+                                      onPressed: () => _vm.setPaused(false),
                                       child: const Text(
                                         'Continuar',
                                         style: TextStyle(color: Colors.white),
@@ -324,7 +214,7 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
     );
   }
 
-  Widget _buildItem(_Item it, double width) {
+  Widget _buildItem(RescueItem it, double width) {
     final pop = it.pop;
     final scale = pop == null ? 1.0 : 1 + pop * 0.5;
     final opacity = pop == null ? 1.0 : (1 - pop).clamp(0.0, 1.0);

@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -12,10 +11,11 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../data/models/game.dart';
-import '../../../data/models/place.dart';
 import '../common/game_scaffold.dart';
 import '../../../core/widgets/two_column_grid.dart';
 import '../../../viewmodels/content_view_model.dart';
+import '../../../viewmodels/games/quiz_view_model.dart';
+import '../../../viewmodels/games/game_session.dart';
 
 /// Minijuego "¿Cuánto sabes de Loja?".
 class LojaQuizGame extends ConsumerStatefulWidget {
@@ -27,27 +27,14 @@ class LojaQuizGame extends ConsumerStatefulWidget {
 
 class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
     with SingleTickerProviderStateMixin {
-  static const _count = 8;
-  static const _toWin = 5;
-  static const _perQuestion = Duration(seconds: 20);
-
   late final game = ref.read(catalogProvider).gameById(GameId.quiz)!;
-  final _rand = math.Random();
-  late final AnimationController _clock =
-      AnimationController(vsync: this, duration: _perQuestion)
-        ..addStatusListener((s) {
-          if (s == AnimationStatus.completed) _choose(-1);
-        });
+  late final QuizViewModel _vm = ref.read(quizProvider.notifier);
 
-  bool _started = false;
-  List<QuizQuestion> _questions = [];
-  int _index = 0;
-  int _score = 0;
-  int? _picked;
-  int _shake = 0;
-  final _results = <bool>[];
-
-  QuizQuestion get _q => _questions[_index];
+  /// Anillo de cuenta regresiva (solo visual: el tiempo lo controla el VM).
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: QuizViewModel.perQuestion,
+  );
 
   @override
   void dispose() {
@@ -55,61 +42,33 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
     super.dispose();
   }
 
-  void _start() {
-    setState(() {
-      _started = true;
-      _questions = ([...ref.read(catalogProvider).quizBank]..shuffle(_rand)).take(_count).toList();
-      _index = 0;
-      _score = 0;
-      _picked = null;
-      _results.clear();
-    });
-    _clock.forward(from: 0);
-  }
-
-  Future<void> _choose(int i) async {
-    if (_picked != null) return;
-    _clock.stop();
-    final right = i == _q.answer;
-    if (right) {
-      HapticFeedback.mediumImpact();
-    } else {
-      HapticFeedback.heavyImpact();
+  void _onChange(QuizState? prev, QuizState next) {
+    if (next.results.length > (prev?.results.length ?? 0)) {
+      next.results.last
+          ? HapticFeedback.mediumImpact()
+          : HapticFeedback.heavyImpact();
     }
-    setState(() {
-      _picked = i;
-      if (right) _score++;
-      if (!right) _shake++;
-      _results.add(right);
-    });
-    await Future<void>.delayed(const Duration(milliseconds: 1300));
-    if (!mounted) return;
-    if (_index + 1 < _questions.length) {
-      setState(() {
-        _index++;
-        _picked = null;
-      });
+    if (next.answered) {
+      _clock.stop();
+    } else if (next.started &&
+        (prev?.started != true || prev?.index != next.index)) {
       _clock.forward(from: 0);
-    } else {
-      _finish();
     }
+    if (next.result != null && prev?.result == null) _finish(next.result!);
   }
 
-  Future<void> _finish() async {
-    final won = _score >= _toWin;
+  Future<void> _finish(GameResult r) async {
     final again = await finishGame(
       context,
       ref,
       game: game,
-      won: won,
-      score: _score,
-      summary: won
-          ? '¡Acertaste $_score de $_count! Eres un sabio de los ríos de Loja.'
-          : 'Acertaste $_score de $_count. Necesitas $_toWin para ganar. ¡Visita la Biblioteca del Agua!',
+      won: r.won,
+      score: r.score,
+      summary: r.summary,
     );
     if (!mounted) return;
     if (again) {
-      _start();
+      _vm.start();
     } else {
       context.pop();
     }
@@ -117,20 +76,24 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
 
   @override
   Widget build(BuildContext context) {
-    if (!_started) {
+    ref.listen(quizProvider, _onChange);
+    final s = ref.watch(quizProvider);
+    const count = QuizViewModel.count;
+    if (!s.started) {
       return GameScaffold(
         game: game,
         body: GameIntro(
           game: game,
-          onStart: _start,
-          instructions: const [
-            'Responde $_count preguntas sobre Loja y sus ríos.',
-            'Tienes 20 segundos por pregunta.',
-            'Acierta al menos $_toWin para ganar tus gotitas.',
+          onStart: _vm.start,
+          instructions: [
+            'Responde $count preguntas sobre Loja y sus ríos.',
+            'Tienes ${QuizViewModel.perQuestion.inSeconds} segundos por pregunta.',
+            'Acierta al menos ${QuizViewModel.toWin} para ganar tus gotitas.',
           ],
         ),
       );
     }
+    final q = s.question;
     final t = Theme.of(context).textTheme;
     const bubbleColors = [
       Color(0xFF7CD3F7),
@@ -145,7 +108,7 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           GameHud(
-            progress: '${_index + 1}/$_count',
+            progress: '${s.index + 1}/$count',
             progressIcon: Icons.quiz_outlined,
           ),
           const SizedBox(height: 12),
@@ -153,17 +116,17 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (var i = 0; i < _count; i++)
+              for (var i = 0; i < count; i++)
                 AnimatedContainer(
                   duration: AppMotion.of(context, AppMotion.medium),
                   curve: AppMotion.easeOut,
                   margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _index ? 22 : 10,
+                  width: i == s.index ? 22 : 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: i < _results.length
-                        ? (_results[i] ? AppColors.green : AppColors.red)
-                        : i == _index
+                    color: i < s.results.length
+                        ? (s.results[i] ? AppColors.green : AppColors.red)
+                        : i == s.index
                         ? AppColors.cyan
                         : AppColors.outline,
                     borderRadius: BorderRadius.circular(99),
@@ -176,9 +139,9 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
             children: [
               RioMascot(
                 size: 64,
-                mood: _picked == null
+                mood: s.picked == null
                     ? MascotMood.thinking
-                    : _picked == _q.answer
+                    : s.picked == q.answer
                     ? MascotMood.cheer
                     : MascotMood.sad,
               ),
@@ -189,7 +152,7 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
                 child: AnimatedBuilder(
                   animation: _clock,
                   builder: (context, _) {
-                    final left = (_perQuestion.inSeconds * (1 - _clock.value))
+                    final left = (QuizViewModel.perQuestion.inSeconds * (1 - _clock.value))
                         .ceil();
                     return Stack(
                       alignment: Alignment.center,
@@ -231,38 +194,38 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
               ),
             ),
             child: Column(
-              key: ValueKey(_index),
+              key: ValueKey(s.index),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppCard(
                   ledgeColor: AppColors.cyanSoft,
                   child: Text(
-                    _q.question,
+                    q.question,
                     style: t.headlineSmall,
                     textAlign: TextAlign.center,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Shake(
-                  trigger: _shake,
+                  trigger: s.mistakes,
                   child: TwoColumnGrid(
                     spacing: 12,
                     runSpacing: 12,
                     children: [
-                      for (final (i, o) in _q.options.indexed)
+                      for (final (i, o) in q.options.indexed)
                         _Bubble(
                           text: o,
                           color: bubbleColors[i % bubbleColors.length],
-                          state: _picked == null
+                          state: s.picked == null
                               ? null
-                              : i == _q.answer
+                              : i == q.answer
                               ? true
-                              : i == _picked
+                              : i == s.picked
                               ? false
                               : null,
                           dimmed:
-                              _picked != null && i != _q.answer && i != _picked,
-                          onTap: () => _choose(i),
+                              s.picked != null && i != q.answer && i != s.picked,
+                          onTap: () => _vm.choose(i),
                         ),
                     ],
                   ),
@@ -271,7 +234,7 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
             ),
           ),
           const SizedBox(height: 14),
-          if (_picked == -1)
+          if (s.timedOut)
             EntranceFade(
               child: Text(
                 '¡Se acabó el tiempo! ⏰',
@@ -280,7 +243,7 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
               ),
             ),
           Text(
-            'Aciertos: $_score',
+            'Aciertos: ${s.score}',
             textAlign: TextAlign.center,
             style: t.titleMedium?.copyWith(color: AppColors.teal),
           ),

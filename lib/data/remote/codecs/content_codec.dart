@@ -105,6 +105,16 @@ abstract final class ContentCodec {
     need(missions.isNotEmpty, 'missions');
     need(hats.isNotEmpty && banners.isNotEmpty, 'hats / banners');
     need(welcomeFacts.isNotEmpty, 'meta/app.welcomeFacts');
+    need(
+      decks.myths.isNotEmpty &&
+          decks.wastes.isNotEmpty &&
+          decks.clues.isNotEmpty &&
+          decks.nature.length >= 6 &&
+          decks.wordSets.isNotEmpty &&
+          decks.rescueTrash.isNotEmpty &&
+          decks.rescueAnimals.isNotEmpty,
+      'gameDecks',
+    );
     final map = riverMapFromMap(doc(ContentCol.meta, 'map'));
     need(map != null, 'meta/map');
 

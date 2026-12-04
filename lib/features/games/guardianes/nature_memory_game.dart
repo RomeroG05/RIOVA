@@ -13,63 +13,8 @@ import '../../../core/widgets/motion_widgets.dart';
 import '../../../data/models/game.dart';
 import '../common/game_scaffold.dart';
 import '../../../viewmodels/content_view_model.dart';
-
-class _Species {
-  const _Species(this.emoji, this.name, this.fact);
-  final String emoji;
-  final String name;
-  final String fact;
-}
-
-const _pool = [
-  _Species(
-    '🌳',
-    'Sauce Llorón',
-    'Sus raíces sujetan la tierra de las orillas y frenan las crecidas.',
-  ),
-  _Species(
-    '🐦',
-    'Colibrí',
-    'Visita las flores junto al río para tomar néctar y las poliniza.',
-  ),
-  _Species(
-    '🐟',
-    'Trucha',
-    'Solo vive en aguas frías, limpias y con mucho oxígeno.',
-  ),
-  _Species(
-    '🐸',
-    'Rana',
-    'Si hay ranas, ¡el agua está sana! Son muy sensibles a la contaminación.',
-  ),
-  _Species(
-    '🦋',
-    'Mariposa',
-    'Poliniza las plantas de la ribera mientras busca néctar.',
-  ),
-  _Species(
-    '🌸',
-    'Orquídea',
-    'Los bosques húmedos de Loja guardan muchísimas especies de orquídeas.',
-  ),
-  _Species(
-    '🦆',
-    'Pato Andino',
-    'Anida entre las plantas de las orillas tranquilas.',
-  ),
-  _Species(
-    '🐻',
-    'Oso de Anteojos',
-    'Vive en los bosques andinos que protegen los nacimientos de agua.',
-  ),
-];
-
-class _Card {
-  _Card(this.species);
-  final _Species species;
-  bool up = false;
-  bool matched = false;
-}
+import '../../../viewmodels/games/memory_view_model.dart';
+import '../../../viewmodels/games/game_session.dart';
 
 /// Minijuego "Guardianes Naturaleza" (memoria).
 class NatureMemoryGame extends ConsumerStatefulWidget {
@@ -80,93 +25,29 @@ class NatureMemoryGame extends ConsumerStatefulWidget {
 }
 
 class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
-  static const _pairs = 6;
+  static const _pairs = MemoryViewModel.pairs;
   late final game = ref.read(catalogProvider).gameById(GameId.guardianes)!;
-  final _rand = math.Random();
+  late final MemoryViewModel _vm = ref.read(memoryProvider.notifier);
 
-  bool _started = false;
-  List<_Card> _cards = [];
-  final _open = <int>[];
-  bool _locked = false;
-  int _moves = 0;
-  int _seconds = 0;
-  Timer? _timer;
-  _Species? _lastFound;
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _start() {
-    final chosen = ([..._pool]..shuffle(_rand)).take(_pairs);
-    setState(() {
-      _started = true;
-      _cards = [
-        for (final s in chosen) ...[_Card(s), _Card(s)],
-      ]..shuffle(_rand);
-      _open.clear();
-      _moves = 0;
-      _seconds = 0;
-      _lastFound = null;
-      _locked = false;
-    });
-    _timer?.cancel();
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (_) => setState(() => _seconds++),
-    );
-  }
-
-  Future<void> _flip(int i) async {
-    final card = _cards[i];
-    if (_locked || card.up || card.matched) return;
+  void _flip(int i) {
+    final matched = _vm.flip(i);
+    if (matched == null) return;
     HapticFeedback.selectionClick();
-    setState(() {
-      card.up = true;
-      _open.add(i);
-    });
-    if (_open.length < 2) return;
-
-    _moves++;
-    final a = _cards[_open[0]], b = _cards[_open[1]];
-    if (a.species == b.species) {
-      HapticFeedback.mediumImpact();
-      setState(() {
-        a.matched = b.matched = true;
-        _lastFound = a.species;
-        _open.clear();
-      });
-      if (_cards.every((c) => c.matched)) _win();
-    } else {
-      _locked = true;
-      await Future<void>.delayed(const Duration(milliseconds: 850));
-      if (!mounted) return;
-      setState(() {
-        a.up = b.up = false;
-        _open.clear();
-        _locked = false;
-      });
-    }
+    if (matched) HapticFeedback.mediumImpact();
   }
 
-  Future<void> _win() async {
-    _timer?.cancel();
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
+  Future<void> _finish(GameResult r) async {
     final again = await finishGame(
       context,
       ref,
       game: game,
-      won: true,
-      score: math.max(0, 100 - _moves * 3),
-      summary:
-          'Encontraste las $_pairs parejas en $_moves intentos y $_seconds segundos.',
+      won: r.won,
+      score: r.score,
+      summary: r.summary,
     );
     if (!mounted) return;
     if (again) {
-      _start();
+      _vm.start();
     } else {
       context.pop();
     }
@@ -174,12 +55,16 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_started) {
+    ref.listen(memoryProvider.select((s) => s.result), (prev, r) {
+      if (r != null && prev == null) _finish(r);
+    });
+    final s = ref.watch(memoryProvider);
+    if (!s.started) {
       return GameScaffold(
         game: game,
         body: GameIntro(
           game: game,
-          onStart: _start,
+          onStart: _vm.start,
           instructions: const [
             'Hay $_pairs parejas de plantas y animales escondidas.',
             'Toca dos cartas para darles la vuelta. Si son iguales, ¡las descubres!',
@@ -189,7 +74,8 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
       );
     }
     final t = Theme.of(context).textTheme;
-    final found = _cards.where((c) => c.matched).length ~/ 2;
+    final found = s.found;
+    final lastFound = s.lastFound;
     final done = found == _pairs;
     return GameScaffold(
       game: game,
@@ -199,7 +85,7 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
             child: GameHud(
-              seconds: _seconds,
+              seconds: s.seconds,
               countdown: false,
               progress: '$found/$_pairs Parejas',
               progressIcon: Icons.eco_outlined,
@@ -209,7 +95,7 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Expanded(child: Text('Intentos: $_moves', style: t.titleSmall)),
+                Expanded(child: Text('Intentos: ${s.moves}', style: t.titleSmall)),
                 Flexible(
                   child: Text(
                     'Toca dos cartas',
@@ -228,7 +114,7 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
               child: LayoutBuilder(
                 builder: (context, c) {
                   const cols = 3;
-                  final rows = (_cards.length / cols).ceil();
+                  final rows = (s.cards.length / cols).ceil();
                   const gap = 10.0;
                   final cellW = (c.maxWidth - gap * (cols - 1)) / cols;
                   final cellH = math.min(
@@ -243,9 +129,9 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
                       crossAxisSpacing: gap,
                       childAspectRatio: cellW / cellH,
                     ),
-                    itemCount: _cards.length,
+                    itemCount: s.cards.length,
                     itemBuilder: (context, i) =>
-                        _MemoryCard(card: _cards[i], onTap: () => _flip(i)),
+                        _MemoryCard(card: s.cards[i], onTap: () => _flip(i)),
                   );
                 },
               ),
@@ -255,12 +141,12 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: SequentialSwap(
               child: RioSays(
-                key: ValueKey(_lastFound?.name),
-                label: _lastFound == null
+                key: ValueKey(lastFound?.name),
+                label: lastFound == null
                     ? 'Río dice:'
-                    : '${_lastFound!.emoji} ${_lastFound!.name}:',
-                mood: _lastFound == null ? MascotMood.happy : MascotMood.wow,
-                message: _lastFound?.fact ?? '¡Encuentra a los guardianes de la naturaleza que viven junto al río!',
+                    : '${lastFound.emoji} ${lastFound.name}:',
+                mood: lastFound == null ? MascotMood.happy : MascotMood.wow,
+                message: lastFound?.fact ?? '¡Encuentra a los guardianes de la naturaleza que viven junto al río!',
               ),
             ),
           ),
@@ -274,7 +160,7 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
 class _MemoryCard extends StatefulWidget {
   const _MemoryCard({required this.card, required this.onTap});
 
-  final _Card card;
+  final MemoryCard card;
   final VoidCallback onTap;
 
   @override
