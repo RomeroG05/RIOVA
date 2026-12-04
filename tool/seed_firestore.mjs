@@ -16,18 +16,16 @@
 // emitido en la variable FIRESTORE_TOKEN.
 //
 // Sobrescribe los documentos con el mismo id (las ediciones hechas en la
-// consola sobre esos documentos se pierden). En `sensors` solo reemplaza la
-// línea base: la lectura `live` de un sensor real se conserva. No toca
-// `users`, `sectorStats` ni `gameStats`.
+// consola sobre esos documentos se pierden). No toca `users`, `sectorStats`
+// ni `gameStats`.
 
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const PRUNABLE = [
   'sectors', 'quizBank', 'games', 'medals', 'missions', 'hats', 'banners',
-  'levels', 'config', 'meta', 'stories', 'gameDecks', 'sensors',
+  'levels', 'config', 'meta', 'stories', 'gameDecks',
 ];
-const MERGE = new Set(['sensors']);
 
 const args = process.argv.slice(2);
 const arg = (name) => {
@@ -103,7 +101,6 @@ async function main() {
         },
         updateTransforms: [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }],
       };
-      if (MERGE.has(collection)) write.updateMask = { fieldPaths: Object.keys(data) };
       writes.push(write);
     }
   }

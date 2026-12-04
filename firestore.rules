@@ -3,7 +3,7 @@ rules_version = '2';
 // Reglas de seguridad de RÍOVA (Cloud Firestore, proyecto appriova).
 //
 // * Contenido (sectores, preguntas, juegos, medallas, misiones, tienda,
-//   niveles, economía, biblioteca, mazos de los minijuegos y sensores):
+//   niveles, economía, biblioteca y mazos de los minijuegos):
 //   todos pueden leerlo; solo se edita desde la consola de Firebase (que no
 //   pasa por estas reglas) o con tool/seed_firestore.mjs usando una cuenta
 //   del proyecto.
@@ -46,10 +46,6 @@ service cloud.firestore {
     match /config/{id}    { allow read: if true; allow write: if false; }
     match /stories/{id}   { allow read: if true; allow write: if false; }
     match /gameDecks/{id} { allow read: if true; allow write: if false; }
-
-    // Sensores: la app solo lee. Un sensor IoT real debe escribir con una
-    // cuenta de servicio (Admin SDK), que no pasa por estas reglas.
-    match /sensors/{id}   { allow read: if true; allow write: if false; }
 
     // ───── Datos de cada explorador ─────
 

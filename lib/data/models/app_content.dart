@@ -7,7 +7,6 @@ import 'game_decks.dart';
 import 'level.dart';
 import 'medal.dart';
 import 'place.dart';
-import 'river_reading.dart';
 import 'scene_spec.dart';
 
 /// Trazado de los ríos para el mapa (`meta/map`).
@@ -79,7 +78,6 @@ class AppContent {
     required this.welcomeFacts,
     required this.stories,
     required this.decks,
-    required this.sensors,
   }) : places = List.unmodifiable(
          [...places]..sort((a, b) => a.totem.compareTo(b.totem)),
        );
@@ -104,9 +102,6 @@ class AppContent {
   final List<String> welcomeFacts;
   final List<LibraryStory> stories;
   final GameDecks decks;
-
-  /// Línea base de cada sensor, por id de sector.
-  final Map<String, SensorBaseline> sensors;
 
   // ───── Búsquedas ─────
 

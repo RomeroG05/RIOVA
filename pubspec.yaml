@@ -46,6 +46,7 @@ dependencies:
 
   material_ui: any
   meta: ^1.19.0
+  http: ^1.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

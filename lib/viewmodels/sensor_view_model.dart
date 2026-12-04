@@ -1,112 +1,43 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/river_reading.dart';
-import 'content_view_model.dart';
 import 'providers.dart';
 
 /// Red de sensores de los ríos de Loja (semáforo fluvial).
 ///
-/// Cada sector tiene una línea base (`sensors/{id}.baseline` en Firestore) y
-/// cada 4 s sus valores dan un paseo aleatorio acotado alrededor de ella
-/// (simulación). Si un sensor IoT real escribe `live: {...}` + `liveAt` (de
-/// hace menos de 15 min), esa lectura reemplaza a la simulación.
+/// Cada [interval] pide las lecturas al [SensorRepository] (API de sensores:
+/// hoy el simulador de Docker, mañana la de la universidad). Si una petición
+/// falla, se conservan las últimas lecturas y se reintenta en el siguiente
+/// ciclo.
 class SensorViewModel extends Notifier<Map<String, RiverReading>> {
   static const interval = Duration(seconds: 4);
-  static const _liveMaxAge = Duration(minutes: 15);
 
-  final _rand = math.Random();
-  final _baselines = <String, SensorBaseline>{};
-  final _live = <String, RiverReading>{};
+  bool _busy = false;
 
   @override
   Map<String, RiverReading> build() {
-    final timer = Timer.periodic(interval, (_) => _tick());
+    final timer = Timer.periodic(interval, (_) => refresh());
     ref.onDispose(timer.cancel);
-    _setBaselines(ref.read(catalogProvider).sensors);
-    ref.listen(
-      contentProvider,
-      (_, next) => next.whenData((c) => _setBaselines(c.sensors)),
-    );
-    final sub = ref
-        .watch(sensorRepositoryProvider)
-        .watch()
-        .listen(
-          _applyRemote,
-          onError: (Object e) => debugPrint('[RÍOVA] Sensores remotos: $e'),
-        );
-    ref.onDispose(sub.cancel);
-    final now = DateTime.now();
-    return {
-      for (final MapEntry(key: id, value: b) in _baselines.entries)
-        id: RiverReading(
-          quality: b.quality,
-          level: b.level,
-          temperature: b.temperature,
-          ph: b.ph,
-          at: now,
-        ),
-    };
+    Future.microtask(refresh);
+    return const {};
   }
 
-  void _setBaselines(Map<String, SensorBaseline> baselines) {
-    _baselines
-      ..clear()
-      ..addAll(baselines);
-  }
-
-  double _walk(double value, double base, double step, double spread) {
-    final next = value + (_rand.nextDouble() * 2 - 1) * step;
-    // Tirón suave hacia la línea base para que no se desvíe.
-    final pulled = next + (base - next) * 0.15;
-    return pulled.clamp(base - spread, base + spread);
-  }
-
-  void _applyRemote(Map<String, SensorDoc> docs) {
-    for (final MapEntry(key: id, value: d) in docs.entries) {
-      if (!_baselines.containsKey(id)) continue;
-      if (d.baseline case final b?) _baselines[id] = b;
-      final live = d.live;
-      if (live != null && DateTime.now().difference(live.at) < _liveMaxAge) {
-        _live[id] = live;
-      } else {
-        _live.remove(id);
-      }
+  /// Pide las lecturas actuales (no encadena peticiones si una sigue en
+  /// curso).
+  Future<void> refresh() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final readings = await ref.read(sensorRepositoryProvider).fetchReadings();
+      if (ref.mounted) state = Map.unmodifiable(readings);
+    } on Exception catch (e) {
+      debugPrint('[RÍOVA] Sensores: $e');
+    } finally {
+      _busy = false;
     }
-    _tick();
-  }
-
-  void _tick() {
-    final now = DateTime.now();
-    state = {
-      for (final MapEntry(key: id, value: b) in _baselines.entries)
-        id: () {
-          final real = _live[id];
-          if (real != null && now.difference(real.at) < _liveMaxAge) {
-            return real;
-          }
-          final r = state[id];
-          if (r == null) {
-            return RiverReading(
-              quality: b.quality,
-              level: b.level,
-              temperature: b.temperature,
-              ph: b.ph,
-              at: now,
-            );
-          }
-          return RiverReading(
-            quality: _walk(r.quality, b.quality, 1.6, 5).clamp(0, 100),
-            level: _walk(r.level, b.level, 0.03, 0.12),
-            temperature: _walk(r.temperature, b.temperature, 0.15, 0.8),
-            ph: _walk(r.ph, b.ph, 0.04, 0.2),
-            at: now,
-          );
-        }(),
-    };
   }
 }
 

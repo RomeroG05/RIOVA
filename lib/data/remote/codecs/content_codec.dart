@@ -7,7 +7,6 @@ import '../../models/game_decks.dart';
 import '../../models/level.dart';
 import '../../models/medal.dart';
 import '../../models/place.dart';
-import '../../models/river_reading.dart';
 import '../../models/scene_spec.dart';
 
 /// Documentos de una colección: id → datos.
@@ -27,7 +26,6 @@ abstract final class ContentCol {
   static const meta = 'meta';
   static const stories = 'stories';
   static const gameDecks = 'gameDecks';
-  static const sensors = 'sensors';
 
   /// Todas las que forman un [AppContent].
   static const all = [
@@ -43,7 +41,6 @@ abstract final class ContentCol {
     meta,
     stories,
     gameDecks,
-    sensors,
   ];
 }
 
@@ -137,10 +134,6 @@ abstract final class ContentCodec {
       welcomeFacts: welcomeFacts,
       stories: stories,
       decks: decks,
-      sensors: {
-        for (final MapEntry(:key, :value) in col(ContentCol.sensors).entries)
-          key: ?baselineFromMap(value['baseline']),
-      },
     );
   }
 
@@ -426,46 +419,6 @@ abstract final class ContentCodec {
     );
   }
 
-  static SensorBaseline? baselineFromMap(Object? raw) {
-    if (raw is! Map) return null;
-    final q = raw['quality'], l = raw['level'];
-    final t = raw['temperature'], ph = raw['ph'];
-    if (q is! num || l is! num || t is! num || ph is! num) return null;
-    return SensorBaseline(
-      quality: q.toDouble().clamp(0, 100),
-      level: l.toDouble(),
-      temperature: t.toDouble(),
-      ph: ph.toDouble(),
-    );
-  }
-
-  /// `sensors/{id}` (con `liveAt` ya convertido a [DateTime]).
-  static SensorDoc sensorFromMap(String id, Map<String, Object?> d) {
-    final live = d['live'], at = d['liveAt'];
-    RiverReading? reading;
-    if (live is Map && at is DateTime) {
-      double? n(String k) =>
-          live[k] is num ? (live[k] as num).toDouble() : null;
-      final q = n('quality'), l = n('level'), t = n('temperature');
-      final ph = n('ph');
-      if (q != null && l != null && t != null && ph != null) {
-        reading = RiverReading(
-          quality: q.clamp(0, 100),
-          level: l,
-          temperature: t,
-          ph: ph,
-          at: at,
-          live: true,
-        );
-      }
-    }
-    return SensorDoc(
-      placeId: id,
-      baseline: baselineFromMap(d['baseline']),
-      live: reading,
-    );
-  }
-
   // ═════════════ Escritura (tool/export_content_test.dart) ═════════════
 
   static Map<String, Object?> placeToMap(Place p) => {
@@ -647,13 +600,6 @@ abstract final class ContentCodec {
       ],
     },
     GameId.rescata.name: {'trash': d.rescueTrash, 'animals': d.rescueAnimals},
-  };
-
-  static Map<String, Object?> baselineToMap(SensorBaseline b) => {
-    'quality': b.quality,
-    'level': b.level,
-    'temperature': b.temperature,
-    'ph': b.ph,
   };
 
   // ═════════════ Utilidades ═════════════

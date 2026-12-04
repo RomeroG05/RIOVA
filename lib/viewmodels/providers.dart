@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/remote/auth_remote.dart';
 import '../data/remote/content_remote.dart';
-import '../data/remote/sensor_remote.dart';
+import '../data/remote/sensor_api.dart';
 import '../data/remote/stats_remote.dart';
 import '../data/remote/user_remote.dart';
 import '../data/repositories/content_repository.dart';
@@ -38,7 +38,7 @@ final statsRepositoryProvider = Provider<StatsRepository>(
 );
 
 final sensorRepositoryProvider = Provider<SensorRepository>(
-  (ref) => FirestoreSensorRepository(SensorRemote(FirebaseFirestore.instance)),
+  (ref) => ApiSensorRepository(SensorApi()),
 );
 
 /// Se sobrescribe en `main()` con [PrefsSettingsRepository] ya abierto.

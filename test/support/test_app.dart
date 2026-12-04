@@ -11,6 +11,7 @@ import 'package:riova/core/theme/app_theme.dart';
 import 'package:riova/data/models/app_content.dart';
 import 'package:riova/data/models/app_settings.dart';
 import 'package:riova/data/models/explorer.dart';
+import 'package:riova/data/models/river_reading.dart';
 import 'package:riova/data/remote/codecs/content_codec.dart';
 import 'package:riova/data/repositories/content_repository.dart';
 import 'package:riova/data/repositories/explorer_repository.dart';
@@ -38,6 +39,19 @@ final AppContent seedContent = () {
   });
 }();
 
+/// Una lectura del simulador por sector (como si el contenedor estuviera
+/// levantado). Sauces Norte II en alerta, el resto limpio.
+Map<String, RiverReading> sampleReadings(AppContent content) => {
+  for (final p in content.places)
+    p.id: RiverReading(
+      quality: p.id == 'sauces2' ? 70 : 88,
+      level: 0.8,
+      temperature: 15,
+      ph: 7.3,
+      at: DateTime(2026, 12, 4),
+    ),
+};
+
 /// GPS falso: siempre en el centro de Loja.
 class FakeLocationService implements LocationService {
   const FakeLocationService();
@@ -60,8 +74,11 @@ class TestDeps {
     AppSettings settings = const AppSettings(),
     int seed = 7,
     this.contentRepository,
-    this.sensorRepository = const NoSensorRepository(),
-  }) : explorer = InMemoryExplorerRepository(
+    SensorRepository? sensorRepository,
+  }) : sensorRepository =
+           sensorRepository ??
+           InMemorySensorRepository(sampleReadings(content ?? seedContent)),
+       explorer = InMemoryExplorerRepository(
          profile: profile,
          progress: progress,
        ),
