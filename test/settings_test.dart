@@ -5,13 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:riova/app.dart';
 import 'package:riova/core/theme/app_colors.dart';
 import 'package:riova/core/theme/app_theme.dart';
+import 'package:riova/data/models/app_settings.dart';
 import 'package:riova/data/models/explorer.dart';
-import 'package:riova/data/repositories/progress_repository.dart';
+import 'package:riova/data/repositories/settings_repository.dart';
 import 'package:riova/features/profile/profile_screen.dart';
 import 'package:riova/features/profile/settings_screen.dart';
 import 'package:riova/features/profile/store_screen.dart';
-import 'package:riova/state/explorer_controller.dart';
-import 'package:riova/state/settings_controller.dart';
+import 'package:riova/viewmodels/providers.dart';
+import 'package:riova/viewmodels/settings_view_model.dart';
+
+import 'support/test_app.dart';
 
 const _profile = ExplorerProfile(
   name: 'Thony',
@@ -30,16 +33,16 @@ Future<void> _pumpNarrow(
   addTearDown(tester.view.reset);
   AppColors.dark = dark;
   addTearDown(() => AppColors.dark = false);
+  final deps = TestDeps(
+    profile: _profile,
+    progress: const ExplorerProgress(gotitas: 300),
+  );
+  final c = ProviderContainer(overrides: deps.overrides);
+  addTearDown(c.dispose);
+  await tester.runAsync(() => TestDeps.load(c));
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        progressRepositoryProvider.overrideWithValue(
-          InMemoryProgressRepository(
-            profile: _profile,
-            progress: const ExplorerProgress(gotitas: 300),
-          ),
-        ),
-      ],
+    UncontrolledProviderScope(
+      container: c,
       child: MaterialApp(
         theme: AppTheme.build(),
         builder: (context, child) => MediaQuery(
@@ -57,7 +60,7 @@ Future<void> _pumpNarrow(
 void main() {
   test('los ajustes se guardan y toleran valores desconocidos', () {
     const s = AppSettings(
-      themeMode: ThemeMode.dark,
+      themeMode: AppThemeMode.dark,
       textSize: TextSize.huge,
       reduceMotion: true,
       voiceSpeed: VoiceSpeed.slow,
@@ -74,14 +77,14 @@ void main() {
     );
     addTearDown(c.dispose);
     c.read(settingsProvider.notifier)
-      ..setThemeMode(ThemeMode.dark)
+      ..setThemeMode(AppThemeMode.dark)
       ..setTextSize(TextSize.large)
       ..setReduceMotion(true)
       ..setVoiceSpeed(VoiceSpeed.fast);
     expect(
       repo.load(),
       const AppSettings(
-        themeMode: ThemeMode.dark,
+        themeMode: AppThemeMode.dark,
         textSize: TextSize.large,
         reduceMotion: true,
         voiceSpeed: VoiceSpeed.fast,
@@ -143,19 +146,13 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     addTearDown(() => AppColors.dark = false);
-    final settings = InMemorySettingsRepository(
-      const AppSettings(themeMode: ThemeMode.light),
+    final deps = TestDeps(
+      profile: _profile,
+      settings: const AppSettings(themeMode: AppThemeMode.light),
     );
+    final settings = deps.settings;
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          progressRepositoryProvider.overrideWithValue(
-            InMemoryProgressRepository(profile: _profile),
-          ),
-          settingsRepositoryProvider.overrideWithValue(settings),
-        ],
-        child: const RiovaApp(),
-      ),
+      ProviderScope(overrides: deps.overrides, child: const RiovaApp()),
     );
     await tester.pump(const Duration(seconds: 1));
     final context = tester.element(find.byType(Navigator).first);
@@ -168,7 +165,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(AppColors.dark, isTrue);
-    expect(settings.load().themeMode, ThemeMode.dark);
+    expect(settings.load().themeMode, AppThemeMode.dark);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).last);
     expect(scaffold, isNotNull);
     expect(

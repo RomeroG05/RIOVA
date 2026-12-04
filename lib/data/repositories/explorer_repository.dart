@@ -64,12 +64,21 @@ class FirestoreExplorerRepository implements ExplorerRepository {
   Future<ExplorerSnapshot> load() async {
     final uid = await _uid();
     final legacy = await _legacy?.read();
+    final data = await _users.load(uid);
+    final remote = data == null ? null : _fromDoc(data);
     if (legacy != null) {
       // El teléfono era la fuente de verdad hasta ahora: se sube y se borra.
-      return legacy;
+      // Si la nube ya tiene más avance (se copió antes), gana la nube.
+      if (remote == null ||
+          legacy.progress.gotitas >= remote.progress.gotitas) {
+        return legacy;
+      }
+      await _legacy?.clear();
     }
-    final data = await _users.load(uid);
-    if (data == null) return const ExplorerSnapshot();
+    return remote ?? const ExplorerSnapshot();
+  }
+
+  static ExplorerSnapshot _fromDoc(Map<String, Object?> data) {
     final profile = data['profile'];
     final progress = data['progress'];
     return ExplorerSnapshot(

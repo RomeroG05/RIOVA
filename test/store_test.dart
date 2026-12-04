@@ -1,90 +1,84 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riova/core/theme/app_theme.dart';
 import 'package:riova/core/widgets/hat.dart';
 import 'package:riova/core/widgets/profile_banner.dart';
-import 'package:riova/data/content/banner_content.dart';
-import 'package:riova/data/content/game_content.dart';
-import 'package:riova/data/content/hat_content.dart';
+import 'package:riova/data/models/catalog.dart';
 import 'package:riova/data/models/explorer.dart';
-import 'package:riova/data/repositories/progress_repository.dart';
+import 'package:riova/data/models/game.dart';
 import 'package:riova/features/profile/store_screen.dart';
-import 'package:riova/state/explorer_controller.dart';
+import 'package:riova/viewmodels/explorer_view_model.dart';
 
-ProviderContainer _container(ProgressRepository repo) {
-  final c = ProviderContainer(
-    overrides: [progressRepositoryProvider.overrideWithValue(repo)],
-  );
-  addTearDown(c.dispose);
-  return c;
+import 'support/test_app.dart';
+
+final hats = seedContent.hats;
+final banners = seedContent.banners;
+HatInfo? hatById(String id) => seedContent.hatById(id);
+BannerInfo? bannerById(String id) => seedContent.bannerById(id);
+
+Future<(ProviderContainer, TestDeps)> _container(
+  ExplorerProgress progress,
+) async {
+  final deps = TestDeps(progress: progress);
+  return (await deps.container(), deps);
 }
 
 void main() {
-  test('comprar gasta gotitas disponibles pero no baja el nivel', () {
-    final repo = InMemoryProgressRepository(
-      progress: const ExplorerProgress(gotitas: 300), // Nivel 3
+  test('comprar gasta gotitas disponibles pero no baja el nivel', () async {
+    final (c, deps) = await _container(
+      const ExplorerProgress(gotitas: 300), // Nivel 3
     );
-    final c = _container(repo);
     final ctrl = c.read(explorerProvider.notifier);
-    final levelBefore = c.read(explorerProvider).level.level;
+    final levelBefore = c.read(explorerStateProvider).level.level;
     expect(levelBefore, 3);
 
     expect(ctrl.buyHat(hatById('detective')!), Purchase.bought); // 200
-    final p = c.read(explorerProvider).progress;
+    final p = c.read(explorerStateProvider).progress;
     expect(p.wallet, 100);
     expect(p.gotitas, 300);
-    expect(c.read(explorerProvider).level.level, levelBefore);
+    expect(c.read(explorerStateProvider).level.level, levelBefore);
     expect(p.equippedHat, 'detective');
 
     expect(ctrl.buyHat(hatById('chullo')!), Purchase.notEnough); // 120
     expect(ctrl.buyHat(hatById('detective')!), Purchase.alreadyOwned);
 
     // Se guarda y se recupera (también es lo que se sube a Firebase).
-    final restored = repo.loadProgress();
+    await pumpEventQueue();
+    final restored = deps.explorer.savedProgress;
     expect(restored.spent, 200);
     expect(restored.ownedHats, {'detective'});
     expect(restored.equippedHat, 'detective');
   });
 
-  test('ponerse y quitarse un sombrero; no se puede poner uno no comprado', () {
-    final c = _container(
-      InMemoryProgressRepository(
-        progress: const ExplorerProgress(
-          gotitas: 500,
-          ownedHats: {'chullo'},
-          spent: 80,
-        ),
-      ),
-    );
-    final ctrl = c.read(explorerProvider.notifier);
-    ctrl.equipHat('corona_gotitas');
-    expect(c.read(explorerProvider).progress.equippedHat, isNull);
-    ctrl.equipHat('chullo');
-    expect(c.read(explorerProvider).progress.equippedHat, 'chullo');
-    ctrl.equipHat(null);
-    expect(c.read(explorerProvider).progress.equippedHat, isNull);
-  });
+  test(
+    'ponerse y quitarse un sombrero; no se puede poner uno no comprado',
+    () async {
+      final (c, _) = await _container(
+        const ExplorerProgress(gotitas: 500, ownedHats: {'chullo'}, spent: 80),
+      );
+      final ctrl = c.read(explorerProvider.notifier);
+      ctrl.equipHat('corona_gotitas');
+      expect(c.read(explorerStateProvider).progress.equippedHat, isNull);
+      ctrl.equipHat('chullo');
+      expect(c.read(explorerStateProvider).progress.equippedHat, 'chullo');
+      ctrl.equipHat(null);
+      expect(c.read(explorerStateProvider).progress.equippedHat, isNull);
+    },
+  );
 
-  test('los sombreros de nivel alto no se compran antes de tiempo', () {
+  test('los sombreros de nivel alto no se compran antes de tiempo', () async {
     // 700 gotitas = Nivel 4: alcanza para la Corona (650) pero pide Nivel 7.
-    final c = _container(
-      InMemoryProgressRepository(
-        progress: const ExplorerProgress(gotitas: 700),
-      ),
-    );
+    final (c, _) = await _container(const ExplorerProgress(gotitas: 700));
     final ctrl = c.read(explorerProvider.notifier);
-    expect(c.read(explorerProvider).level.level, 4);
+    expect(c.read(explorerStateProvider).level.level, 4);
     expect(ctrl.buyHat(hatById('corona_gotitas')!), Purchase.levelLocked);
     expect(ctrl.buyHat(hatById('colibri')!), Purchase.levelLocked);
     expect(ctrl.buyHat(hatById('paja_toquilla')!), Purchase.bought); // 330
-    expect(c.read(explorerProvider).progress.wallet, 370);
+    expect(c.read(explorerStateProvider).progress.wallet, 370);
   });
 
-  test('subir de nivel avisa los sombreros nuevos de la tienda', () {
-    final c = _container(
-      InMemoryProgressRepository(progress: const ExplorerProgress(gotitas: 80)),
-    );
+  test('subir de nivel avisa los sombreros nuevos de la tienda', () async {
+    final (c, _) = await _container(const ExplorerProgress(gotitas: 80));
     final out = c
         .read(explorerProvider.notifier)
         .completeGame(GameId.quiz, won: true); // +20 → 100 = Nivel 2
@@ -93,7 +87,7 @@ void main() {
     expect(out.newBanners.map((b) => b.id), ['bosque_sauces']);
   });
 
-  test('10 sombreros con id único y precios crecientes', () {
+  test('10 sombreros con id único y precios crecientes', () async {
     expect(hats, hasLength(10));
     expect(hats.map((h) => h.id).toSet(), hasLength(10));
     for (var i = 1; i < hats.length; i++) {
@@ -102,11 +96,10 @@ void main() {
   });
 
   group('Banners del perfil', () {
-    test('se compran igual que los sombreros: nivel + gotitas', () {
-      final repo = InMemoryProgressRepository(
-        progress: const ExplorerProgress(gotitas: 300, spent: 60), // Nivel 3
+    test('se compran igual que los sombreros: nivel + gotitas', () async {
+      final (c, deps) = await _container(
+        const ExplorerProgress(gotitas: 300, spent: 60), // Nivel 3
       );
-      final c = _container(repo);
       final ctrl = c.read(explorerProvider.notifier);
       expect(
         ctrl.buyBanner(bannerById('noche_estrellada')!), // pide Nivel 4
@@ -118,40 +111,42 @@ void main() {
         ctrl.buyBanner(bannerById('bosque_sauces')!),
         Purchase.alreadyOwned,
       );
-      final p = c.read(explorerProvider).progress;
+      final p = c.read(explorerStateProvider).progress;
       expect(p.wallet, 300 - 60 - 160);
       expect(p.gotitas, 300); // el nivel no baja
       expect(p.equippedBanner, 'bosque_sauces');
 
-      final restored = repo.loadProgress();
+      await pumpEventQueue();
+      final restored = deps.explorer.savedProgress;
       expect(restored.ownedBanners, {'bosque_sauces'});
       expect(restored.equippedBanner, 'bosque_sauces');
       expect(restored.spent, 220);
     });
 
-    test('equipar y quitar; sombrero y banner son independientes', () {
-      final c = _container(
-        InMemoryProgressRepository(
-          progress: const ExplorerProgress(
-            gotitas: 500,
-            ownedHats: {'chullo'},
-            equippedHat: 'chullo',
-            ownedBanners: {'cielo_andino'},
-          ),
+    test('equipar y quitar; sombrero y banner son independientes', () async {
+      final (c, _) = await _container(
+        const ExplorerProgress(
+          gotitas: 500,
+          ownedHats: {'chullo'},
+          equippedHat: 'chullo',
+          ownedBanners: {'cielo_andino'},
         ),
       );
       final ctrl = c.read(explorerProvider.notifier);
       ctrl.equipBanner('aurora_gotitas'); // no comprado
-      expect(c.read(explorerProvider).progress.equippedBanner, isNull);
+      expect(c.read(explorerStateProvider).progress.equippedBanner, isNull);
       ctrl.equipBanner('cielo_andino');
-      expect(c.read(explorerProvider).progress.equippedBanner, 'cielo_andino');
-      expect(c.read(explorerProvider).progress.equippedHat, 'chullo');
+      expect(
+        c.read(explorerStateProvider).progress.equippedBanner,
+        'cielo_andino',
+      );
+      expect(c.read(explorerStateProvider).progress.equippedHat, 'chullo');
       ctrl.equipBanner(null);
-      expect(c.read(explorerProvider).progress.equippedBanner, isNull);
-      expect(c.read(explorerProvider).progress.equippedHat, 'chullo');
+      expect(c.read(explorerStateProvider).progress.equippedBanner, isNull);
+      expect(c.read(explorerStateProvider).progress.equippedHat, 'chullo');
     });
 
-    test('progreso antiguo sin banners se carga sin errores', () {
+    test('progreso antiguo sin banners se carga sin errores', () async {
       final p = ExplorerProgress.fromJson({'gotitas': 120, 'spent': 60});
       expect(p.ownedBanners, isEmpty);
       expect(p.equippedBanner, isNull);
@@ -168,7 +163,7 @@ void main() {
       expect(again.copyWith(equippedBanner: null).equippedBanner, isNull);
     });
 
-    test('8 banners con id único, precios crecientes y niveles 1–7', () {
+    test('8 banners con id único, precios crecientes y niveles 1–7', () async {
       expect(banners, hasLength(8));
       expect(banners.map((b) => b.id).toSet(), hasLength(8));
       for (var i = 1; i < banners.length; i++) {
@@ -186,29 +181,18 @@ void main() {
   testWidgets('la tienda se dibuja completa en un teléfono angosto', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2220);
-    tester.view.devicePixelRatio = 3;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.15;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          progressRepositoryProvider.overrideWithValue(
-            InMemoryProgressRepository(
-              profile: const ExplorerProfile(
-                name: 'Thony',
-                avatar: ExplorerAvatar.oso,
-                age: 8,
-              ),
-              progress: const ExplorerProgress(gotitas: 300),
-            ),
-          ),
-        ],
-        child: MaterialApp(theme: AppTheme.light(), home: const StoreScreen()),
+    await pumpNarrow(
+      tester,
+      const StoreScreen(),
+      deps: TestDeps(
+        profile: const ExplorerProfile(
+          name: 'Thony',
+          avatar: ExplorerAvatar.oso,
+          age: 8,
+        ),
+        progress: const ExplorerProgress(gotitas: 300),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 800));
     expect(
       find.byType(WithHat),
       findsWidgets,
