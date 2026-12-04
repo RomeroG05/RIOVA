@@ -79,6 +79,12 @@ const server = createServer((req, res) => {
   if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (path === '/readings') return send(res, 200, snapshot());
   if (path === '/health') return send(res, 200, { ok: true });
+  if (path === '/') {
+    return send(res, 200, {
+      service: 'RÍOVA sensor-sim',
+      endpoints: ['/readings', '/health'],
+    });
+  }
   send(res, 404, { error: 'not found' });
 });
 
