@@ -2,7 +2,7 @@
 // tool/content/ (la app NO trae contenido empaquetado: lo lee de Firestore).
 //
 //   flutter test tool/export_content_test.dart   # genera firebase/seed.json
-//   python tool/seed_firestore.py                # lo sube a Firestore
+//   node tool/seed_firestore.mjs --key clave.json # lo sube a Firestore
 //
 // Además comprueba que el seed se pueda leer con el mismo codec que usa la
 // app, así nunca se sube contenido que la app no entienda.

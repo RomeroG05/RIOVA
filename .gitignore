@@ -67,7 +67,7 @@ key.properties
 *.keystore
 
 # Variables locales / credenciales de servidor (p. ej. cuenta de servicio
-# para un sensor IoT o para tool/seed_firestore.py)
+# para un sensor IoT o para tool/seed_firestore.mjs)
 .env
 .env.*
 *service-account*.json

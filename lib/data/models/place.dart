@@ -6,13 +6,12 @@ import 'scene_spec.dart';
 /// Ríos de Loja. Los colores e íconos los decide la vista
 /// (`core/presentation/content_style.dart`).
 enum River {
-  malacatos('Río Malacatos', 'Malacatos', 'Oeste'),
-  zamora('Río Zamora', 'Zamora', 'Este');
+  malacatos('Río Malacatos', 'Malacatos'),
+  zamora('Río Zamora', 'Zamora');
 
-  const River(this.label, this.shortLabel, this.side);
+  const River(this.label, this.shortLabel);
   final String label;
   final String shortLabel;
-  final String side;
 }
 
 enum Zone {

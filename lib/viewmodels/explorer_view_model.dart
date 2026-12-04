@@ -34,7 +34,6 @@ class ExplorerState {
   LevelProgress get level => content.levelFor(progress.gotitas);
   int get streak => currentStreak(progress.activeDays, DateTime.now());
   int get unlockedMedals => content.unlockedMedalCount(progress);
-  int get scanned => content.scannedCount(progress);
 
   bool isGameUnlocked(GameInfo game) => content.gameUnlocked(game, progress);
   int get unlockedGameCount => content.unlockedGames(progress).length;

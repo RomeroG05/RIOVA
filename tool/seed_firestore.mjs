@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Sube el contenido de RÍOVA (firebase/seed.json) a Cloud Firestore.
-// Equivalente a tool/seed_firestore.py, para equipos sin Python ni gcloud:
-// solo necesita Node 18+ (sin paquetes npm).
+// Solo necesita Node 18+ (sin paquetes npm).
 //
 // Uso (desde la raíz del proyecto):
 //
