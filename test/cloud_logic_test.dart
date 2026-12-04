@@ -3,25 +3,19 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:riova/data/models/app_content.dart';
 import 'package:riova/data/models/river_reading.dart';
 import 'package:riova/data/remote/codecs/content_codec.dart';
 import 'package:riova/data/repositories/content_repository.dart';
+import 'package:riova/data/remote/sensor_api.dart';
 import 'package:riova/data/repositories/sensor_repository.dart';
 import 'package:riova/viewmodels/content_view_model.dart';
 import 'package:riova/viewmodels/explorer_view_model.dart';
 import 'package:riova/viewmodels/sensor_view_model.dart';
 
 import 'support/test_app.dart';
-
-/// Sensores "reales" de prueba.
-class _FakeSensors implements SensorRepository {
-  _FakeSensors(this.docs);
-  final Map<String, SensorDoc> docs;
-
-  @override
-  Stream<Map<String, SensorDoc>> watch() => Stream.value(docs);
-}
 
 /// Contenido que cambia mientras la app está abierta (edición en consola).
 class _LiveContent implements ContentRepository {
@@ -104,7 +98,6 @@ void main() {
         welcomeFacts: seedContent.welcomeFacts,
         stories: seedContent.stories,
         decks: seedContent.decks,
-        sensors: seedContent.sensors,
       );
       live.controller.add(fewer);
       await pumpEventQueue();
@@ -113,33 +106,68 @@ void main() {
     });
   });
 
-  group('Sensores desde Firestore', () {
-    test('una lectura IoT reciente reemplaza la simulación', () async {
-      final docs = {
-        'jipiro': ContentCodec.sensorFromMap('jipiro', {
-          'baseline': {'quality': 50},
-          'live': {'quality': 42, 'level': 1.8, 'temperature': 13, 'ph': 6.5},
-          'liveAt': DateTime.now(),
+  group('API de sensores', () {
+    // Respuesta tal como la manda el simulador (sensor-sim/server.mjs).
+    const simulatorBody = '''
+{"simulated": true, "readings": {
+  "jipiro":  {"quality": 42, "level": 1.8, "temperature": 13, "ph": 6.5,
+              "at": "2026-12-04T03:00:00.000Z"},
+  "tebaida": {"quality": 90.5, "level": 0.7, "temperature": 15.1, "ph": 7.3,
+              "at": "2026-12-04T03:00:00.000Z"},
+  "roto":    {"quality": "no es número"}
+}}''';
+
+    test('fetchReadings convierte el JSON al modelo de la app', () async {
+      Uri? asked;
+      final api = SensorApi(
+        baseUrl: 'http://sim:8080/',
+        client: MockClient((req) async {
+          asked = req.url;
+          return http.Response(
+            simulatorBody,
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
         }),
-        'tebaida': ContentCodec.sensorFromMap('tebaida', {
-          'live': {'quality': 10},
-          'liveAt': DateTime.now().subtract(const Duration(hours: 2)),
-        }),
-      };
-      final deps = TestDeps(sensorRepository: _FakeSensors(docs));
+      );
+      final r = await api.fetchReadings();
+      expect(asked.toString(), 'http://sim:8080/readings');
+      expect(r.keys, unorderedEquals(['jipiro', 'tebaida']));
+      expect(r['jipiro']!.quality, 42);
+      expect(r['jipiro']!.levelLabel, 'Crecida');
+      expect(r['jipiro']!.live, isFalse, reason: 'viene del simulador');
+      expect(r['tebaida']!.at.toUtc(), DateTime.utc(2026, 12, 4, 3));
+    });
+
+    test('un error de la API se informa como SensorApiException', () async {
+      final api = SensorApi(
+        baseUrl: 'http://sim:8080',
+        client: MockClient((_) async => http.Response('caído', 503)),
+      );
+      expect(api.fetchReadings(), throwsA(isA<SensorApiException>()));
+    });
+
+    test('el ViewModel publica las lecturas del repositorio', () async {
+      final repo = InMemorySensorRepository({
+        'jipiro': RiverReading(
+          quality: 42,
+          level: 1.8,
+          temperature: 13,
+          ph: 6.5,
+          at: DateTime.now(),
+        ),
+      });
+      final deps = TestDeps(sensorRepository: repo);
       final c = ProviderContainer(overrides: deps.overrides);
       addTearDown(c.dispose);
       await TestDeps.load(c);
       c.listen(sensorNetworkProvider, (_, _) {});
       await pumpEventQueue();
       final jipiro = c.read(placeReadingProvider('jipiro'))!;
-      expect(jipiro.live, isTrue);
       expect(jipiro.quality, 42);
-      expect(jipiro.levelLabel, 'Crecida');
-      final tebaida = c.read(placeReadingProvider('tebaida'))!;
-      expect(tebaida.live, isFalse, reason: 'lectura de hace 2 h = vieja');
-      expect(tebaida.quality, greaterThan(70));
-      expect(c.read(networkSummaryProvider), isNotNull);
+      expect(jipiro.status, RiverStatus.alert);
+      expect(c.read(placeReadingProvider('tebaida')), isNull);
+      expect(c.read(networkSummaryProvider).alerts, 1);
     });
   });
 }

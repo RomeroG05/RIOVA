@@ -20,7 +20,6 @@ import 'content/hat_content.dart';
 import 'content/places_content.dart';
 import 'content/quiz_content.dart';
 import 'content/sectors_content.dart';
-import 'content/sensors_content.dart';
 import 'content/texts_content.dart';
 
 import 'package:riova/data/models/game_decks.dart';
@@ -91,15 +90,6 @@ Map<String, Docs> buildSeed() {
         rescueAnimals: rescueAnimals,
       ),
     ),
-    ContentCol.sensors: {
-      for (final p in bundledPlaces)
-        p.id: {
-          'placeId': p.id,
-          'name': p.name,
-          'source': 'simulado',
-          'baseline': ContentCodec.baselineToMap(defaultBaseline(p)),
-        },
-    },
   };
 }
 
@@ -133,7 +123,6 @@ void main() {
     expect(content.decks.clues, hasLength(detectiveClues.length));
     expect(content.decks.nature, hasLength(natureCards.length));
     expect(content.decks.wordSets, hasLength(wordSets.length));
-    expect(content.sensors.keys.toSet(), {for (final p in bundledPlaces) p.id});
 
     File('firebase/seed.json')
       ..createSync(recursive: true)

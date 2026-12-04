@@ -1,0 +1,80 @@
+{
+  "capuli2": {
+    "quality": 89.94,
+    "level": 0.67,
+    "temperature": 16.1,
+    "ph": 7.29
+  },
+  "capuli1": {
+    "quality": 70.47,
+    "level": 0.69,
+    "temperature": 15.83,
+    "ph": 7.49
+  },
+  "tebaida": {
+    "quality": 87.22,
+    "level": 0.68,
+    "temperature": 14.86,
+    "ph": 7.55
+  },
+  "supermaxi": {
+    "quality": 93.45,
+    "level": 0.77,
+    "temperature": 17.35,
+    "ph": 7.15
+  },
+  "el_leon": {
+    "quality": 92.69,
+    "level": 0.88,
+    "temperature": 15,
+    "ph": 7.33
+  },
+  "puerta": {
+    "quality": 90.44,
+    "level": 0.75,
+    "temperature": 15.23,
+    "ph": 7.5
+  },
+  "mayorista": {
+    "quality": 92.14,
+    "level": 0.93,
+    "temperature": 16.33,
+    "ph": 7.41
+  },
+  "jipiro": {
+    "quality": 86.5,
+    "level": 0.91,
+    "temperature": 15.69,
+    "ph": 7.54
+  },
+  "la_paz": {
+    "quality": 92.65,
+    "level": 0.78,
+    "temperature": 16.62,
+    "ph": 7.26
+  },
+  "amable_maria": {
+    "quality": 86.45,
+    "level": 0.61,
+    "temperature": 17.28,
+    "ph": 7.19
+  },
+  "comil": {
+    "quality": 89.79,
+    "level": 0.66,
+    "temperature": 14.89,
+    "ph": 7.09
+  },
+  "sauces1": {
+    "quality": 87.56,
+    "level": 0.79,
+    "temperature": 17.1,
+    "ph": 7.38
+  },
+  "sauces2": {
+    "quality": 70.71,
+    "level": 0.69,
+    "temperature": 17.06,
+    "ph": 7.5
+  }
+}

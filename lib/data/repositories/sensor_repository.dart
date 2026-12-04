@@ -1,24 +1,28 @@
 import '../models/river_reading.dart';
-import '../remote/sensor_remote.dart';
+import '../remote/sensor_api.dart';
 
-/// Documentos de la red de sensores (`sensors/{id}`).
+/// Lecturas actuales de la red de sensores, por id de sector.
 abstract interface class SensorRepository {
-  Stream<Map<String, SensorDoc>> watch();
+  Future<Map<String, RiverReading>> fetchReadings();
 }
 
-class FirestoreSensorRepository implements SensorRepository {
-  FirestoreSensorRepository(this._remote);
+/// Lee de la API de sensores (hoy el simulador de Docker; mañana la API de
+/// la universidad). El único punto a cambiar es [SensorApi.fetchReadings].
+class ApiSensorRepository implements SensorRepository {
+  ApiSensorRepository(this._api);
 
-  final SensorRemote _remote;
+  final SensorApi _api;
 
   @override
-  Stream<Map<String, SensorDoc>> watch() => _remote.watch();
+  Future<Map<String, RiverReading>> fetchReadings() => _api.fetchReadings();
 }
 
-/// Sin sensores reales (tests): la red usa solo la simulación.
-class NoSensorRepository implements SensorRepository {
-  const NoSensorRepository();
+/// Lecturas fijas en memoria (tests).
+class InMemorySensorRepository implements SensorRepository {
+  InMemorySensorRepository([this.readings = const {}]);
+
+  Map<String, RiverReading> readings;
 
   @override
-  Stream<Map<String, SensorDoc>> watch() => const Stream.empty();
+  Future<Map<String, RiverReading>> fetchReadings() async => readings;
 }

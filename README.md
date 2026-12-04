@@ -21,7 +21,7 @@ Taller de Proyectos Urbano Arquitectónicos II, Loja, enero 2026.
 - **Progresión**: gotitas (XP), 8 niveles, 14 medallas (solo por nivel o por escanear QR), racha diaria y
   misión del día.
 - **Tienda de sombreros** para el avatar (10 sombreros), pagados con gotitas disponibles sin bajar de nivel.
-- **Semáforo fluvial** con sensores simulados (listos para recibir lecturas reales de sensores IoT).
+- **Semáforo fluvial** con lecturas de una API de sensores (hoy un simulador en Docker; lista para la API de la universidad).
 - **Firebase**: contenido editable desde la consola, avance de cada explorador (sesión anónima) y contadores.
 
 ## Tecnologías
@@ -55,15 +55,15 @@ flutter build apk --release --split-per-abi
 lib/
 ├── core/            tema, animaciones, mascota "Río", widgets comunes, router
 ├── data/
-│   ├── content/     sectores, juegos, medallas, misiones, sombreros (contenido empaquetado)
-│   ├── models/      modelos (Place, ExplorerProgress…)
-│   ├── remote/      Firebase: sincronización de contenido y del explorador
-│   └── repositories/ guardado local
-├── features/        pantallas: onboarding, inicio, mapa, sector, QR, juegos, perfil, tienda, biblioteca
-└── state/           estado (Riverpod): explorador, sensores, lectura en voz alta
+│   ├── models/      modelos (Place, ExplorerProgress, RiverReading…)
+│   ├── remote/      Firebase y API de sensores (HTTP)
+│   └── repositories/ acceso a datos para los ViewModels
+├── features/        pantallas (View): onboarding, inicio, mapa, sector, QR, juegos, perfil, tienda, biblioteca
+└── viewmodels/      lógica y estado (Riverpod): explorador, juegos, sensores, lectura en voz alta
 assets/              fuentes, fotos de los sectores, ícono
 firestore.rules      reglas de seguridad de Firestore
 tool/                exportar y subir el contenido a Firestore, generar el ícono
+sensor-sim/          simulador de sensores (Docker)
 test/                pruebas (lógica, juegos, pantallas angostas, tienda)
 ```
 
@@ -71,7 +71,7 @@ test/                pruebas (lógica, juegos, pantallas angostas, tienda)
 
 | Colección | Contenido |
 | --- | --- |
-| `sectors`, `quizBank`, `games`, `medals`, `missions`, `sensors`, `meta` | Contenido de la app (lectura pública; se edita desde la consola) |
+| `sectors`, `quizBank`, `games`, `medals`, `missions`, `meta` (y más) | Contenido de la app (lectura pública; se edita desde la consola) |
 | `users/{uid}` (+ `visits`, `games`) | Avance de cada explorador; cada teléfono solo ve lo suyo |
 | `sectorStats`, `gameStats` | Contadores anónimos |
 
@@ -80,8 +80,24 @@ test/                pruebas (lógica, juegos, pantallas angostas, tienda)
   `flutter test tool/export_content_test.dart` y luego `node tool/seed_firestore.mjs --key clave.json --prune`
   (la clave es de una cuenta de servicio del proyecto; ver el script).
 - Publicar las reglas: `firebase deploy --only firestore:rules --project appriova`.
-- Los sensores son simulados. Un sensor real puede escribir `sensors/{sector}.live` y `liveAt` con una cuenta
-  de servicio (Admin SDK) y la app mostrará esa lectura.
+
+## Sensores (simulador en Docker)
+
+La app lee los sensores de una API HTTP. Mientras llega la de la universidad, se usa el simulador de
+`sensor-sim/` (`GET /readings`, puerto 8080):
+
+```bash
+docker compose up -d --build                    # levanta el simulador
+curl http://localhost:8080/readings             # prueba
+
+flutter run                                     # emulador: usa http://10.0.2.2:8080
+adb reverse tcp:8080 tcp:8080                   # teléfono por USB
+flutter run --dart-define=SENSOR_API_URL=http://localhost:8080
+flutter run --dart-define=SENSOR_API_URL=http://<IP-LAN-de-la-PC>:8080   # teléfono por Wi-Fi
+```
+
+Cuando llegue la API de la universidad, solo se cambia `SensorApi.fetchReadings()` en
+`lib/data/remote/sensor_api.dart` (y la URL con `--dart-define=SENSOR_API_URL=...`).
 
 ## Pruebas
 
