@@ -11,10 +11,7 @@
     <application
         android:label="RÍOVA"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true">
-        <!-- usesCleartextTraffic: el simulador de sensores (Docker) es http://.
-             Quitarlo cuando la API de sensores de la universidad sea https. -->
+        android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -6,17 +6,10 @@ import '../models/river_reading.dart';
 
 /// URL base de la API de sensores.
 ///
-/// Por defecto, el simulador (sensor-sim/) desplegado en Cloud Run: funciona
-/// en cualquier teléfono y red, sin la PC. Para usar otro destino:
-///
-///   flutter run --dart-define=SENSOR_API_URL=http://10.0.2.2:8080
-///   (simulador en Docker de la PC, visto desde el emulador)
-///
-///   flutter run --dart-define=SENSOR_API_URL=http://192.168.1.50:8080
-///   (simulador en Docker, teléfono físico en la misma Wi-Fi: IP LAN de la PC)
+/// Por defecto, el simulador (sensor-sim/) desplegado en Cloud Run. Para la
+/// API de la universidad, cambia este `defaultValue` o ejecuta:
 ///
 ///   flutter run --dart-define=SENSOR_API_URL=https://api.universidad...
-///   (API de la universidad)
 const sensorApiBaseUrl = String.fromEnvironment(
   'SENSOR_API_URL',
   defaultValue: 'https://riova-sensor-sim-325607436898.us-east1.run.app',
