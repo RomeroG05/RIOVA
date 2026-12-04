@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
+
 import '../models/app_content.dart';
 import '../remote/codecs/content_codec.dart';
 import '../remote/content_remote.dart';
@@ -36,8 +38,27 @@ class FirestoreContentRepository implements ContentRepository {
           );
         }
       },
+      handleError: (error, stack, sink) =>
+          sink.addError(_explain(error), stack),
     ),
   );
+
+  /// Traduce los errores de Firestore a mensajes que la pantalla de carga
+  /// puede mostrar tal cual.
+  static Object _explain(Object error) {
+    if (error is! FirebaseException) return error;
+    return switch (error.code) {
+      'permission-denied' => const ContentException(
+        'La aventura todavía no está publicada en la nube.\n'
+        '(Faltan las reglas o el contenido nuevo en Firestore).',
+      ),
+      'unavailable' => const ContentException(
+        'Conéctate a internet para descargar la aventura.',
+        offline: true,
+      ),
+      _ => error,
+    };
+  }
 }
 
 /// Contenido fijo en memoria (tests y vistas previas).
