@@ -5,7 +5,7 @@ rules_version = '2';
 // * Contenido (sectores, preguntas, juegos, medallas, misiones, tienda,
 //   niveles, economía, biblioteca, mazos de los minijuegos y sensores):
 //   todos pueden leerlo; solo se edita desde la consola de Firebase (que no
-//   pasa por estas reglas) o con tool/seed_firestore.py usando una cuenta
+//   pasa por estas reglas) o con tool/seed_firestore.mjs usando una cuenta
 //   del proyecto.
 // * users/{uid}: cada teléfono (sesión anónima) solo ve y edita lo suyo.
 // * sectorStats / gameStats: contadores anónimos; solo se pueden sumar de a 1.

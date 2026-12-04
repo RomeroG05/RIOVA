@@ -14,7 +14,6 @@ import 'package:flutter/widgets.dart';
 abstract final class AppMotion {
   static const Curve easeOut = Cubic(0.23, 1, 0.32, 1);
   static const Curve easeInOut = Cubic(0.77, 0, 0.175, 1);
-  static const Curve drawer = Cubic(0.32, 0.72, 0, 1);
 
   /// Sobrepaso suave para momentos lúdicos (selección de avatar, premios).
   static const Curve playful = Cubic(0.34, 1.4, 0.64, 1);

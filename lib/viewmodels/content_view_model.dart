@@ -9,9 +9,6 @@ export '../data/remote/codecs/content_codec.dart' show ContentException;
 class ContentViewModel extends StreamNotifier<AppContent> {
   @override
   Stream<AppContent> build() => ref.watch(contentRepositoryProvider).watch();
-
-  /// Vuelve a intentar tras un error (por ejemplo, sin conexión).
-  void retry() => ref.invalidateSelf();
 }
 
 final contentProvider = StreamNotifierProvider<ContentViewModel, AppContent>(

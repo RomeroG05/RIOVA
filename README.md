@@ -77,8 +77,8 @@ test/                pruebas (lógica, juegos, pantallas angostas, tienda)
 
 - Lo que se edite en Firestore (por ejemplo, el titular de un sector) aparece en la app sin publicar otra versión.
 - Para actualizar el contenido desde el código:
-  `flutter test tool/export_content_test.dart` y luego `python3 tool/seed_firestore.py --prune`
-  (con las reglas activas necesita un token de una cuenta del proyecto; ver el script).
+  `flutter test tool/export_content_test.dart` y luego `node tool/seed_firestore.mjs --key clave.json --prune`
+  (la clave es de una cuenta de servicio del proyecto; ver el script).
 - Publicar las reglas: `firebase deploy --only firestore:rules --project appriova`.
 - Los sensores son simulados. Un sensor real puede escribir `sensors/{sector}.live` y `liveAt` con una cuenta
   de servicio (Admin SDK) y la app mostrará esa lectura.
