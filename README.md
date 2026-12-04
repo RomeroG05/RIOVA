@@ -81,19 +81,22 @@ test/                pruebas (lógica, juegos, pantallas angostas, tienda)
   (la clave es de una cuenta de servicio del proyecto; ver el script).
 - Publicar las reglas: `firebase deploy --only firestore:rules --project appriova`.
 
-## Sensores (simulador en Docker)
+## Sensores (simulador)
 
-La app lee los sensores de una API HTTP. Mientras llega la de la universidad, se usa el simulador de
-`sensor-sim/` (`GET /readings`, puerto 8080):
+La app lee los sensores de una API HTTP (`GET /readings`). Mientras llega la de la universidad, se usa el
+simulador de `sensor-sim/`, desplegado en Cloud Run (proyecto `appriova`, región `us-east1`):
+
+- https://riova-sensor-sim-325607436898.us-east1.run.app/readings — es la URL por defecto de la app:
+  `flutter run` funciona sin la PC ni Docker.
+- Volver a desplegarlo tras cambiar `sensor-sim/` (desde Cloud Shell, con el repo clonado):
+  `gcloud run deploy riova-sensor-sim --source sensor-sim --region us-east1 --allow-unauthenticated --max-instances 1`
+
+Para correrlo en la PC (sin internet o para cambiarlo y probar):
 
 ```bash
-docker compose up -d --build                    # levanta el simulador
-curl http://localhost:8080/readings             # prueba
-
-flutter run                                     # emulador: usa http://10.0.2.2:8080
-adb reverse tcp:8080 tcp:8080                   # teléfono por USB
-flutter run --dart-define=SENSOR_API_URL=http://localhost:8080
-flutter run --dart-define=SENSOR_API_URL=http://<IP-LAN-de-la-PC>:8080   # teléfono por Wi-Fi
+docker compose up -d --build                    # simulador local en :8080
+flutter run --dart-define=SENSOR_API_URL=http://10.0.2.2:8080          # emulador
+flutter run --dart-define=SENSOR_API_URL=http://<IP-LAN-de-la-PC>:8080 # teléfono por Wi-Fi
 ```
 
 Cuando llegue la API de la universidad, solo se cambia `SensorApi.fetchReadings()` en

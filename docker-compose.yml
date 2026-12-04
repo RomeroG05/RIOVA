@@ -3,8 +3,9 @@
 #   docker compose up -d --build     # levanta en http://<tu-PC>:8080
 #   docker compose down
 #
-# La app lo consume en SENSOR_API_URL (ver lib/data/repositories/
-# sensor_repository.dart). Por defecto http://10.0.2.2:8080 (emulador).
+# Opcional: por defecto la app usa el simulador desplegado en Cloud Run.
+# Para usar este local: --dart-define=SENSOR_API_URL=http://<IP-de-la-PC>:8080
+# (ver lib/data/remote/sensor_api.dart).
 services:
   sensor-sim:
     build: ./sensor-sim
