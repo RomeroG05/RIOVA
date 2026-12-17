@@ -162,6 +162,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (!_routeView) _focus(p);
   }
 
+  /// Cierra la tarjeta y aleja el mapa para volver a ver todos los sectores.
+  void _deselect() {
+    if (_selectedId == null) return;
+    _vm.select(null);
+    if (!_routeView) _fit(_visible.map((p) => p.position).toList());
+  }
+
   void _setZone(Zone? z) {
     _vm.setZone(z);
     if (!_routeView) _fit(_visible.map((p) => p.position).toList());
@@ -210,7 +217,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final content = ref.watch(catalogProvider);
     ref.watch(mapViewModelProvider); // filtros, selección y ubicación
     final explorer = ref.watch(explorerStateProvider);
-    final readings = ref.watch(sensorNetworkProvider);
+    // La pestaña Mapa sigue montada aunque se cambie de pestaña: solo se
+    // piden lecturas mientras está visible (TickerMode activo).
+    final readings = TickerMode.valuesOf(context).enabled
+        ? ref.watch(sensorNetworkProvider)
+        : const <String, RiverReading>{};
     final visited = explorer.progress.visited.length;
     final selected = _selectedId == null
         ? null
@@ -221,6 +232,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
         ? PlaceState.visited
         : PlaceState.available;
     RiverStatus? statusOf(Place p) => readings[p.id]?.status;
+    // Siguiente parada recomendada: el primer sector sin visitar en orden.
+    final nextId = content.places
+        .where((p) => !explorer.progress.visited.contains(p.id))
+        .firstOrNull
+        ?.id;
+    String? calloutOf(Place p) => p.id != nextId
+        ? null
+        : visited == 0
+        ? '¡Empieza aquí!'
+        : '¡Siguiente!';
 
     return SafeArea(
       bottom: false,
@@ -244,49 +265,34 @@ class _MapScreenState extends ConsumerState<MapScreen>
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: AppCard(
               ledgeColor: AppColors.cyanSoft,
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              child: Column(
+              padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      const IconBubble(icon: Icons.map_outlined, size: 40),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Valle de Loja',
-                              style: t.titleLarge?.copyWith(height: 1.1),
-                            ),
-                            Text('Ríos Malacatos & Zamora', style: t.bodySmall),
-                          ],
+                  const IconBubble(icon: Icons.map_outlined, size: 36),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Valle de Loja',
+                          style: t.titleMedium?.copyWith(height: 1.1),
                         ),
-                      ),
-                      Pill(
-                        label: '$visited/${content.places.length} Sectores',
-                        icon: Icons.verified_outlined,
-                        dense: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      ProgressBar(
-                        value: visited / content.places.length,
-                        height: 16,
-                        colors: [AppColors.cyan, AppColors.blue],
-                      ),
-                      Text(
-                        '${(visited / content.places.length * 100).round()}% EXPLORADO',
-                        style: t.labelSmall?.copyWith(
-                          color: AppColors.ink,
-                          fontSize: 10,
+                        const SizedBox(height: 5),
+                        ProgressBar(
+                          value: visited / content.places.length,
+                          height: 10,
+                          colors: [AppColors.cyan, AppColors.blue],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 3),
+                        Text(
+                          '$visited de ${content.places.length} lugares explorados',
+                          style: t.labelSmall?.copyWith(
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -316,13 +322,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
                               confluence: content.riverMap.confluence,
                               stateOf: stateOf,
                               statusOf: statusOf,
+                              calloutOf: calloutOf,
                               selectedId: _selectedId,
                               onSelect: _select,
                               river: _river,
                               zone: _zone,
                               bottomInset: selected == null ? 24 : 300,
                             )
-                          : _buildMap(stateOf, statusOf),
+                          : _buildMap(stateOf, statusOf, calloutOf),
                     ),
                   ),
                   Positioned(
@@ -412,7 +419,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
                               place: selected,
                               state: stateOf(selected),
                               me: _me,
-                              onClose: () => _vm.select(null),
+                              stop: content.stopNumber(selected),
+                              reward: content.economy.visit,
+                              onClose: _deselect,
                               onLearnMore: () =>
                                   context.go(Routes.place(selected.id)),
                               onRegister: () => context.push(
@@ -433,6 +442,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   Widget _buildMap(
     PlaceState Function(Place) stateOf,
     RiverStatus? Function(Place) statusOf,
+    String? Function(Place) calloutOf,
   ) {
     final size = _compact ? _compactNodeSize : _nodeSize;
     final nodeHeight = _compact ? size + 4 : PlaceNode.heightFor(size);
@@ -473,9 +483,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
-        onTap: (_, _) {
-          if (_selectedId != null) _vm.select(null);
-        },
+        onTap: (_, _) => _deselect(),
         onMapReady: () {
           _ready = true;
           final focus = _selectedId;
@@ -532,6 +540,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   showLabel: !_compact,
                   state: stateOf(p),
                   status: statusOf(p),
+                  callout: calloutOf(p),
                   selected: p.id == _selectedId,
                   onTap: () => _select(p),
                 ),

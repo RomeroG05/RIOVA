@@ -6,6 +6,10 @@ import 'package:riova/data/models/explorer.dart';
 import 'package:riova/data/models/game.dart';
 import 'package:riova/features/games/game_host.dart';
 import 'package:riova/features/games/games_hub_screen.dart';
+import 'package:riova/features/map/widgets/map_filters.dart';
+import 'package:riova/features/map/widgets/place_card.dart';
+import 'package:riova/features/map/widgets/place_marker.dart';
+import 'package:riova/viewmodels/content_view_model.dart';
 import 'package:riova/features/home/home_screen.dart';
 import 'package:riova/features/onboarding/create_explorer_screen.dart';
 import 'package:riova/features/place/place_screen.dart';
@@ -72,13 +76,68 @@ void main() {
     ('La Tebaida', const PlaceScreen(placeId: 'tebaida')),
   ]) {
     testWidgets('$name se ve completo en pantalla angosta', (tester) async {
-      await _pump(tester, screen);
+      final container = await _pump(tester, screen);
       // Recorre toda la pantalla para construir cada sección.
       for (var i = 0; i < 12; i++) {
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
         await tester.pump(const Duration(milliseconds: 200));
       }
+      // En la ficha de un lugar, recorre también cada pestaña.
+      final tabs = find.byType(Tab);
+      for (var t = 1; t < tabs.evaluate().length; t++) {
+        await tester.tap(tabs.at(t));
+        await tester.pump(const Duration(milliseconds: 600));
+        for (var i = 0; i < 6; i++) {
+          await tester.drag(
+            find.byType(Scrollable).hitTestable().last,
+            const Offset(0, -500),
+          );
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+      }
+      // Libera el estado: cancela, p. ej., la consulta periódica de los
+      // sensores del río en la ficha de un lugar.
       await tester.pumpWidget(const SizedBox());
+      container.dispose();
+      await tester.pump();
     });
   }
+
+  testWidgets('Mapa: tarjeta del lugar y zonas caben en pantalla angosta', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      Consumer(
+        builder: (context, ref, _) {
+          final content = ref.watch(catalogProvider);
+          final place = content.placeById('tebaida')!;
+          return Scaffold(
+            body: Column(
+              children: [
+                ZoneChips(value: null, onChanged: (_) {}),
+                const Spacer(),
+                PlaceCard(
+                  place: place,
+                  state: PlaceState.available,
+                  me: null,
+                  stop: content.stopNumber(place),
+                  reward: content.economy.visit,
+                  onClose: () {},
+                  onLearnMore: () {},
+                  onRegister: () {},
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('ESCANEAR'), findsOneWidget);
+    expect(find.text('Sur'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    await tester.pump();
+  });
 }

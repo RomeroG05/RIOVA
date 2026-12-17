@@ -34,6 +34,7 @@ class PlaceNode extends StatelessWidget {
     this.status,
     this.size = 48,
     this.showLabel = true,
+    this.callout,
   });
 
   final Place place;
@@ -44,8 +45,12 @@ class PlaceNode extends StatelessWidget {
   final double size;
   final bool showLabel;
 
+  /// Etiqueta amarilla bajo el nombre (p. ej. "¡Empieza aquí!") para
+  /// señalar la siguiente parada recomendada.
+  final String? callout;
+
   /// Alto total del nodo con etiqueta, para anclarlo en el mapa.
-  static double heightFor(double size) => size + 44;
+  static double heightFor(double size) => size + 50;
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +164,32 @@ class PlaceNode extends StatelessWidget {
                 ),
               ),
             ),
+            if (callout != null && state == PlaceState.available)
+              Container(
+                margin: const EdgeInsets.only(top: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.yellow,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x33000000),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  callout!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.labelSmall?.copyWith(
+                    color: AppColors.onYellow,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 10.5,
+                  ),
+                ),
+              ),
             if (state == PlaceState.visited)
               Text(
                 '★★★',

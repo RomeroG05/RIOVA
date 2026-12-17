@@ -41,13 +41,16 @@ class SensorViewModel extends Notifier<Map<String, RiverReading>> {
   }
 }
 
+/// `autoDispose`: la consulta periódica solo corre mientras alguna pantalla
+/// visible (mapa o ficha de un lugar) muestra las lecturas. Antes seguía
+/// cada 4 s durante toda la sesión, gastando datos y batería.
 final sensorNetworkProvider =
-    NotifierProvider<SensorViewModel, Map<String, RiverReading>>(
+    NotifierProvider.autoDispose<SensorViewModel, Map<String, RiverReading>>(
       SensorViewModel.new,
     );
 
 /// Lectura actual de un sector.
-final placeReadingProvider = Provider.family<RiverReading?, String>(
+final placeReadingProvider = Provider.autoDispose.family<RiverReading?, String>(
   (ref, placeId) => ref.watch(sensorNetworkProvider.select((m) => m[placeId])),
 );
 
@@ -65,7 +68,7 @@ class NetworkSummary {
       : 'Regular';
 }
 
-final networkSummaryProvider = Provider<NetworkSummary>((ref) {
+final networkSummaryProvider = Provider.autoDispose<NetworkSummary>((ref) {
   final readings = ref.watch(sensorNetworkProvider).values;
   if (readings.isEmpty) return const NetworkSummary(0, 0);
   final avg =

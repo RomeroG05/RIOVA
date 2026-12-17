@@ -20,6 +20,8 @@ class PlaceCard extends StatelessWidget {
     required this.onClose,
     required this.onLearnMore,
     required this.onRegister,
+    required this.stop,
+    required this.reward,
   });
 
   final Place place;
@@ -28,6 +30,10 @@ class PlaceCard extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback onLearnMore;
   final VoidCallback onRegister;
+
+  /// Número de parada dentro de su zona y gotitas por escanear el tótem.
+  final int stop;
+  final int reward;
 
   static String formatDistance(double meters) => meters < 1000
       ? '${meters.round()} m'
@@ -49,7 +55,7 @@ class PlaceCard extends StatelessWidget {
         dense: true,
       ),
       PlaceState.available => Pill(
-        label: '¡Misión disponible!',
+        label: 'Escanea y gana +$reward 💧',
         icon: Icons.water_drop_rounded,
         color: AppColors.cyanSoft,
         dense: true,
@@ -90,7 +96,8 @@ class PlaceCard extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         Pill(
-                          label: '${place.code} • ${place.zone.label}',
+                          label:
+                              'Parada $stop · ${place.zone.label.replaceFirst('Zona ', '')}',
                           uppercase: true,
                           dense: true,
                         ),
@@ -171,7 +178,7 @@ class PlaceCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: ChunkyButton(
-                  label: 'REGISTRAR',
+                  label: 'ESCANEAR',
                   tone: ChunkyTone.green,
                   height: 48,
                   fontSize: 14,

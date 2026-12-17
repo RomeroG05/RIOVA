@@ -21,7 +21,10 @@ class SemaforoPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final summary = ref.watch(networkSummaryProvider);
+    // Oculto (otra pestaña), no mantiene viva la consulta de sensores.
+    final summary = TickerMode.valuesOf(context).enabled
+        ? ref.watch(networkSummaryProvider)
+        : const NetworkSummary(0, 0);
     final pct = summary.averageQuality.round();
 
     final collapsed = Row(
@@ -29,7 +32,7 @@ class SemaforoPanel extends ConsumerWidget {
       children: [
         const _LiveDot(),
         const SizedBox(width: 8),
-        Text('Semáforo $pct%', style: t.titleSmall),
+        Text('Ríos sanos $pct%', style: t.titleSmall),
         if (summary.alerts > 0) ...[
           const SizedBox(width: 8),
           Container(

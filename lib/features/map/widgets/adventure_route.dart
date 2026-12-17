@@ -26,6 +26,7 @@ class AdventureRoute extends StatefulWidget {
     required this.bottomInset,
     required this.places,
     required this.confluence,
+    this.calloutOf,
   });
 
   /// Sectores (del contenido en Firestore) y punto de confluencia.
@@ -39,6 +40,9 @@ class AdventureRoute extends StatefulWidget {
   final River? river;
   final Zone? zone;
   final double bottomInset;
+
+  /// Etiqueta de "siguiente parada" para un sector, o null.
+  final String? Function(Place)? calloutOf;
 
   @override
   State<AdventureRoute> createState() => _AdventureRouteState();
@@ -211,6 +215,7 @@ class _AdventureRouteState extends State<AdventureRoute> {
                           size: _nodeSize,
                           state: widget.stateOf(p),
                           status: widget.statusOf(p),
+                          callout: widget.calloutOf?.call(p),
                           selected: p.id == widget.selectedId,
                           onTap: () => widget.onSelect(p),
                         ),
