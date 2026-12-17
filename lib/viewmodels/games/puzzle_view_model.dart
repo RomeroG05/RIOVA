@@ -160,6 +160,11 @@ class PuzzleViewModel extends Notifier<PuzzleState> {
           result: GameResult(
             won: true,
             score: math.max(10, 400 - moves * 2 - state.seconds),
+            stars: moves <= 60
+                ? 3
+                : moves <= 120
+                ? 2
+                : 1,
             summary:
                 'Armaste la foto de ${place.shortName} en $moves movimientos. ${place.fact}',
           ),

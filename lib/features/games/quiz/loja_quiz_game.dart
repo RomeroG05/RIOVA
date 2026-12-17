@@ -7,6 +7,7 @@ import '../../../core/mascot/rio_mascot.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/chunky_button.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../data/models/game.dart';
@@ -63,6 +64,7 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;
@@ -106,11 +108,14 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          GameHud(
-            progress: '${s.index + 1}/$count',
-            progressIcon: Icons.quiz_outlined,
+          // Sin barra superior: el número de pregunta y los puntos de
+          // colores (verde acierto, rojo error) bastan.
+          Text(
+            'Pregunta ${s.index + 1} de $count',
+            textAlign: TextAlign.center,
+            style: t.titleSmall?.copyWith(color: AppColors.inkSoft),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           // Progreso con puntos de colores.
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -245,6 +250,29 @@ class _LojaQuizGameState extends ConsumerState<LojaQuizGame>
                 style: t.titleSmall?.copyWith(color: AppColors.red),
               ),
             ),
+          // Explicación: la gotita cuenta por qué, acierte o no, y el niño
+          // pasa a la siguiente cuando termina de leer.
+          if (s.answered && q.explanation.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            EntranceFade(
+              child: RioSays(
+                label: s.picked == q.answer ? '¡Correcto!' : '¡Aprendamos!',
+                mood: s.picked == q.answer
+                    ? MascotMood.cheer
+                    : MascotMood.thinking,
+                message: q.explanation,
+              ),
+            ),
+            const SizedBox(height: 14),
+            ChunkyButton(
+              label: s.index + 1 < count ? 'Siguiente' : 'Ver resultado',
+              tone: ChunkyTone.cyan,
+              trailing: Icons.arrow_forward_rounded,
+              height: 54,
+              onPressed: _vm.next,
+            ),
+            const SizedBox(height: 12),
+          ],
           Text(
             'Aciertos: ${s.score}',
             textAlign: TextAlign.center,

@@ -16,7 +16,7 @@ import '../../../viewmodels/content_view_model.dart';
 import '../../../viewmodels/games/memory_view_model.dart';
 import '../../../viewmodels/games/game_session.dart';
 
-/// Minijuego "Guardianes Naturaleza" (memoria).
+/// Minijuego "Guardianes de la Naturaleza" (memoria).
 class NatureMemoryGame extends ConsumerStatefulWidget {
   const NatureMemoryGame({super.key});
 
@@ -43,6 +43,7 @@ class _NatureMemoryGameState extends ConsumerState<NatureMemoryGame> {
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;

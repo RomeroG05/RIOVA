@@ -41,7 +41,7 @@ class QuizState {
 class QuizViewModel extends Notifier<QuizState> {
   static const count = 8;
   static const toWin = 5;
-  static const perQuestion = Duration(seconds: 20);
+  static const perQuestion = Duration(seconds: 30);
   static const feedback = Duration(milliseconds: 1300);
 
   Timer? _timer;
@@ -73,8 +73,19 @@ class QuizViewModel extends Notifier<QuizState> {
       picked: option,
       results: [...state.results, right],
     );
-    _timer = Timer(feedback, _advance);
+    // Con explicación se espera a que el niño la lea y toque "Siguiente";
+    // sin ella, se avanza solo tras un instante.
+    if (state.question.explanation.isEmpty) {
+      _timer = Timer(feedback, _advance);
+    }
     return right;
+  }
+
+  /// Pasa a la siguiente pregunta (o al resultado) tras responder.
+  void next() {
+    if (!state.answered || state.result != null) return;
+    _timer?.cancel();
+    _advance();
   }
 
   void _armClock() {
@@ -106,6 +117,13 @@ class QuizViewModel extends Notifier<QuizState> {
       result: GameResult(
         won: won,
         score: score,
+        stars: !won
+            ? 0
+            : score >= count
+            ? 3
+            : score >= count - 1
+            ? 2
+            : 1,
         summary: won
             ? '¡Acertaste $score de $count! Eres un sabio de los ríos de Loja.'
             : 'Acertaste $score de $count. Necesitas $toWin para ganar. ¡Visita la Biblioteca del Agua!',

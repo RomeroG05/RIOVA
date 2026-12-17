@@ -197,7 +197,7 @@ const detectiveClues = <DetectiveClue>[
   ),
 ];
 
-/// "Guardianes Naturaleza" (`gameDecks/guardianes`).
+/// "Guardianes de la Naturaleza" (`gameDecks/guardianes`).
 const natureCards = <NatureCard>[
   NatureCard(
     '🌳',

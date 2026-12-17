@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riova/core/mascot/rio_mascot.dart';
 import 'package:riova/data/models/explorer.dart';
@@ -12,22 +13,23 @@ import 'package:riova/features/profile/profile_screen.dart';
 
 import 'support/test_app.dart';
 
-Future<void> _pump(WidgetTester tester, Widget child) => pumpNarrow(
-  tester,
-  child,
-  deps: TestDeps(
-    profile: testProfile,
-    // Nivel 8: todos los minijuegos extra desbloqueados.
-    progress: const ExplorerProgress(gotitas: 2200),
-  ),
-);
+Future<ProviderContainer> _pump(WidgetTester tester, Widget child) =>
+    pumpNarrow(
+      tester,
+      child,
+      deps: TestDeps(
+        profile: testProfile,
+        // Nivel 8: todos los minijuegos extra desbloqueados.
+        progress: const ExplorerProgress(gotitas: 2200),
+      ),
+    );
 
 void main() {
   for (final game in GameId.values) {
     testWidgets('${game.name}: partida y diálogo de salida sin desbordes', (
       tester,
     ) async {
-      await _pump(tester, GameHost(gameName: game.name));
+      final container = await _pump(tester, GameHost(gameName: game.name));
 
       // La pantalla de inicio del juego es una lista perezosa: hay que
       // desplazarse hasta que el botón se construya.
@@ -54,7 +56,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('¿Salir del juego?'), findsNothing);
 
+      // Libera el estado de la partida: así se cancelan sus relojes antes
+      // de que el test verifique que no quedan temporizadores pendientes.
       await tester.pumpWidget(const SizedBox());
+      container.dispose();
+      await tester.pump();
     });
   }
 

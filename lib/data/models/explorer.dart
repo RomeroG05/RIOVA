@@ -4,12 +4,29 @@ enum ExplorerAvatar {
   oso('🐻', 'Oso de Anteojos', 'Andes'),
   condor('🦅', 'Cóndor Andino', 'Cielos Andinos'),
   nutria('🦦', 'Nutria de Río', 'Ríos y Selva'),
-  tortuga('🐢', 'Tortuga Charapa', 'Amazonía');
+  tortuga('🐢', 'Tortuga Charapa', 'Amazonía'),
+  rana('🐸', 'Rana de Cristal', 'Bosque Nublado'),
+  jaguar('🐆', 'Jaguar', 'Selva Amazónica'),
+  guacamayo('🦜', 'Guacamayo', 'Selva Tropical'),
+  lobo('🦊', 'Lobo de Páramo', 'Páramo Andino'),
+  mariposa('🦋', 'Mariposa', 'Podocarpus'),
+  mono('🐒', 'Mono Aullador', 'Selva');
 
   const ExplorerAvatar(this.emoji, this.label, this.habitat);
   final String emoji;
   final String label;
   final String habitat;
+}
+
+/// Primera letra de cada palabra en mayúscula ("ana maría" → "Ana María").
+/// Corrige también perfiles guardados antes de que el campo lo forzara.
+String capitalizeWords(String text) {
+  final out = text.replaceAllMapped(
+    RegExp(r'(^|\s)(\S)'),
+    (m) => '${m[1]}${m[2]!.toUpperCase()}',
+  );
+  // Si cambió el largo (p. ej. "ß" → "SS") se deja como estaba.
+  return out.length == text.length ? out : text;
 }
 
 @immutable
@@ -41,7 +58,7 @@ class ExplorerProfile {
 
   factory ExplorerProfile.fromJson(Map<String, Object?> json) =>
       ExplorerProfile(
-        name: json['name'] as String? ?? 'Explorador',
+        name: capitalizeWords(json['name'] as String? ?? 'Explorador'),
         avatar:
             ExplorerAvatar.values.asNameMap()[json['avatar']] ??
             ExplorerAvatar.oso,
@@ -57,6 +74,7 @@ class ExplorerProgress {
     this.visited = const {},
     this.completedGames = const {},
     this.bestScores = const {},
+    this.bestStars = const {},
     this.quizzes = const {},
     this.checklists = const {},
     this.activeDays = const {},
@@ -96,6 +114,9 @@ class ExplorerProgress {
   final Set<String> visited;
   final Set<String> completedGames;
   final Map<String, int> bestScores;
+
+  /// Mejores estrellas (1–3) por juego ganado.
+  final Map<String, int> bestStars;
   final Set<String> quizzes;
   final Set<String> checklists;
 
@@ -112,6 +133,7 @@ class ExplorerProgress {
     Set<String>? visited,
     Set<String>? completedGames,
     Map<String, int>? bestScores,
+    Map<String, int>? bestStars,
     Set<String>? quizzes,
     Set<String>? checklists,
     Set<String>? activeDays,
@@ -130,6 +152,7 @@ class ExplorerProgress {
     visited: visited ?? this.visited,
     completedGames: completedGames ?? this.completedGames,
     bestScores: bestScores ?? this.bestScores,
+    bestStars: bestStars ?? this.bestStars,
     quizzes: quizzes ?? this.quizzes,
     checklists: checklists ?? this.checklists,
     activeDays: activeDays ?? this.activeDays,
@@ -156,6 +179,7 @@ class ExplorerProgress {
     'visited': visited.toList(),
     'completedGames': completedGames.toList(),
     'bestScores': bestScores,
+    'bestStars': bestStars,
     'quizzes': quizzes.toList(),
     'checklists': checklists.toList(),
     'activeDays': activeDays.toList(),
@@ -179,6 +203,9 @@ class ExplorerProgress {
       visited: set('visited'),
       completedGames: set('completedGames'),
       bestScores: ((json['bestScores'] as Map?) ?? const {}).map(
+        (k, v) => MapEntry(k as String, (v as num).toInt()),
+      ),
+      bestStars: ((json['bestStars'] as Map?) ?? const {}).map(
         (k, v) => MapEntry(k as String, (v as num).toInt()),
       ),
       quizzes: set('quizzes'),

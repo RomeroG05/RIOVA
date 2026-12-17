@@ -43,6 +43,7 @@ class _WaterPathGameState extends ConsumerState<WaterPathGame> {
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;
@@ -67,7 +68,7 @@ class _WaterPathGameState extends ConsumerState<WaterPathGame> {
           onStart: _vm.start,
           instructions: const [
             'El agua nace en la montaña (arriba a la izquierda).',
-            'Toca las piezas para girarlas y formar un canal continuo.',
+            'Toca las piezas para girarlas hasta formar un camino sin cortes.',
             'Lleva el agua hasta el río Zamora (abajo a la derecha). ¡Hay 3 niveles!',
           ],
         ),

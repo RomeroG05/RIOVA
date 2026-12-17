@@ -74,7 +74,7 @@ class DetectiveClue {
   final double y;
 }
 
-/// Especie de "Guardianes Naturaleza" (juego de memoria).
+/// Especie de "Guardianes de la Naturaleza" (juego de memoria).
 @immutable
 class NatureCard {
   const NatureCard(this.emoji, this.name, this.fact);

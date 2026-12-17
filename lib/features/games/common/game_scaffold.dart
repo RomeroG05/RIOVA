@@ -14,7 +14,49 @@ import '../../../data/models/game.dart';
 import '../../../viewmodels/explorer_view_model.dart';
 import '../../../core/presentation/content_style.dart';
 
-/// Estructura común de todos los minijuegos: barra "Minijuego Activo",
+/// Cómo se consiguen las 3 estrellas en cada juego. Debe coincidir con la
+/// regla de `stars` de cada ViewModel (lib/viewmodels/games).
+String starsHintFor(GameId id) => switch (id) {
+  GameId.rescata => 'Recoge la basura sin tocar a ningún animalito.',
+  GameId.quiz => 'Acierta las 8 preguntas.',
+  GameId.detective => 'Resuelve el caso sin perder ninguna vida.',
+  GameId.palabras => 'Encuentra todas las palabras en menos de 90 segundos.',
+  GameId.camino => 'Arregla cada camino girando pocas piezas.',
+  GameId.guardianes => 'Encuentra las 6 parejas en 10 intentos o menos.',
+  GameId.mitos => 'Acierta las 10 tarjetas.',
+  GameId.recicla => 'Clasifica todo sin equivocarte de tacho.',
+  GameId.rompecabezas => 'Arma la foto en 60 movimientos o menos.',
+};
+
+/// Fila de 3 estrellas (llenas hasta [stars]).
+class StarRow extends StatelessWidget {
+  const StarRow({super.key, required this.stars, this.size = 24});
+
+  final int stars;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$stars de 3 estrellas',
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Icon(
+                i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                size: size,
+                color: i < stars ? AppColors.yellow : AppColors.inkMuted,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Estructura común de todos los minijuegos: barra con el nombre del juego,
 /// confirmación de salida con el Back del sistema y pantalla de inicio.
 class GameScaffold extends StatelessWidget {
   const GameScaffold({
@@ -72,7 +114,7 @@ class GameScaffold extends StatelessWidget {
         if (await _confirmExit(context)) navigator.pop();
       },
       child: Scaffold(
-        appBar: RiovaBackBarMinimal(title: 'Minijuego Activo'),
+        appBar: RiovaBackBarMinimal(title: game.title),
         body: SafeArea(top: false, child: body),
       ),
     );
@@ -114,7 +156,12 @@ class RiovaBackBarMinimal extends StatelessWidget
           const RioMascot(size: 24, interactive: false, idle: false),
           const SizedBox(width: 8),
           Flexible(
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
@@ -283,7 +330,7 @@ class GameHud extends StatelessWidget {
 }
 
 /// Tarjeta de inicio de un juego: instrucciones + botón Jugar.
-class GameIntro extends StatelessWidget {
+class GameIntro extends ConsumerWidget {
   const GameIntro({
     super.key,
     required this.game,
@@ -298,71 +345,124 @@ class GameIntro extends StatelessWidget {
   final MascotAccessory accessory;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.all(20),
+    final best = ref.watch(
+      explorerStateProvider.select(
+        (s) => s.progress.bestStars[game.id.name] ?? 0,
+      ),
+    );
+    // El botón "¡Jugar!" queda fijo abajo: en teléfonos pequeños las
+    // instrucciones se desplazan, pero el botón siempre se ve.
+    return Column(
       children: [
-        Center(
-          child: RioMascot(
-            size: 120,
-            mood: MascotMood.cheer,
-            accessory: accessory,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(game.title, style: t.headlineMedium, textAlign: TextAlign.center),
-        const SizedBox(height: 6),
-        Text(
-          game.description,
-          style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 20),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
             children: [
-              Text('¿Cómo se juega?', style: t.titleMedium),
-              const SizedBox(height: 10),
-              for (final (i, line) in instructions.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: AppColors.cyanSoft,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${i + 1}',
-                          style: t.labelMedium?.copyWith(color: AppColors.teal),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          line,
-                          style: t.bodyMedium?.copyWith(color: AppColors.ink),
-                        ),
-                      ),
-                    ],
-                  ),
+              Center(
+                child: RioMascot(
+                  size: 120,
+                  mood: MascotMood.cheer,
+                  accessory: accessory,
                 ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                game.title,
+                style: t.headlineMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                game.description,
+                style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('¿Cómo se juega?', style: t.titleMedium),
+                    const SizedBox(height: 10),
+                    for (final (i, line) in instructions.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: AppColors.cyanSoft,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                '${i + 1}',
+                                style: t.labelMedium?.copyWith(
+                                  color: AppColors.teal,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                line,
+                                style: t.bodyMedium?.copyWith(
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Cómo ganar las 3 estrellas y la mejor marca hasta ahora.
+              AppCard(
+                color: AppColors.yellowSoft,
+                child: Row(
+                  children: [
+                    const StarRow(stars: 3, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        starsHintFor(game.id),
+                        style: t.bodyMedium?.copyWith(
+                          color: AppColors.amberInk,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (best > 0) ...[
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('Tu mejor marca: ', style: t.bodyMedium),
+                    StarRow(stars: best, size: 20),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        ChunkyButton(
-          label: '¡Jugar!',
-          tone: game.tone == ChunkyTone.soft ? ChunkyTone.cyan : game.tone,
-          leading: Icons.play_arrow_rounded,
-          onPressed: onStart,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: ChunkyButton(
+            label: '¡Jugar!',
+            tone: game.tone == ChunkyTone.soft ? ChunkyTone.cyan : game.tone,
+            leading: Icons.play_arrow_rounded,
+            onPressed: onStart,
+          ),
         ),
       ],
     );
@@ -378,10 +478,14 @@ Future<bool> finishGame(
   required bool won,
   required int score,
   required String summary,
+  int stars = 0,
 }) async {
+  final before =
+      ref.read(explorerStateProvider).progress.bestStars[game.id.name] ?? 0;
+  final record = won && stars > before && before > 0;
   final outcome = ref
       .read(explorerProvider.notifier)
-      .completeGame(game.id, won: won, score: score);
+      .completeGame(game.id, won: won, score: score, stars: stars);
   if (won) {
     HapticFeedback.heavyImpact();
     await showReward(
@@ -411,8 +515,31 @@ Future<bool> finishGame(
               won ? '¡Bien hecho, guardián!' : '¡Casi lo logras!',
               style: t.headlineSmall,
             ),
-            const SizedBox(height: 4),
-            Text(summary, style: t.bodyMedium, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            // Al ganar, el resumen ya salió en la recompensa: aquí van las
+            // estrellas y cómo conseguir más. Al perder, el resumen.
+            if (won && stars > 0) ...[
+              StarRow(stars: stars, size: 40),
+              if (record) ...[
+                const SizedBox(height: 6),
+                Pill(
+                  label: '¡Nuevo récord!',
+                  icon: Icons.emoji_events_rounded,
+                  color: AppColors.yellow,
+                  foreground: AppColors.onYellow,
+                  dense: true,
+                ),
+              ],
+              if (stars < 3) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Para ⭐⭐⭐: ${starsHintFor(game.id)}',
+                  style: t.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ] else
+              Text(summary, style: t.bodyMedium, textAlign: TextAlign.center),
             const SizedBox(height: 18),
             ChunkyButton(
               label: 'Jugar otra vez',

@@ -196,6 +196,25 @@ void main() {
     );
 
     test(
+      'guarda las mejores estrellas: nunca bajan y perder no cuenta',
+      () async {
+        final c = await _container();
+        final ctrl = c.read(explorerProvider.notifier);
+        ctrl.completeGame(GameId.quiz, won: true, stars: 2);
+        expect(_progress(c).bestStars['quiz'], 2);
+        ctrl.completeGame(GameId.quiz, won: true, stars: 1);
+        expect(_progress(c).bestStars['quiz'], 2);
+        ctrl.completeGame(GameId.quiz, won: false, stars: 3);
+        expect(_progress(c).bestStars['quiz'], 2);
+        ctrl.completeGame(GameId.quiz, won: true, stars: 3);
+        expect(_progress(c).bestStars['quiz'], 3);
+        // Se conserva al guardar y recuperar el progreso.
+        final again = ExplorerProgress.fromJson(_progress(c).toJson());
+        expect(again.bestStars['quiz'], 3);
+      },
+    );
+
+    test(
       'misión del día aceptada suma su bono al ganar el juego correcto',
       () async {
         final c = await _container();

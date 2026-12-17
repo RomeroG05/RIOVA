@@ -25,15 +25,14 @@ void main() {
 
     expect(find.text('¡Crea tu Perfil!'), findsOneWidget);
 
-    // Sin nombre no deja continuar.
-    await tester.ensureVisible(find.text('¡Comenzar Aventura!'));
-    await tester.tap(find.text('¡Comenzar Aventura!'));
-    await tester.pump();
-    expect(find.text('¡Escribe tu nombre para tu pasaporte!'), findsOneWidget);
+    // Sin nombre el botón está apagado y dice qué falta.
+    expect(find.text('¡Comenzar Aventura!'), findsNothing);
+    expect(find.text('Escribe tu nombre'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Nutria de Río'));
     await tester.tap(find.text('Nutria de Río'));
-    await tester.enterText(find.byType(TextFormField), 'Anto');
+    await tester.enterText(find.byType(TextFormField), 'anto');
+    await tester.pump();
     await tester.ensureVisible(find.text('¡Comenzar Aventura!'));
     await tester.tap(find.text('¡Comenzar Aventura!'));
     await tester.pump();
@@ -41,7 +40,7 @@ void main() {
 
     expect(repo.savedProfile?.name, 'Anto');
     expect(repo.savedProfile?.avatar, ExplorerAvatar.nutria);
-    expect(find.text('¡BIENVENIDO A RÍOVA!'), findsOneWidget);
+    expect(find.text('¡Hola, Anto! 👋'), findsOneWidget);
     expect(find.text('MISIÓN DEL DÍA'), findsOneWidget);
 
     // Desmonta para cancelar animaciones en bucle antes de terminar.

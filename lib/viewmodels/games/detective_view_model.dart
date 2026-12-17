@@ -226,6 +226,8 @@ class DetectiveViewModel extends Notifier<DetectiveState> {
       result: GameResult(
         won: won,
         score: s.solved.length * 100 + lives * 50 + seconds,
+        // Una estrella por vida que conserva.
+        stars: won ? lives.clamp(1, 3) : 0,
         summary: won
             ? 'Resolviste el Caso Malacatos con $lives ${lives == 1 ? 'vida' : 'vidas'} y ${seconds}s de sobra.'
             : 'Encontraste ${s.solved.length} de ${s.clues.length} causas. ¡Los detectives nunca se rinden!',

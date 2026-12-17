@@ -91,6 +91,13 @@ class MythsViewModel extends Notifier<MythsState> {
       result: GameResult(
         won: won,
         score: correct,
+        stars: !won
+            ? 0
+            : correct >= rounds
+            ? 3
+            : correct >= rounds - 2
+            ? 2
+            : 1,
         summary: won
             ? '¡Acertaste $correct de $rounds! Ya sabes separar los mitos de las verdades.'
             : 'Acertaste $correct de $rounds. Necesitas $toWin para ganar.',

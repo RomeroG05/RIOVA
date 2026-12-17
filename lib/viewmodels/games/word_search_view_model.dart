@@ -239,6 +239,14 @@ class WordSearchViewModel extends Notifier<WordSearchState> {
         result: GameResult(
           won: won,
           score: found * 100 + left,
+          // Segundos de sobra de los 180.
+          stars: !won
+              ? 0
+              : left >= 90
+              ? 3
+              : left >= 45
+              ? 2
+              : 1,
           summary: won
               ? '¡Encontraste las $total palabras con ${left}s de sobra!'
               : 'Encontraste $found de $total palabras. ¡Inténtalo otra vez!',

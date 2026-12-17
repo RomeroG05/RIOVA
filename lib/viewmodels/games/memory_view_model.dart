@@ -20,7 +20,7 @@ class MemoryCard {
       MemoryCard(species, up: up ?? this.up, matched: matched ?? this.matched);
 }
 
-/// Estado de "Guardianes Naturaleza".
+/// Estado de "Guardianes de la Naturaleza".
 @immutable
 class MemoryState {
   const MemoryState({
@@ -155,6 +155,12 @@ class MemoryViewModel extends Notifier<MemoryState> {
         result: GameResult(
           won: true,
           score: math.max(0, 100 - moves * 3),
+          // 6 parejas: el mínimo posible son 6 intentos.
+          stars: moves <= 10
+              ? 3
+              : moves <= 16
+              ? 2
+              : 1,
           summary:
               'Encontraste las $pairs parejas en $moves intentos y $seconds segundos.',
         ),

@@ -263,10 +263,19 @@ class ExplorerViewModel extends AsyncNotifier<ExplorerState> {
     );
   }
 
-  RewardOutcome completeGame(GameId id, {required bool won, int score = 0}) {
+  RewardOutcome completeGame(
+    GameId id, {
+    required bool won,
+    int score = 0,
+    int stars = 0,
+  }) {
     final p = _s.progress;
     final best = Map<String, int>.of(p.bestScores);
     best[id.name] = math.max(best[id.name] ?? 0, score);
+    final bestStars = Map<String, int>.of(p.bestStars);
+    if (won && stars > 0) {
+      bestStars[id.name] = math.max(bestStars[id.name] ?? 0, stars);
+    }
     _fireAndForget(
       ref
           .read(explorerRepositoryProvider)
@@ -301,6 +310,7 @@ class ExplorerViewModel extends AsyncNotifier<ExplorerState> {
       p.copyWith(
         completedGames: {...p.completedGames, id.name},
         bestScores: best,
+        bestStars: bestStars,
         missionCompleted: missionCompleted,
         replayDay: firstTime ? null : _today,
         replayEarned: firstTime ? null : replayedToday + replay,

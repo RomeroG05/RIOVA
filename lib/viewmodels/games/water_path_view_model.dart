@@ -231,6 +231,12 @@ class WaterPathViewModel extends Notifier<WaterPathState> {
       result: GameResult(
         won: true,
         score: stars,
+        // 3 niveles × 3 estrellas = 9 posibles.
+        stars: stars >= 8
+            ? 3
+            : stars >= 6
+            ? 2
+            : 1,
         summary:
             'Llevaste el agua limpia hasta el río Zamora en los ${sizes.length} niveles. Estrellas: $stars de ${sizes.length * 3}.',
       ),

@@ -61,6 +61,7 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;
@@ -85,9 +86,9 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
           accessory: MascotAccessory.magnifier,
           onStart: _vm.start,
           instructions: const [
-            'El río Malacatos se desbordó. Investiga las 5 zonas críticas de la escena.',
-            'En cada pista responde la pregunta y elige la herramienta de mitigación correcta.',
-            'Cada error cuesta una vida. Usa la Super Lupa para descartar una respuesta.',
+            'El río Malacatos se desbordó. Busca las 5 pistas en el dibujo.',
+            'En cada pista responde la pregunta y elige cómo arreglar el problema.',
+            'Cada error cuesta una vida. La Super Lupa quita una respuesta equivocada.',
           ],
         ),
       );
@@ -128,10 +129,7 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
                     ),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
-                        'Caso Malacatos: Nivel de Control',
-                        style: t.titleSmall,
-                      ),
+                      child: Text('Caso Malacatos', style: t.titleSmall),
                     ),
                     Text(
                       '${(resolved * 100).round()}% Resuelto',
@@ -150,9 +148,9 @@ class _FloodDetectiveGameState extends ConsumerState<FloodDetectiveGame> {
           ),
           const SizedBox(height: 12),
           const RioSays(
-            tag: 'MISIÓN FLUVIAL',
+            tag: 'MISIÓN DEL RÍO',
             accessory: MascotAccessory.magnifier,
-            message: '¡Alerta en el cauce! Investiga las 5 zonas críticas en el río Malacatos para descubrir por qué subió el nivel del agua.',
+            message: '¡Alerta! El río Malacatos se desbordó. Toca cada pista del dibujo para descubrir por qué subió el agua.',
           ),
           const SizedBox(height: 12),
           _Scene(
@@ -662,10 +660,7 @@ class _ToolsPanel extends StatelessWidget {
               Icon(Icons.construction_rounded, color: AppColors.greenDeep),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  'Herramientas de Mitigación Fluvial',
-                  style: t.titleMedium,
-                ),
+                child: Text('¿Cómo lo arreglamos?', style: t.titleMedium),
               ),
               Pill(
                 label: 'Elige una',
@@ -677,7 +672,7 @@ class _ToolsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Selecciona la acción ecológica correcta para salvar esta curva del río Malacatos:',
+            'Elige la mejor solución para cuidar el río:',
             style: t.bodyMedium,
           ),
           const SizedBox(height: 12),

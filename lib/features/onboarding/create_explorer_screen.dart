@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
-import '../../core/widgets/app_card.dart';
 import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
@@ -23,16 +24,40 @@ class CreateExplorerScreen extends ConsumerStatefulWidget {
       _CreateExplorerScreenState();
 }
 
-class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
+class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen>
+    with SingleTickerProviderStateMixin {
   final _name = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   late final CreateExplorerViewModel _vm = ref.read(
     createExplorerProvider.notifier,
   );
 
+  /// Pulso del botón cuando se "enciende" al escribir un nombre válido.
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+  bool _canStart = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _name.addListener(_onNameChanged);
+  }
+
+  void _onNameChanged() {
+    final ok = CreateExplorerViewModel.validateName(_name.text) == null;
+    if (ok && !_canStart && !AppMotion.reduced(context)) {
+      _pop.forward(from: 0);
+      HapticFeedback.selectionClick();
+    }
+    if (ok != _canStart) setState(() => _canStart = ok);
+  }
+
   @override
   void dispose() {
     _name.dispose();
+    _pop.dispose();
     super.dispose();
   }
 
@@ -54,93 +79,67 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              const EntranceFade(
-                child: Center(
-                  child: Pill(
-                    label: 'Pasaporte de aventura',
-                    icon: Icons.explore_outlined,
-                    uppercase: true,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
               EntranceFade(
-                index: 1,
                 child: Text(
                   '¡Crea tu Perfil!',
                   textAlign: TextAlign.center,
                   style: t.displaySmall,
                 ),
               ),
-              const SizedBox(height: 8),
-              EntranceFade(
-                index: 2,
-                child: Text(
-                  'Elige tu guardián animal ecuatoriano y prepárate para explorar la biodiversidad.',
-                  textAlign: TextAlign.center,
-                  style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _Label(
+              const SizedBox(height: 20),
+              const _Label(
                 icon: Icons.pets_rounded,
                 text: 'Elige tu avatar animal',
-                trailing: '4 animales nativos',
               ),
               const SizedBox(height: 12),
               TwoColumnGrid(
                 spacing: 12,
-                runSpacing: 12,
+                runSpacing: 10,
                 children: [
                   for (final (i, a) in ExplorerAvatar.values.indexed)
                     EntranceFade(
-                      index: 3 + i,
+                      index: 2 + i,
                       child: AvatarCard(
                         avatar: a,
                         selected: a == form.avatar,
-                        onTap: () => _vm.setAvatar(a),
+                        onTap: () {
+                          if (a != form.avatar) HapticFeedback.lightImpact();
+                          _vm.setAvatar(a);
+                        },
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 26),
-              _Label(
+              const SizedBox(height: 16),
+              const _Label(
                 icon: Icons.badge_outlined,
                 text: 'Nombre de explorador/a',
-                trailing: '⌨ Toca y escribe',
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
+                // El teclado puede ignorar la sugerencia anterior (p. ej. el
+                // teclado físico del emulador): se fuerza en el texto.
+                inputFormatters: const [_CapitalizeWords()],
                 maxLength: 16,
                 textInputAction: TextInputAction.done,
                 style: t.titleMedium,
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  hintText: 'Explorador',
+                  hintText: 'Ej: Sofía',
                   counterText: '',
                   suffixIcon: Icon(Icons.edit_outlined, color: AppColors.teal),
                 ),
                 validator: CreateExplorerViewModel.validateName,
               ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Label(
-                      icon: Icons.cake_outlined,
-                      text: '¿Cuántos años tienes?',
-                    ),
-                  ),
-                  Pill(
-                    label: form.age >= 9 ? '9+ años' : '${form.age} años',
-                    color: AppColors.cyanSoft,
-                  ),
-                ],
+              const SizedBox(height: 14),
+              const _Label(
+                icon: Icons.cake_outlined,
+                text: '¿Cuántos años tienes?',
               ),
               const SizedBox(height: 12),
               Row(
@@ -157,32 +156,26 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
                   ],
                 ],
               ),
-              const SizedBox(height: 30),
-              ChunkyButton(
-                label: '¡Comenzar Aventura!',
-                tone: ChunkyTone.teal,
-                trailing: Icons.rocket_launch_outlined,
-                height: 60,
-                radius: 20,
-                onPressed: form.saving ? null : _submit,
-              ),
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.verified_user_outlined,
-                    size: 16,
-                    color: AppColors.greenDark,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'Modo seguro para niños y aprendizaje divertido',
-                      style: t.bodySmall,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 20),
+              AnimatedBuilder(
+                animation: _pop,
+                builder: (context, child) => Transform.scale(
+                  scale: 1 + 0.06 * math.sin(_pop.value * math.pi),
+                  child: child,
+                ),
+                // Apagado hasta que haya nombre: el texto dice qué falta.
+                child: ChunkyButton(
+                  label: _canStart
+                      ? '¡Comenzar Aventura!'
+                      : 'Escribe tu nombre',
+                  tone: ChunkyTone.teal,
+                  trailing: _canStart
+                      ? Icons.rocket_launch_outlined
+                      : Icons.edit_outlined,
+                  height: 60,
+                  radius: 20,
+                  onPressed: form.saving || !_canStart ? null : _submit,
+                ),
               ),
             ],
           ),
@@ -192,12 +185,62 @@ class _CreateExplorerScreenState extends ConsumerState<CreateExplorerScreen> {
   }
 }
 
+/// Colores propios de cada animal (tarjeta y pasaporte).
+extension AvatarLook on ExplorerAvatar {
+  /// Color de acento: bordes, íconos y textos destacados.
+  Color get accent => switch (this) {
+    ExplorerAvatar.oso =>
+      AppColors.dark ? const Color(0xFFC49A84) : const Color(0xFF795548),
+    ExplorerAvatar.condor =>
+      AppColors.dark ? const Color(0xFF9DB3BF) : const Color(0xFF546E7A),
+    ExplorerAvatar.nutria =>
+      AppColors.dark ? AppColors.cyan : AppColors.cyanDark,
+    ExplorerAvatar.tortuga =>
+      AppColors.dark ? AppColors.green : AppColors.greenDark,
+    ExplorerAvatar.rana =>
+      AppColors.dark ? const Color(0xFFA5D86A) : const Color(0xFF558B2F),
+    ExplorerAvatar.jaguar =>
+      AppColors.dark ? const Color(0xFFF4B860) : const Color(0xFFB26A00),
+    ExplorerAvatar.guacamayo =>
+      AppColors.dark ? const Color(0xFFF2777C) : const Color(0xFFC62828),
+    ExplorerAvatar.lobo =>
+      AppColors.dark ? const Color(0xFFF0A070) : const Color(0xFFBF5B1E),
+    ExplorerAvatar.mariposa =>
+      AppColors.dark ? const Color(0xFFB39DDB) : const Color(0xFF6A3FB5),
+    ExplorerAvatar.mono =>
+      AppColors.dark ? const Color(0xFFBCAAA4) : const Color(0xFF6D4C41),
+  };
+
+  /// Fondo suave de la tarjeta.
+  Color get soft => switch (this) {
+    ExplorerAvatar.oso =>
+      AppColors.dark ? const Color(0xFF3A2C25) : const Color(0xFFF5EAE3),
+    ExplorerAvatar.condor =>
+      AppColors.dark ? const Color(0xFF26333B) : const Color(0xFFE7EDF1),
+    ExplorerAvatar.nutria =>
+      AppColors.dark ? const Color(0xFF123D4D) : const Color(0xFFDDF4FC),
+    ExplorerAvatar.tortuga =>
+      AppColors.dark ? const Color(0xFF1C3F28) : const Color(0xFFE2F6E7),
+    ExplorerAvatar.rana =>
+      AppColors.dark ? const Color(0xFF2A3D1A) : const Color(0xFFEDF7DC),
+    ExplorerAvatar.jaguar =>
+      AppColors.dark ? const Color(0xFF3F3018) : const Color(0xFFFFF2D9),
+    ExplorerAvatar.guacamayo =>
+      AppColors.dark ? const Color(0xFF41201F) : const Color(0xFFFDE5E4),
+    ExplorerAvatar.lobo =>
+      AppColors.dark ? const Color(0xFF412A1C) : const Color(0xFFFCEBDF),
+    ExplorerAvatar.mariposa =>
+      AppColors.dark ? const Color(0xFF2E2445) : const Color(0xFFF0E8FB),
+    ExplorerAvatar.mono =>
+      AppColors.dark ? const Color(0xFF35291F) : const Color(0xFFF1EAE4),
+  };
+}
+
 class _Label extends StatelessWidget {
-  const _Label({required this.icon, required this.text, this.trailing});
+  const _Label({required this.icon, required this.text});
 
   final IconData icon;
   final String text;
-  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +255,6 @@ class _Label extends StatelessWidget {
             style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
-        if (trailing != null) Text(trailing!, style: t.bodySmall),
       ],
     );
   }
@@ -235,57 +277,60 @@ class AvatarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final d = AppMotion.of(context, AppMotion.fast);
+    final accent = avatar.accent;
     return Pressable(
       semanticLabel: '${avatar.label}${selected ? ', seleccionado' : ''}',
       onTap: onTap,
       child: AnimatedContainer(
         duration: d,
         curve: AppMotion.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        padding: const EdgeInsets.fromLTRB(10, 12, 8, 12),
         decoration: BoxDecoration(
-          color: selected ? AppColors.blueSoft : AppColors.surfaceTint,
-          borderRadius: BorderRadius.circular(22),
+          // Cada animal tiene su color; el elegido lo muestra más intenso.
+          color: selected
+              ? avatar.soft
+              : Color.lerp(AppColors.surfaceTint, avatar.soft, 0.5),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? AppColors.teal : AppColors.outline,
+            color: selected ? accent : accent.withValues(alpha: 0.22),
             width: selected ? 2.5 : 1.5,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.teal.withValues(alpha: 0.18),
+                    color: accent.withValues(alpha: 0.22),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
                 ]
               : const [],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Row(
           children: [
             Stack(
               clipBehavior: Clip.none,
               children: [
                 AnimatedScale(
-                  scale: selected ? 1.08 : 1,
+                  scale: selected ? 1.1 : 1,
                   duration: AppMotion.of(context, AppMotion.medium),
                   curve: AppMotion.playful,
                   child: Container(
-                    width: 64,
-                    height: 64,
+                    width: 50,
+                    height: 50,
                     decoration: BoxDecoration(
-                      color: AppColors.cyanSoft,
+                      color: AppColors.surface,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: selected
-                            ? AppColors.teal.withValues(alpha: 0.4)
-                            : Colors.white,
+                            ? accent.withValues(alpha: 0.5)
+                            : AppColors.surface,
                         width: 3,
                       ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       avatar.emoji,
-                      style: const TextStyle(fontSize: 32),
+                      style: const TextStyle(fontSize: 26),
                     ),
                   ),
                 ),
@@ -300,16 +345,16 @@ class AvatarCard extends StatelessWidget {
                       opacity: selected ? 1 : 0,
                       duration: d,
                       child: Container(
-                        width: 26,
-                        height: 26,
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
-                          color: AppColors.teal,
+                          color: accent,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 2),
                         ),
                         child: const Icon(
                           Icons.check_rounded,
-                          size: 16,
+                          size: 14,
                           color: Colors.white,
                         ),
                       ),
@@ -318,13 +363,23 @@ class AvatarCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              avatar.label,
-              style: t.titleSmall,
-              textAlign: TextAlign.center,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    avatar.label,
+                    style: t.titleSmall?.copyWith(height: 1.15),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    avatar.habitat,
+                    style: t.bodySmall?.copyWith(color: accent),
+                  ),
+                ],
+              ),
             ),
-            Text(avatar.habitat, style: t.bodySmall),
           ],
         ),
       ),
@@ -373,5 +428,20 @@ class _AgeChip extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Pone en mayúscula la primera letra de cada palabra del nombre
+/// ("ana maría" → "Ana María"). No toca el resto de letras ni el cursor.
+class _CapitalizeWords extends TextInputFormatter {
+  const _CapitalizeWords();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = capitalizeWords(newValue.text);
+    return text == newValue.text ? newValue : newValue.copyWith(text: text);
   }
 }

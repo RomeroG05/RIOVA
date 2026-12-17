@@ -145,7 +145,7 @@ class _RewardDialogState extends State<_RewardDialog>
                       ],
                       const SizedBox(height: 18),
                       if (o.gotitas > 0)
-                        _GotitasLine(value: o.gotitas, label: 'Gotitas XP'),
+                        _GotitasLine(value: o.gotitas, label: 'Gotitas'),
                       if (o.missionBonus > 0) ...[
                         const SizedBox(height: 8),
                         _GotitasLine(
