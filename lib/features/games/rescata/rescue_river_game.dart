@@ -81,6 +81,7 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;
@@ -106,7 +107,7 @@ class _RescueRiverGameState extends ConsumerState<RescueRiverGame>
           onStart: _start,
           instructions: const [
             'La basura baja flotando por el río Malacatos.',
-            'Toca la basura para recogerla. Necesitas $_goal en 60 segundos.',
+            'Toca la basura para recogerla. Necesitas $_goal en ${RescueViewModel.duration ~/ 1} segundos.',
             '¡No toques a los peces, patos, ranas ni tortugas! Pierdes una vida.',
           ],
         ),

@@ -59,7 +59,7 @@ const games = <GameInfo>[
     id: GameId.palabras,
     title: 'Encuentra Palabras',
     description:
-        'Encuentra las palabras escondidas antes de completar el desafío.',
+        'Encuentra las palabras del río escondidas entre las letras.',
     easy: false,
     reward: 25,
     cta: '¡Buscar!',
@@ -78,7 +78,7 @@ const games = <GameInfo>[
   ),
   GameInfo(
     id: GameId.guardianes,
-    title: 'Guardianes Naturaleza',
+    title: 'Guardianes de la Naturaleza',
     description:
         'Descubre las plantas y animales que viven junto a nuestros ríos.',
     easy: false,

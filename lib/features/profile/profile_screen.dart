@@ -6,7 +6,6 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/riova_header.dart';
@@ -28,60 +27,54 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context).textTheme;
     final s = ref.watch(explorerStateProvider);
     final unlocked = s.unlockedMedals;
     final content = ref.watch(catalogProvider);
     final medals = content.medals;
 
+    final progress = s.progress;
+    final stars = progress.bestStars.values.fold(0, (a, b) => a + b);
+    // Conseguidas primero: lo logrado se ve sin bajar.
+    final sortedMedals = [
+      ...medals.where(s.medalUnlocked),
+      ...medals.where((m) => !s.medalUnlocked(m)),
+    ];
+
     final children = <Widget>[
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.circle, size: 12, color: AppColors.cyan),
-              const SizedBox(width: 6),
-              Text('PANEL DE AVENTURERO', style: t.labelSmall),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text('¡Mi Perfil de Explorador!', style: t.headlineMedium),
-          const SizedBox(height: 4),
-          Text(
-            '¡Mira todo lo que has descubierto en tu aventura!',
-            style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
-          ),
-        ],
-      ),
       _IdentityCard(state: s),
       _StreakCard(state: s),
       Row(
         children: [
           Expanded(
             child: _Stat(
-              icon: Icons.sports_esports_outlined,
-              color: AppColors.cyanSoft,
-              value: s.progress.completedGames.length,
-              label: 'Juegos superados',
+              icon: Icons.star_rounded,
+              color: AppColors.yellowSoft,
+              foreground: AppColors.amberInk,
+              value: stars,
+              total: content.games.length * 3,
+              label: 'Estrellas',
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: _Stat(
-              icon: Icons.explore_outlined,
-              color: AppColors.blueSoft,
-              value: s.progress.visited.length,
-              label: 'Sectores de Loja',
+              icon: Icons.explore_rounded,
+              color: AppColors.cyanSoft,
+              foreground: AppColors.teal,
+              value: progress.visited.length,
+              total: content.places.length,
+              label: 'Lugares',
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: _Stat(
               icon: Icons.military_tech_rounded,
-              color: AppColors.mint,
+              color: AppColors.mintSoft,
+              foreground: AppColors.greenDeep,
               value: unlocked,
-              label: 'Medallas de honor',
+              total: medals.length,
+              label: 'Medallas',
             ),
           ),
         ],
@@ -92,83 +85,37 @@ class ProfileScreen extends ConsumerWidget {
           SectionTitle(
             title: '¡Mis medallas! 🎖️',
             trailing: Pill(
-              label: '$unlocked de ${medals.length} conseguidas',
+              label: '$unlocked de ${medals.length}',
               dense: true,
               color: AppColors.cyanSoft,
             ),
-            subtitle: 'Se ganan escaneando los tótems QR o subiendo de nivel. Toca una para ver su secreto.',
+            subtitle: 'Toca una para ver cómo se gana y su secreto.',
           ),
-          for (final (byLevel, label, icon) in const [
-            (false, 'Por escanear tótems QR', Icons.qr_code_scanner_rounded),
-            (true, 'Por subir de nivel', Icons.trending_up_rounded),
-          ]) ...[
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Icon(icon, size: 18, color: AppColors.teal),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: t.titleSmall?.copyWith(color: AppColors.teal),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            TwoColumnGrid(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final m in medals.where((m) => m.byLevel == byLevel))
-                  _MedalTile(
-                    medal: m,
-                    progress: s.medalProgress(m),
-                    unlocked: s.medalUnlocked(m),
-                  ),
-              ],
-            ),
-          ],
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = 10.0;
+              final w = (box.maxWidth - gap * 2) / 3;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final m in sortedMedals)
+                    SizedBox(
+                      width: w,
+                      child: _MedalTile(
+                        medal: m,
+                        progress: s.medalProgress(m),
+                        unlocked: s.medalUnlocked(m),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       ),
-      _JourneyCard(progress: s.progress, content: content),
-      AppCard(
-        color: AppColors.mintSoft,
-        child: Row(
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: AppColors.green,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Icon(
-                Icons.spa_rounded,
-                color: Colors.white,
-                size: 32,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '¡Eres parte del cambio! 🌱',
-                    style: t.titleMedium?.copyWith(color: AppColors.greenDeep),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Cada lugar que descubres y cada reto que completas te ayuda a conocer y cuidar los ríos Malacatos y Zamora.',
-                    style: t.bodyMedium,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+      _JourneyCard(progress: progress, content: content),
     ];
 
     return CustomScrollView(
@@ -196,12 +143,14 @@ class _IdentityCard extends ConsumerWidget {
   void _changeAvatar(BuildContext context, WidgetRef ref) {
     showModalBottomSheet<void>(
       context: context,
+      // Con 8 animales la hoja puede pasar del alto por defecto (9/16).
+      isScrollControlled: true,
       builder: (context) => Consumer(
         builder: (context, ref, _) {
           final current = ref.watch(
             explorerStateProvider.select((s) => s.profile?.avatar),
           );
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -307,149 +256,163 @@ class _IdentityCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            profile?.name ?? 'Explorador',
-                            style: t.headlineMedium?.copyWith(
-                              color: Colors.white,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        _CardAction(
-                          icon: Icons.storefront_rounded,
-                          label: 'Abrir la tienda',
-                          onTap: () => context.push(Routes.store),
-                        ),
-                        const SizedBox(width: 6),
-                        _CardAction(
-                          icon: Icons.settings_rounded,
-                          label: 'Abrir ajustes',
-                          onTap: () => context.push(Routes.settings),
-                        ),
-                      ],
+                    Text(
+                      profile?.name ?? 'Explorador',
+                      style: t.headlineMedium?.copyWith(color: Colors.white),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        Pill(
-                          label: level.current.title,
-                          icon: Icons.shield_rounded,
-                          color: AppColors.green,
-                          foreground: AppColors.ink,
-                          uppercase: true,
-                          dense: true,
-                        ),
-                        Pill(
-                          label: 'Nivel ${level.level}',
-                          color: const Color(0x33FFFFFF),
-                          foreground: Colors.white,
-                          dense: true,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Pressable(
-                      onTap: () => _changeAvatar(context, ref),
-                      semanticLabel: 'Cambiar avatar',
-                      child: Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        decoration: BoxDecoration(
-                          color: const Color(0x33FFFFFF),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.swap_horiz_rounded,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Cambiar avatar',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: t.labelMedium?.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    Pill(
+                      label: 'Nivel ${level.level} · ${level.current.title}',
+                      icon: Icons.shield_rounded,
+                      color: AppColors.green,
+                      foreground: AppColors.ink,
+                      dense: true,
                     ),
                   ],
                 ),
               ),
+              // Ajustes: lo usan más los papás, por eso va discreto.
+              _CardAction(
+                icon: Icons.settings_rounded,
+                label: 'Abrir ajustes',
+                onTap: () => context.push(Routes.settings),
+              ),
             ],
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x33062E5E),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.water_drop_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Experiencia Fluvial',
-                        style: t.titleSmall?.copyWith(color: Colors.white),
-                      ),
-                    ),
-                    Flexible(
-                      child: Pill(
-                        label: level.isMax
-                            ? '${level.gotitas} XP'
-                            : '${level.gotitas} / ${level.next!.threshold} XP',
-                        color: const Color(0x33FFFFFF),
-                        foreground: Colors.white,
-                        dense: true,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                ProgressBar(
-                  value: level.fraction,
-                  height: 12,
-                  colors: [AppColors.cyan, AppColors.mint],
-                  track: const Color(0x55FFFFFF),
-                  showKnob: true,
-                ),
-                const SizedBox(height: 8),
-                Text(
+          const SizedBox(height: 14),
+          // Avance del nivel: una sola vez, con las gotas.
+          Row(
+            children: [
+              const Icon(
+                Icons.water_drop_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
                   level.isMax
-                      ? '¡Alcanzaste el nivel máximo! 🏆'
-                      : '🚀 ¡Solo faltan ${level.remaining} gotitas para llegar al Nivel ${level.next!.level}!',
-                  style: t.bodyMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
+                      ? '${level.gotitas} gotas · ¡Nivel máximo! 🏆'
+                      : '${level.gotitas} / ${level.next!.threshold} gotas',
+                  style: t.labelLarge?.copyWith(color: Colors.white),
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ProgressBar(
+            value: level.fraction,
+            height: 12,
+            colors: [AppColors.cyan, AppColors.mint],
+            track: const Color(0x55FFFFFF),
+            showKnob: true,
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _BigAction(
+                  icon: Icons.storefront_rounded,
+                  label: 'Tienda',
+                  badge: '💧 ${state.progress.wallet}',
+                  onTap: () => context.push(Routes.store),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _BigAction(
+                  icon: Icons.swap_horiz_rounded,
+                  label: 'Cambiar avatar',
+                  onTap: () => _changeAvatar(context, ref),
+                ),
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Botón grande y translúcido de la tarjeta del explorador.
+class _BigAction extends StatelessWidget {
+  const _BigAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? badge;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Pressable(
+      semanticLabel: badge == null ? label : '$label, $badge',
+      onTap: onTap,
+      child: Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33062E5E),
+              blurRadius: 0,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: AppColors.blue, size: 20),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.labelLarge?.copyWith(
+                  color: const Color(0xFF0B57B8),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            if (badge != null) ...[
+              const SizedBox(width: 6),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE3F4FD),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      badge!,
+                      style: t.labelSmall?.copyWith(
+                        color: const Color(0xFF0B57B8),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -464,7 +427,6 @@ class _StreakCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final streak = state.streak;
-    final missionDone = state.missionDoneToday;
     final week = state.week;
     const labels = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
@@ -518,46 +480,6 @@ class _StreakCard extends ConsumerWidget {
               ],
             ],
           ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceTint,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  missionDone
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  color: AppColors.greenDeep,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    missionDone
-                        ? 'Misión de hoy completada'
-                        : 'Misión de hoy pendiente',
-                    style: t.titleSmall,
-                  ),
-                ),
-                if (missionDone)
-                  Pill(
-                    label:
-                        '+${ref.watch(catalogProvider).economy.missionBonus} GOTITAS',
-                    color: AppColors.mint,
-                    foreground: AppColors.greenDeep,
-                    dense: true,
-                  )
-                else
-                  TextButton(
-                    onPressed: () => context.go(Routes.home),
-                    child: const Text('Ver misión'),
-                  ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -588,7 +510,7 @@ class _DayPill extends StatelessWidget {
     return Semantics(
       label: '$label${active ? ', con actividad' : ''}',
       child: Container(
-        height: 76,
+        height: 56,
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(999),
@@ -619,8 +541,8 @@ class _DayPill extends StatelessWidget {
               ),
             ),
             Container(
-              width: 28,
-              height: 28,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 color: today
                     ? Colors.white
@@ -635,7 +557,7 @@ class _DayPill extends StatelessWidget {
                     : active
                     ? Icons.water_drop_rounded
                     : Icons.water_drop_outlined,
-                size: 15,
+                size: 13,
                 color: future ? AppColors.disabledDark : AppColors.blue,
               ),
             ),
@@ -650,32 +572,66 @@ class _Stat extends StatelessWidget {
   const _Stat({
     required this.icon,
     required this.color,
+    required this.foreground,
     required this.value,
+    required this.total,
     required this.label,
   });
 
   final IconData icon;
   final Color color;
+  final Color foreground;
   final int value;
+  final int total;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-      child: Column(
-        children: [
-          IconBubble(icon: icon, color: color, size: 42),
-          const SizedBox(height: 8),
-          CountUpText(value, style: t.headlineSmall),
-          Text(
-            label,
-            style: t.bodySmall?.copyWith(fontSize: 11.5),
-            textAlign: TextAlign.center,
-            maxLines: 2,
+    return Semantics(
+      label: '$label: $value de $total',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: foreground.withValues(alpha: 0.18)),
           ),
-        ],
+          child: Column(
+            children: [
+              Icon(icon, color: foreground, size: 26),
+              const SizedBox(height: 4),
+              // Se encoge si no cabe (pantallas angostas o letra grande).
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    CountUpText(
+                      value,
+                      style: t.headlineSmall?.copyWith(color: foreground),
+                    ),
+                    Text(
+                      ' / $total',
+                      style: t.labelMedium?.copyWith(
+                        color: foreground.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                label,
+                style: t.labelMedium?.copyWith(color: foreground),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -747,14 +703,17 @@ class _MedalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final (cur, goal) = progress;
     return Pressable(
       onTap: () => _inspect(context),
-      semanticLabel: '${medal.title}, ${unlocked ? 'completada' : 'bloqueada'}',
+      semanticLabel:
+          '${medal.title}, ${unlocked ? 'conseguida' : 'bloqueada, ${cur.clamp(0, goal)} de $goal'}',
       child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
+        height: 132,
+        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
         decoration: BoxDecoration(
           color: unlocked ? AppColors.surface : AppColors.surfaceBlue,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: unlocked
               ? const [
                   BoxShadow(
@@ -766,24 +725,32 @@ class _MedalTile extends StatelessWidget {
               : null,
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _MedalBadge(medal: medal, unlocked: unlocked, size: 58),
-            const SizedBox(height: 8),
-            Text(
-              medal.title,
-              style: t.titleSmall?.copyWith(
-                color: unlocked ? AppColors.ink : AppColors.inkMuted,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            Text(
-              unlocked ? '¡Completada!' : 'Bloqueada 🔒',
-              style: t.labelMedium?.copyWith(
-                color: unlocked ? AppColors.greenDeep : AppColors.inkMuted,
-                fontSize: 11,
+            _MedalBadge(medal: medal, unlocked: unlocked, size: 50),
+            const SizedBox(height: 10),
+            Expanded(
+              child: Text(
+                medal.title,
+                style: t.labelMedium?.copyWith(
+                  color: unlocked ? AppColors.ink : AppColors.inkMuted,
+                  height: 1.15,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            // Las bloqueadas muestran cuánto falta.
+            if (!unlocked)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: goal == 0 ? 0 : (cur / goal).clamp(0.0, 1.0),
+                  minHeight: 5,
+                  backgroundColor: AppColors.surface,
+                  color: medal.colors.first,
+                ),
+              ),
           ],
         ),
       ),
@@ -835,21 +802,7 @@ class _MedalBadge extends StatelessWidget {
         Positioned(
           bottom: -size * 0.12,
           child: unlocked
-              ? Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.mint,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    'LISTA',
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(color: AppColors.greenDeep, fontSize: 9),
-                  ),
-                )
+              ? const SizedBox.shrink()
               : Container(
                   width: 20,
                   height: 20,
@@ -891,8 +844,7 @@ class _JourneyCard extends StatelessWidget {
         SectionTitle(
           title: '¡Mi recorrido por Loja! 🗺️',
           trailing: Pill(label: '$pct% Global', dense: true),
-          subtitle:
-              '$visited de ${content.places.length} sectores fluviales explorados en total.',
+          subtitle: '$visited de ${content.places.length} lugares visitados.',
         ),
         const SizedBox(height: 12),
         AppCard(
@@ -943,11 +895,6 @@ class _JourneyCard extends StatelessWidget {
                   },
                 ),
               ],
-              ChunkyButton(
-                label: 'Volver al Mapa Fluvial',
-                leading: Icons.explore_outlined,
-                onPressed: () => context.go(Routes.map),
-              ),
             ],
           ),
         ),

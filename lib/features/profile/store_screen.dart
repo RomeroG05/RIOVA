@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../core/mascot/rio_mascot.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_card.dart';
@@ -13,7 +14,6 @@ import '../../core/widgets/pressable.dart';
 import '../../core/widgets/profile_banner.dart';
 import '../../core/widgets/reward_dialog.dart';
 import '../../core/widgets/riova_header.dart';
-import '../../core/widgets/two_column_grid.dart';
 import '../../data/models/catalog.dart';
 import '../../viewmodels/content_view_model.dart';
 import '../../viewmodels/explorer_view_model.dart';
@@ -75,7 +75,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               ),
         title: Text('¿Comprar ${item.name}?'),
         content: Text(
-          'Cuesta ${item.price} gotitas. Tu nivel no baja: solo gastas gotitas disponibles.',
+          'Cuesta ${item.price} 💧. Te quedarán '
+          '${ref.read(explorerStateProvider).progress.wallet - item.price} 💧.',
+          textAlign: TextAlign.center,
         ),
         actions: [
           TextButton(
@@ -136,168 +138,204 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
     return Scaffold(
       appBar: const RiovaBackBar(title: 'Tienda'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      // La vista previa queda fija arriba y solo se desplaza la cuadrícula:
+      // así cada toque en un artículo se ve al instante en el avatar.
+      body: Column(
         children: [
-          StoreTabs(
-            value: _tab,
-            onChanged: (tab) {
-              if (tab == _tab) return;
-              HapticFeedback.selectionClick();
-              setState(() => _tab = tab);
-            },
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: StoreTabs(
+              value: _tab,
+              onChanged: (tab) {
+                if (tab == _tab) return;
+                HapticFeedback.selectionClick();
+                setState(() => _tab = tab);
+              },
+            ),
           ),
-          const SizedBox(height: 14),
-          Stack(
-            children: [
-              ProfileBanner(
-                bannerId: previewBanner,
-                child: Column(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Stack(
+              children: [
+                ProfileBanner(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                  bannerId: previewBanner,
+                  child: Column(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          // Espacio arriba para el sombrero.
+                          Padding(
+                            padding: const EdgeInsets.only(top: 30),
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey(_celebrate),
+                              tween: Tween(
+                                begin: _celebrate == 0 ? 1 : 1.2,
+                                end: 1,
+                              ),
+                              duration: AppMotion.of(
+                                context,
+                                const Duration(milliseconds: 600),
+                              ),
+                              curve: AppMotion.playful,
+                              builder: (context, v, child) =>
+                                  Transform.scale(scale: v, child: child),
+                              child: AnimatedSwitcher(
+                                duration: AppMotion.of(
+                                  context,
+                                  AppMotion.medium,
+                                ),
+                                switchInCurve: AppMotion.playful,
+                                transitionBuilder: (child, anim) =>
+                                    ScaleTransition(
+                                      scale: Tween(
+                                        begin: 0.85,
+                                        end: 1.0,
+                                      ).animate(anim),
+                                      child: FadeTransition(
+                                        opacity: anim,
+                                        child: child,
+                                      ),
+                                    ),
+                                child: WithHat(
+                                  key: ValueKey(previewHat),
+                                  hatId: previewHat,
+                                  size: 84,
+                                  child: Container(
+                                    width: 84,
+                                    height: 84,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE6F6FD),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 4,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      s.profile?.avatar.emoji ?? '💧',
+                                      style: const TextStyle(fontSize: 42),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: _WalletPill(wallet: p.wallet),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  item.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.titleLarge?.copyWith(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.bodySmall?.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.92),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _actionFor(
+                        item,
+                        owned: ownedIds.contains(item.id),
+                        equipped: equippedId == item.id,
+                        wallet: p.wallet,
+                        level: level,
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: _confetti,
+                      builder: (context, _) => CustomPaint(
+                        painter: ConfettiPainter(_confetti.value),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              key: ValueKey(_tab),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            s.profile?.name ?? 'Explorador',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.titleLarge?.copyWith(color: Colors.white),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _WalletPill(wallet: p.wallet),
-                      ],
-                    ),
-                    const SizedBox(height: 46),
-                    TweenAnimationBuilder<double>(
-                      key: ValueKey(_celebrate),
-                      tween: Tween(begin: _celebrate == 0 ? 1 : 1.2, end: 1),
-                      duration: AppMotion.of(
-                        context,
-                        const Duration(milliseconds: 600),
-                      ),
-                      curve: AppMotion.playful,
-                      builder: (context, v, child) =>
-                          Transform.scale(scale: v, child: child),
-                      child: AnimatedSwitcher(
-                        duration: AppMotion.of(context, AppMotion.medium),
-                        switchInCurve: AppMotion.playful,
-                        transitionBuilder: (child, anim) => ScaleTransition(
-                          scale: Tween(begin: 0.85, end: 1.0).animate(anim),
-                          child: FadeTransition(opacity: anim, child: child),
-                        ),
-                        child: WithHat(
-                          key: ValueKey(previewHat),
-                          hatId: previewHat,
-                          size: 120,
-                          child: Container(
-                            width: 120,
-                            height: 120,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE6F6FD),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 5),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              s.profile?.avatar.emoji ?? '💧',
-                              style: const TextStyle(fontSize: 60),
-                            ),
-                          ),
-                        ),
+                    Expanded(
+                      child: Text(
+                        _hats ? 'Sombreros' : 'Banners',
+                        style: t.titleLarge,
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Text(
-                      item.name,
-                      style: t.headlineSmall?.copyWith(color: Colors.white),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.description,
-                      textAlign: TextAlign.center,
-                      style: t.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.92),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    _actionFor(
-                      item,
-                      owned: ownedIds.contains(item.id),
-                      equipped: equippedId == item.id,
-                      wallet: p.wallet,
-                      level: level,
+                    Pill(
+                      label: '${ownedIds.length}/${items.length} tuyos',
+                      dense: true,
+                      color: AppColors.cyanSoft,
                     ),
                   ],
                 ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: AnimatedBuilder(
-                    animation: _confetti,
-                    builder: (context, _) =>
-                        CustomPaint(painter: ConfettiPainter(_confetti.value)),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          RioSays(
-            message: _hats
-                ? '¡Gana gotitas jugando, escaneando tótems y respondiendo preguntas! Comprar no baja tu nivel.'
-                : '¡Los banners decoran el fondo de tu tarjeta de perfil! Algunos se desbloquean al subir de nivel.',
-          ),
-          const SizedBox(height: 18),
-          SectionTitle(
-            title: _hats ? 'Sombreros' : 'Banners',
-            icon: _hats ? Icons.storefront_outlined : Icons.wallpaper_rounded,
-            trailing: Pill(
-              label: '${ownedIds.length}/${items.length} tuyos',
-              dense: true,
-              color: AppColors.cyanSoft,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TwoColumnGrid(
-            key: ValueKey(_tab),
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (i, it) in items.indexed)
-                EntranceFade(
-                  index: i.clamp(0, 6),
-                  child: _StoreTile(
-                    item: it,
-                    preview: _hats
-                        ? HatIcon(hatId: it.id, width: 84)
-                        : BannerSwatch(bannerId: it.id),
-                    selected: it.id == item.id,
-                    owned: ownedIds.contains(it.id),
-                    equipped: equippedId == it.id,
-                    affordable: p.wallet >= it.price,
-                    levelLocked: level < it.minLevel,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _hats ? _hat = it.id : _banner = it.id);
-                    },
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          AppCard(
-            color: AppColors.surfaceTint,
-            child: Row(
-              children: [
-                const RioMascot(size: 40, interactive: false, idle: false),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Tienes ${p.gotitas} gotitas ganadas (para tu nivel) y ${p.wallet} disponibles para la tienda.',
-                    style: t.bodyMedium?.copyWith(color: AppColors.ink),
-                  ),
+                const SizedBox(height: 10),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    const gap = 10.0;
+                    final w = (box.maxWidth - gap * 2) / 3;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (final (i, it) in items.indexed)
+                          SizedBox(
+                            width: w,
+                            child: EntranceFade(
+                              index: i.clamp(0, 6),
+                              child: _StoreTile(
+                                item: it,
+                                preview: _hats
+                                    ? HatIcon(hatId: it.id, width: 58)
+                                    : BannerSwatch(bannerId: it.id, height: 38),
+                                selected: it.id == item.id,
+                                owned: ownedIds.contains(it.id),
+                                equipped: equippedId == it.id,
+                                wallet: p.wallet,
+                                levelLocked: level < it.minLevel,
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  setState(
+                                    () =>
+                                        _hats ? _hat = it.id : _banner = it.id,
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -346,11 +384,13 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       );
     }
     if (missing > 0) {
+      // Camino claro para conseguirlas: ir a jugar.
       return ChunkyButton(
-        label: 'Te faltan $missing gotitas',
-        leading: Icons.lock_outline_rounded,
+        label: 'Te faltan $missing 💧 · ¡A jugar!',
+        tone: ChunkyTone.cyan,
+        leading: Icons.sports_esports_rounded,
         singleLine: true,
-        onPressed: null,
+        onPressed: () => context.go(Routes.games),
       );
     }
     return ChunkyButton(
@@ -496,7 +536,7 @@ class _StoreTile extends StatelessWidget {
     required this.selected,
     required this.owned,
     required this.equipped,
-    required this.affordable,
+    required this.wallet,
     required this.levelLocked,
     required this.onTap,
   });
@@ -506,7 +546,7 @@ class _StoreTile extends StatelessWidget {
   final bool selected;
   final bool owned;
   final bool equipped;
-  final bool affordable;
+  final int wallet;
 
   /// Aún no se alcanza el nivel mínimo del artículo.
   final bool levelLocked;
@@ -515,7 +555,11 @@ class _StoreTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final Widget badge = equipped
+    final affordable = wallet >= item.price;
+    // "¡Ya te alcanza!": se puede comprar ahora mismo.
+    final buyable = !owned && !levelLocked && affordable;
+    final saving = !owned && !levelLocked && !affordable;
+    final Widget footer = equipped
         ? Pill(
             label: 'Puesto',
             icon: Icons.check_rounded,
@@ -537,9 +581,14 @@ class _StoreTile extends StatelessWidget {
             label: '${item.price}',
             icon: Icons.water_drop_rounded,
             dense: true,
-            color: affordable ? AppColors.cyan : AppColors.surfaceBlue,
-            foreground: affordable ? Colors.white : AppColors.inkSoft,
+            color: buyable ? AppColors.green : AppColors.surfaceBlue,
+            foreground: buyable ? Colors.white : AppColors.inkSoft,
           );
+    final borderColor = selected
+        ? AppColors.teal
+        : buyable
+        ? AppColors.green
+        : AppColors.outline;
     return Pressable(
       onTap: onTap,
       semanticLabel:
@@ -547,17 +596,20 @@ class _StoreTile extends StatelessWidget {
               ? 'comprado'
               : levelLocked
               ? 'se desbloquea en el nivel ${item.minLevel}'
-              : '${item.price} gotitas'}',
+              : buyable
+              ? '${item.price} gotitas, ya te alcanza'
+              : '${item.price} gotitas, tienes $wallet'}',
       child: AnimatedContainer(
         duration: AppMotion.of(context, AppMotion.fast),
         curve: AppMotion.easeOut,
-        padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+        height: 142,
+        padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
         decoration: BoxDecoration(
           color: selected ? AppColors.blueSoft : AppColors.surface,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.teal : AppColors.outline,
-            width: selected ? 2.5 : 1.5,
+            color: borderColor,
+            width: selected || buyable ? 2.5 : 1.5,
           ),
           boxShadow: const [
             BoxShadow(
@@ -569,19 +621,39 @@ class _StoreTile extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Opacity(
-              opacity: owned || (affordable && !levelLocked) ? 1 : 0.55,
-              child: preview,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              item.name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: t.titleSmall,
+            SizedBox(
+              height: 40,
+              child: Center(
+                child: Opacity(
+                  opacity: owned || buyable ? 1 : 0.55,
+                  child: preview,
+                ),
+              ),
             ),
             const SizedBox(height: 6),
-            badge,
+            Expanded(
+              child: Text(
+                item.name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.labelMedium?.copyWith(height: 1.15),
+              ),
+            ),
+            FittedBox(fit: BoxFit.scaleDown, child: footer),
+            // Barra de ahorro: cuánto llevas para comprarlo.
+            if (saving) ...[
+              const SizedBox(height: 5),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: (wallet / item.price).clamp(0.0, 1.0),
+                  minHeight: 5,
+                  backgroundColor: AppColors.surfaceBlue,
+                  color: AppColors.cyan,
+                ),
+              ),
+            ],
           ],
         ),
       ),

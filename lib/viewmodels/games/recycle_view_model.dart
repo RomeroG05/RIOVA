@@ -151,6 +151,14 @@ class RecycleViewModel extends Notifier<RecycleState> {
         result: GameResult(
           won: won,
           score: score,
+          // Con 3 vidas, quien gana se equivocó como mucho 2 veces.
+          stars: !won
+              ? 0
+              : state.mistakes == 0
+              ? 3
+              : state.mistakes == 1
+              ? 2
+              : 1,
           summary: won
               ? '¡Clasificaste los $total residuos! La orilla quedó limpia y el río te lo agradece.'
               : 'Clasificaste $sorted de $total residuos. ¡Recuerda: separar la basura evita que llegue al río!',

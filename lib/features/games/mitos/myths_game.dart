@@ -119,6 +119,7 @@ class _MythsGameState extends ConsumerState<MythsGame>
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;

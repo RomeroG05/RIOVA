@@ -44,6 +44,7 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;
@@ -69,7 +70,7 @@ class _RecycleGameState extends ConsumerState<RecycleGame> {
           instructions: const [
             'Aparecen residuos que alguien dejó junto al río.',
             'Arrástralos con el dedo hasta el tacho correcto: orgánicos, plásticos, papel o vidrio.',
-            'Clasifica $_total antes de que se acabe el tiempo. ¡Cada error cuesta una vida!',
+            'Clasifica los $_total en ${RecycleViewModel.seconds} segundos. ¡Cada error cuesta una vida!',
           ],
         ),
       );

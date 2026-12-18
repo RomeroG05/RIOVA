@@ -344,7 +344,7 @@ class _StopCard extends ConsumerWidget {
                                   children: [
                                     TextSpan(
                                       text:
-                                          '+${ref.watch(catalogProvider).economy.visit} Gotitas XP',
+                                          '+${ref.watch(catalogProvider).economy.visit} Gotitas',
                                       style: TextStyle(color: AppColors.blue),
                                     ),
                                     TextSpan(text: ' y sello oficial'),

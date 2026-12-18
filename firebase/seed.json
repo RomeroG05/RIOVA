@@ -1929,7 +1929,7 @@
         "En Vilcabamba"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "Junto a la Puerta de la Ciudad los dos ríos se juntan y, desde ahí, siguen como un solo río: el Zamora.",
       "active": true
     },
     "q02": {
@@ -1941,7 +1941,7 @@
         "El 31 de octubre"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "El 10 de marzo de 2025 cayeron 76,6 litros de lluvia por metro cuadrado en un solo día. ¡Fue un récord!",
       "active": true
     },
     "q03": {
@@ -1953,7 +1953,7 @@
         "Ninguno"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "El Mercado Mayorista Gran Colombia está junto a la avenida Orillas del Zamora. Antes, ahí había una plaza de ganado.",
       "active": true
     },
     "q04": {
@@ -1963,7 +1963,7 @@
         "Falso"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "Las plantas de la orilla sujetan la tierra con sus raíces y dan sombra y hogar a los animales.",
       "active": true
     },
     "q05": {
@@ -1973,7 +1973,7 @@
         "Falso"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "El río necesita nuestro cuidado: si le tiramos basura, el agua se ensucia y los animales se enferman.",
       "active": true
     },
     "q06": {
@@ -1985,7 +1985,7 @@
         "Un puente colgante"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "El desarenador es una pequeña represa que ayuda a controlar cuánta agua pasa, aunque no frena las crecidas más fuertes.",
       "active": true
     },
     "q07": {
@@ -1997,7 +1997,7 @@
         "Los peces la reciclan"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "La basura forma un tapón bajo el puente: el agua ya no puede pasar y se sale por los lados.",
       "active": true
     },
     "q08": {
@@ -2009,7 +2009,7 @@
         "Solo en Navidad"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "Entre marzo y mayo llueve más en Loja; por eso en esos meses el Malacatos crece y puede desbordarse.",
       "active": true
     },
     "q09": {
@@ -2021,7 +2021,7 @@
         "Amazonas y Nilo"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "Los ríos Malacatos y Zamora atraviesan Loja y se juntan en el centro de la ciudad.",
       "active": true
     },
     "q10": {
@@ -2033,7 +2033,7 @@
         "Las Pitas"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "El Parque Jipiro tiene una laguna y réplicas de lugares del mundo, como una pagoda china y la catedral de San Basilio de Moscú.",
       "active": true
     },
     "q11": {
@@ -2045,7 +2045,7 @@
         "Pino de plástico"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "Las raíces del sauce agarran la tierra de la orilla y evitan que el agua se la lleve.",
       "active": true
     },
     "q12": {
@@ -2057,7 +2057,7 @@
         "El Guayas"
       ],
       "answer": 2,
-      "explanation": "",
+      "explanation": "Al unirse, el agua de los dos ríos sigue su camino con un solo nombre: río Zamora.",
       "active": true
     },
     "q13": {
@@ -2069,7 +2069,7 @@
         "A la Antártida"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "El Zamora se une al río Santiago, el Santiago al Marañón, y el Marañón forma el gran río Amazonas.",
       "active": true
     },
     "q14": {
@@ -2081,7 +2081,7 @@
         "La escondemos"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "La basura siempre va al basurero. Si no hay uno cerca, la guardamos y la llevamos a casa.",
       "active": true
     },
     "q15": {
@@ -2093,7 +2093,7 @@
         "Colibrí"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "El oso de anteojos tiene manchas claras alrededor de los ojos, ¡como si usara lentes! Es el único oso de Sudamérica.",
       "active": true
     },
     "q16": {
@@ -2105,7 +2105,7 @@
         "Ciudad de los volcanes"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "En Loja hay muchísimos músicos y compositores. ¡Su primera academia de música se fundó en 1844!",
       "active": true
     },
     "q17": {
@@ -2117,7 +2117,7 @@
         "Llueve menos"
       ],
       "answer": 2,
-      "explanation": "",
+      "explanation": "Sin raíces que la sujeten, el agua arrastra la tierra de la orilla. A eso se le llama erosión.",
       "active": true
     },
     "q18": {
@@ -2129,7 +2129,7 @@
         "La hora"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "El pH dice si el agua es ácida, como el limón, o básica, como el jabón. El agua sana está en el medio.",
       "active": true
     },
     "q19": {
@@ -2141,7 +2141,7 @@
         "Pucará"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "El Parque Lineal La Tebaida, en el sur de Loja, tiene senderos, canchas y sauces junto al río Malacatos.",
       "active": true
     },
     "q20": {
@@ -2153,7 +2153,7 @@
         "Gaviota"
       ],
       "answer": 0,
-      "explanation": "",
+      "explanation": "El cóndor andino aparece en el escudo del Ecuador. Con las alas abiertas puede medir ¡hasta 3 metros!",
       "active": true
     },
     "q21": {
@@ -2165,7 +2165,7 @@
         "Una montaña sin agua"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "Una cuenca es todo el terreno donde la lluvia baja hacia el mismo río, como el agua en un embudo.",
       "active": true
     },
     "q22": {
@@ -2177,7 +2177,7 @@
         "Tirar aceite al lavabo"
       ],
       "answer": 1,
-      "explanation": "",
+      "explanation": "Cerrar la llave mientras te cepillas los dientes ahorra muchos litros de agua cada día.",
       "active": true
     }
   },
@@ -2229,7 +2229,7 @@
     "palabras": {
       "order": 4,
       "title": "Encuentra Palabras",
-      "description": "Encuentra las palabras escondidas antes de completar el desafío.",
+      "description": "Encuentra las palabras del río escondidas entre las letras.",
       "easy": false,
       "difficulty": "Media",
       "reward": 25,
@@ -2260,7 +2260,7 @@
     },
     "guardianes": {
       "order": 6,
-      "title": "Guardianes Naturaleza",
+      "title": "Guardianes de la Naturaleza",
       "description": "Descubre las plantas y animales que viven junto a nuestros ríos.",
       "easy": false,
       "difficulty": "Media",

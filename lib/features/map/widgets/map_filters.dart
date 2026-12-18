@@ -107,60 +107,70 @@ class ZoneChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: Zone.values.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final z = Zone.values[i];
-          final selected = z == value;
-          return Pressable(
-            semanticLabel: '${z.label} (${z.nickname})',
-            onTap: () => onChanged(selected ? null : z),
-            child: AnimatedContainer(
-              duration: AppMotion.of(context, AppMotion.fast),
-              curve: AppMotion.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: selected ? AppColors.blue : AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: selected ? AppColors.blue : AppColors.outline,
-                  width: 1.5,
+    // Tres botones iguales que caben sin deslizar.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          for (final (i, z) in Zone.values.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(child: _zoneChip(context, t, z)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _zoneChip(BuildContext context, TextTheme t, Zone z) {
+    final selected = z == value;
+    return Pressable(
+      semanticLabel: '${z.label} (${z.nickname})',
+      onTap: () => onChanged(selected ? null : z),
+      child: AnimatedContainer(
+        duration: AppMotion.of(context, AppMotion.fast),
+        curve: AppMotion.easeOut,
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.blue : AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppColors.blue : AppColors.outline,
+            width: 1.5,
+          ),
+          boxShadow: selected
+              ? const [
+                  BoxShadow(
+                    color: Color(0x400B57B8),
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
+                  ),
+                ]
+              : const [],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              z.icon,
+              size: 18,
+              color: selected ? Colors.white : AppColors.teal,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  z.label.replaceFirst('Zona ', ''),
+                  style: t.labelLarge?.copyWith(
+                    color: selected ? Colors.white : AppColors.ink,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-                boxShadow: selected
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x400B57B8),
-                          blurRadius: 10,
-                          offset: Offset(0, 4),
-                        ),
-                      ]
-                    : const [],
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    z.icon,
-                    size: 18,
-                    color: selected ? Colors.white : AppColors.teal,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${z.label} (${z.nickname})',
-                    style: t.labelMedium?.copyWith(
-                      color: selected ? Colors.white : AppColors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
               ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }

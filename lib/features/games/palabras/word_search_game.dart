@@ -67,6 +67,7 @@ class _WordSearchGameState extends ConsumerState<WordSearchGame> {
       game: game,
       won: r.won,
       score: r.score,
+      stars: r.stars,
       summary: r.summary,
     );
     if (!mounted) return;
@@ -92,7 +93,7 @@ class _WordSearchGameState extends ConsumerState<WordSearchGame> {
           instructions: const [
             'Hay ${WordSearchViewModel.wordCount} palabras del río escondidas en la sopa de letras.',
             'Arrastra el dedo en línea recta: horizontal, vertical o diagonal.',
-            'Encuéntralas todas antes de que se acabe el tiempo.',
+            'Tienes ${WordSearchViewModel.seconds ~/ 60} minutos para encontrarlas todas.',
           ],
         ),
       );
@@ -233,7 +234,7 @@ class _WordSearchGameState extends ConsumerState<WordSearchGame> {
           RioSays(
             mood: s.found.isEmpty ? MascotMood.thinking : MascotMood.happy,
             message: s.found.isEmpty
-                ? '¡Pista! Algunas palabras están en diagonal o al revés.'
+                ? '¡Pista! Algunas palabras están en diagonal. Puedes arrastrar en cualquier sentido.'
                 : '¡Encontraste “${s.found.last.word}”! Sigue buscando.',
           ),
         ],

@@ -28,6 +28,7 @@ class RioMascot extends StatefulWidget {
     this.accessory = MascotAccessory.none,
     this.interactive = true,
     this.idle = true,
+    this.talking = false,
   });
 
   final double size;
@@ -35,6 +36,9 @@ class RioMascot extends StatefulWidget {
   final MascotAccessory accessory;
   final bool interactive;
   final bool idle;
+
+  /// Mientras es `true` la boca se abre y cierra como si hablara.
+  final bool talking;
 
   @override
   State<RioMascot> createState() => RioMascotState();
@@ -51,6 +55,10 @@ class RioMascotState extends State<RioMascot> with TickerProviderStateMixin {
   );
   late final AnimationController _hop = AnimationController.unbounded(
     vsync: this,
+  );
+  late final AnimationController _talk = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 150),
   );
   final _rand = math.Random();
   Timer? _blinkTimer;
@@ -70,6 +78,23 @@ class RioMascotState extends State<RioMascot> with TickerProviderStateMixin {
       if (!_idle.isAnimating) _idle.repeat();
     } else {
       _idle.stop();
+    }
+    _syncTalk();
+  }
+
+  @override
+  void didUpdateWidget(RioMascot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.talking != widget.talking) _syncTalk();
+  }
+
+  void _syncTalk() {
+    if (widget.talking && !_reduced) {
+      if (!_talk.isAnimating) _talk.repeat(reverse: true);
+    } else {
+      _talk
+        ..stop()
+        ..value = 0;
     }
   }
 
@@ -100,6 +125,7 @@ class RioMascotState extends State<RioMascot> with TickerProviderStateMixin {
     _idle.dispose();
     _blink.dispose();
     _hop.dispose();
+    _talk.dispose();
     super.dispose();
   }
 
@@ -116,7 +142,7 @@ class RioMascotState extends State<RioMascot> with TickerProviderStateMixin {
         width: widget.size,
         height: widget.size * 1.18,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_idle, _blink, _hop]),
+          animation: Listenable.merge([_idle, _blink, _hop, _talk]),
           builder: (context, _) => CustomPaint(
             painter: _RioPainter(
               phase: _idle.value,
@@ -124,6 +150,7 @@ class RioMascotState extends State<RioMascot> with TickerProviderStateMixin {
               hop: _hop.value,
               mood: widget.mood,
               accessory: widget.accessory,
+              talk: widget.talking ? _talk.value : null,
             ),
           ),
         ),
@@ -153,6 +180,7 @@ class _RioPainter extends CustomPainter {
     required this.hop,
     required this.mood,
     required this.accessory,
+    this.talk,
   });
 
   final double phase;
@@ -160,6 +188,9 @@ class _RioPainter extends CustomPainter {
   final double hop;
   final MascotMood mood;
   final MascotAccessory accessory;
+
+  /// Apertura de la boca al hablar (0–1); `null` si no está hablando.
+  final double? talk;
 
   static const _ink = Color(0xFF0B2236);
 
@@ -337,6 +368,28 @@ class _RioPainter extends CustomPainter {
       }
     }
 
+    if (talk case final open?) {
+      // Boca que se abre y cierra al hablar, con lengüita.
+      final mouth = Rect.fromCenter(
+        center: const Offset(50, 91),
+        width: 11 + open * 2,
+        height: 4 + open * 8,
+      );
+      canvas.drawOval(mouth, ink);
+      canvas.save();
+      canvas.clipPath(Path()..addOval(mouth));
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(50, mouth.bottom - 1),
+          width: mouth.width * 0.7,
+          height: mouth.height * 0.6,
+        ),
+        Paint()..color = const Color(0xFFE5394A),
+      );
+      canvas.restore();
+      return;
+    }
+
     switch (mood) {
       case MascotMood.happy:
       case MascotMood.cheer:
@@ -448,7 +501,8 @@ class _RioPainter extends CustomPainter {
       old.blink != blink ||
       old.hop != hop ||
       old.mood != mood ||
-      old.accessory != accessory;
+      old.accessory != accessory ||
+      old.talk != talk;
 }
 
 /// Burbuja de diálogo "Río dice: ..." con la mascota en miniatura.

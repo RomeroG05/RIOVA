@@ -218,6 +218,14 @@ class RescueViewModel extends Notifier<RescueState> {
       result: GameResult(
         won: won,
         score: collected,
+        // Menos golpes a los animalitos = más estrellas.
+        stars: !won
+            ? 0
+            : state.hurt == 0
+            ? 3
+            : state.hurt == 1
+            ? 2
+            : 1,
         summary: won
             ? 'Recogiste $collected residuos y el río Malacatos vuelve a brillar.'
             : 'Recogiste $collected de $goal residuos. ¡Cuidado con los animalitos!',

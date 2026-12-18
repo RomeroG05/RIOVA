@@ -91,7 +91,7 @@ void main() {
   });
 
   group('ViewModels de los minijuegos', () {
-    test('quiz: 8 preguntas, 20 s cada una y gana con 5 aciertos', () {
+    test('quiz: 8 preguntas, 30 s cada una y gana con 5 aciertos', () {
       _withGame((async, c) {
         final vm = c.read(quizProvider.notifier);
         c.listen(quizProvider, (_, _) {});
@@ -109,7 +109,8 @@ void main() {
             expect(c.read(quizProvider).timedOut, isTrue);
           }
           expect(vm.choose(0), isNull, reason: 'ya respondida');
-          async.elapse(QuizViewModel.feedback);
+          // Tras leer la explicación, el niño toca "Siguiente".
+          vm.next();
         }
         final r = c.read(quizProvider).result!;
         expect(r.won, isTrue);
